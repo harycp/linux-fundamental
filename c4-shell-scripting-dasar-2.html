@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop) — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="c4">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 013</span>
+      <span class="meta-pill neutral">Objective 013.3 (Lesson 2)</span>
+      <span class="meta-pill neutral">Weight: 4</span>
+    </div>
+
+    <h1>C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop)</h1>
+
+    <p>
+      Pada bab sebelumnya kita sudah membangun skrip Bash dasar lengkap dengan <em>shebang</em>, komentar, variabel, argumen posisional, dan percabangan <code>if</code>. Kini kita melangkah lebih jauh untuk membuat skrip yang benar-benar siap pakai di dunia nyata: melaporkan keberhasilan atau kegagalan lewat <strong><em>exit code</em></strong>, menerima banyak argumen sekaligus melalui <code>$@</code>, dan mengulang pekerjaan secara otomatis menggunakan perulangan <strong><code>for</code></strong> bersama <em>glob expressions</em>.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 013.3 — Bagian 2)</h3>
+      <ul>
+        <li>Memahami arti <em>exit status</em> / <em>exit code</em>, memeriksanya melalui <code>$?</code>, dan menetapkannya dengan perintah <code>exit</code>.</li>
+        <li>Menangani banyak argumen sekaligus menggunakan variabel bawaan <code>$@</code>.</li>
+        <li>Menerapkan perulangan <code>for</code> untuk mengiterasi daftar nilai berpemisah spasi maupun argumen <code>"$@"</code>.</li>
+        <li>Menguji keberadaan file reguler dengan <code>[ -f "$file" ]</code> dan memproses kumpulan file memakai <em>glob expressions</em> (<code>*</code>, <code>?</code>, <code>[ ]</code>).</li>
+      </ul>
+    </div>
+
+    <h2>C.4.1. Memahami dan Menerapkan Exit Codes ($? dan exit)</h2>
+
+    <p>
+      Mari kita mulai dengan contoh skrip <code>new_script.sh</code> yang memeriksa apakah jumlah argumen tepat satu:
+    </p>
+
+    <pre><code class="language-bash">$ cat new_script.sh</code></pre>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A simple script to greet a single user.
+if [ $# -eq 1 ]
+then
+  username=$1
+  echo "Hello $username!"
+else
+  echo "Please enter only one argument."
+fi
+echo "Number of arguments: $#."</code></pre>
+
+    <p>
+      Skrip tersebut memiliki dua kondisi hasil: menyapa pengguna ketika argumen valid, atau mencetak pesan error ketika jumlah argumen tidak sesuai. Pola yang sama juga dimiliki hampir semua utilitas Linux, termasuk <code>cat</code>.
+    </p>
+
+    <h3>Memeriksa Exit Code Perintah Terakhir dengan $?</h3>
+
+    <p>
+      Ketika perintah <code>cat new_script.sh</code> di atas sukses mencetak isi file, mari kita periksa isi variabel bawaan baru bernama <code>$?</code>:
+    </p>
+
+    <pre><code class="language-bash">$ echo $?</code></pre>
+
+    <pre><code class="language-output">0</code></pre>
+
+    <p>
+      Sekarang bandingkan ketika <code>cat</code> gagal karena file yang diminta tidak ada:
+    </p>
+
+    <pre><code class="language-bash">$ cat dummyfile.sh</code></pre>
+
+    <pre><code class="language-output">cat: dummyfile.sh: No such file or directory</code></pre>
+
+    <pre><code class="language-bash">$ echo $?</code></pre>
+
+    <pre><code class="language-output">1</code></pre>
+
+    <p>
+      Setiap perintah yang selesai dijalankan selalu mengembalikan sebuah angka yang disebut <strong><em>exit code</em></strong> (atau <em>exit status</em>), dan variabel <code>$?</code> menyimpan <em>exit code</em> milik <strong>perintah terakhir yang baru saja berjalan</strong>:
+    </p>
+
+    <ul>
+      <li><strong><code>0</code></strong> — menandakan perintah selesai dengan <strong>sukses</strong> (konvensi ini berlaku hampir di seluruh perintah Linux).</li>
+      <li><strong>Selain <code>0</code></strong> (<em>non-zero</em>, seperti <code>1</code>, <code>2</code>, dst.) — menandakan terjadi <strong>error</strong>.</li>
+    </ul>
+
+    <p>
+      Meski jarang terlihat langsung oleh pengguna manusia, <em>exit code</em> sangat berguna di dalam skrip. Bayangkan skrip yang menyalin file ke <em>network drive</em> jarak jauh: proses salin bisa gagal karena jaringan terputus atau kapasitas disk tujuan penuh. Dengan memeriksa <code>$?</code> setelah perintah salin berjalan, skrip dapat segera mendeteksi masalah dan memberi peringatan.
+    </p>
+
+    <h3>Menetapkan Exit Code Sendiri dengan Perintah exit</h3>
+
+    <p>
+      Sebagai praktik yang baik, skrip buatan kita pun sebaiknya mengembalikan <em>exit code</em> yang jelas: <code>0</code> saat sukses dan <code>1</code> saat gagal. Perbarui <code>new_script.sh</code> menjadi seperti ini:
+    </p>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A simple script to greet a single user.
+if [ $# -eq 1 ]
+then
+  username=$1
+  echo "Hello $username!"
+  exit 0
+else
+  echo "Please enter only one argument."
+  exit 1
+fi
+echo "Number of arguments: $#."</code></pre>
+
+    <p>
+      Sekarang jalankan skrip tersebut lalu periksa nilai <code>$?</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ./new_script.sh Carol</code></pre>
+
+    <pre><code class="language-output">Hello Carol!</code></pre>
+
+    <pre><code class="language-bash">$ echo $?</code></pre>
+
+    <pre><code class="language-output">0</code></pre>
+
+    <p>
+      Perhatikan bahwa baris terakhir <code>echo "Number of arguments: $#."</code> tidak tercetak sama sekali. Perintah <code>exit</code> langsung menghentikan eksekusi skrip seketika, sehingga baris apa pun di bawahnya tidak pernah dijangkau.
+    </p>
+
+    <h2>C.4.2. Menangani Banyak Argumen dengan $@</h2>
+
+    <p>
+      Skrip sebelumnya baru mampu menyapa satu nama saja; memberi argumen selain satu langsung dianggap error. Bagaimana jika kita ingin skrip menerima berapa pun jumlah nama? Menambahkan <code>$2</code>, <code>$3</code>, dan seterusnya secara manual tentu tidak praktis karena kita tidak pernah tahu berapa banyak argumen yang akan dimasukkan pengguna.
+    </p>
+
+    <p>
+      Kita ubah logikanya pada skrip baru bernama <code>friendly2.sh</code>: jika argumen berjumlah nol (<code>$# -eq 0</code>), skrip keluar dengan kode error <code>1</code>; selain itu, sapa semua argumen sekaligus memakai variabel bawaan <code>$@</code>:
+    </p>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A more friendly script to greet users
+if [ $# -eq 0 ]
+then
+  echo "Please enter at least one user to greet."
+  exit 1
+else
+  echo "Hello $@!"
+  exit 0
+fi</code></pre>
+
+    <pre><code class="language-bash">$ ./friendly2.sh Carol Dave Henry</code></pre>
+
+    <pre><code class="language-output">Hello Carol Dave Henry!</code></pre>
+
+    <p>
+      Variabel bawaan <code>$@</code> menampung seluruh argumen yang dikirimkan ke skrip. Bash memecah (<em>parse</em>) argumen tersebut berdasarkan spasi, sehingga susunan isi <code>$@</code> dapat dibayangkan seperti tabel berikut:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>0</th>
+          <th>1</th>
+          <th>2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Contents</strong></td>
+          <td><code>Carol</code></td>
+          <td><code>Dave</code></td>
+          <td><code>Henry</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Jika Anda terbiasa dengan bahasa pemrograman lain, struktur kumpulan elemen seperti ini mirip dengan <em>array</em>. Di Bash, kita pun bisa menyimpan daftar nilai berpemisah spasi di dalam sebuah variabel biasa, misalnya:
+    </p>
+
+    <pre><code class="language-bash">FRIENDS="Carol Dave Henry"</code></pre>
+
+    <p>
+      Namun, sekadar menyimpannya belum cukup bila kita ingin memproses setiap item satu per satu. Di sinilah perulangan <code>for</code> mengambil peran.
+    </p>
+
+    <h2>C.4.3. Perulangan dengan for Loop</h2>
+
+    <p>
+      Dalam <em>Bash scripting</em>, perulangan <strong><code>for</code></strong> digunakan untuk menjalankan sekumpulan perintah berulang kali bagi setiap item di dalam sebuah daftar. Pada setiap putaran (<em>iterasi</em>), satu item dari daftar dimasukkan ke variabel loop, lalu blok perintah di dalamnya dieksekusi.
+    </p>
+
+    <h3>Struktur Dasar dan Iterasi Daftar Nilai</h3>
+
+    <p>
+      Bentuk umum perulangan <code>for</code> di Bash adalah sebagai berikut:
+    </p>
+
+    <pre><code class="language-bash">for &lt;variable&gt; in &lt;list&gt;; do
+  &lt;commands&gt;
+done</code></pre>
+
+    <ul>
+      <li><code>variable</code> — variabel sementara yang menampung item aktif pada setiap iterasi.</li>
+      <li><code>list</code> — urutan nilai yang dipisahkan oleh spasi.</li>
+      <li><code>commands</code> — satu atau lebih perintah yang dijalankan untuk tiap item.</li>
+    </ul>
+
+    <p>
+      Berikut contoh sederhana pada skrip <code>array.sh</code> yang mengiterasi daftar tiga nama:
+    </p>
+
+    <pre><code class="language-bash">$ cat array.sh</code></pre>
+
+    <pre><code class="language-bash">for name in Alice Bob Carol; do
+  echo "Hello $name"
+done</code></pre>
+
+    <pre><code class="language-bash">$ ./array.sh</code></pre>
+
+    <pre><code class="language-output">Hello Alice
+Hello Bob
+Hello Carol</code></pre>
+
+    <p>
+      Di setiap iterasi, variabel <code>name</code> bergantian menerima nilai <code>Alice</code>, <code>Bob</code>, lalu <code>Carol</code>, dan perintah <code>echo</code> mencetak sapaan untuk masing-masing nama.
+    </p>
+
+    <h3>Otomasi Salin File (backup.sh) dengan Daftar dan "$@"</h3>
+
+    <p>
+      Di lapangan, <code>for</code> loop paling sering dipakai untuk memproses data sistem seperti nama pengguna, layanan, direktori, atau daftar file. Mari kita siapkan folder <code>backup</code> beserta tiga file contoh:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
+$ mkdir backup
+$ touch report.txt notes.txt data.txt</code></pre>
+
+    <p>
+      Sekarang buat skrip <code>backup.sh</code> yang menyalin ketiga file tersebut ke direktori <code>backup/</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cat backup.sh</code></pre>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A simple backup script
+for file in report.txt notes.txt data.txt; do
+  echo "Copying $file"
+  cp "$file" backup/
+done</code></pre>
+
+    <pre><code class="language-bash">$ ./backup.sh</code></pre>
+
+    <pre><code class="language-output">Copying report.txt
+Copying notes.txt
+Copying data.txt</code></pre>
+
+    <p>
+      Perhatikan rinciannya: daftar berisi tiga nama file, variabel <code>file</code> menerima satu nama per iterasi, <code>cp</code> menyalinnya ke <code>backup/</code>, dan tanda kutip ganda pada <code>"$file"</code> melindungi nama file apabila mengandung spasi atau karakter khusus.
+    </p>
+
+    <p>
+      Kita bisa membuat <code>backup.sh</code> jauh lebih fleksibel dengan dua peningkatan:
+    </p>
+
+    <ol>
+      <li>Menerima daftar file secara dinamis lewat argumen baris perintah (<code>"$@"</code>).</li>
+      <li>Memastikan setiap file benar-benar ada sebelum disalin menggunakan operator uji <code>-f</code>, yang mengecek apakah path tersebut ada dan merupakan file reguler (<em>regular file</em>).</li>
+    </ol>
+
+    <pre><code class="language-bash">$ cat backup.sh</code></pre>
+
+    <pre><code class="language-bash">#!/bin/bash
+for file in "$@"; do
+  if [ -f "$file" ]
+  then
+    echo "Copying $file"
+    cp "$file" backup/
+  else
+    echo "Skipping $file: file not found"
+  fi
+done</code></pre>
+
+    <p>
+      Uji dengan menyertakan dua file yang ada dan satu file yang tidak ada (<code>missing.txt</code>):
+    </p>
+
+    <pre><code class="language-bash">$ ./backup.sh report.txt notes.txt missing.txt</code></pre>
+
+    <pre><code class="language-output">Copying report.txt
+Copying notes.txt
+Skipping missing.txt: file not found</code></pre>
+
+    <p>
+      Hasilnya rapi: file yang valid langsung disalin, sedangkan file yang tidak ditemukan dilewati secara terkendali dengan pesan yang jelas.
+    </p>
+
+    <h2>C.4.4. Perulangan for dengan Glob Expressions</h2>
+
+    <p>
+      Alih-alih menuliskan nama file satu per satu, perulangan <code>for</code> juga dapat memproses kumpulan file secara otomatis berdasarkan pola penamaan menggunakan <strong><em>glob expressions</em></strong> (<em>wildcards</em>):
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Wildcard</th>
+          <th>Pola Pencocokan</th>
+          <th>Contoh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>*</code></td>
+          <td>Cocok dengan nol atau lebih karakter.</td>
+          <td><code>*.txt</code> cocok dengan semua file berakhiran <code>.txt</code>.</td>
+        </tr>
+        <tr>
+          <td><code>?</code></td>
+          <td>Cocok dengan tepat satu karakter.</td>
+          <td><code>file?.txt</code> cocok dengan <code>file1.txt</code>, <code>fileA.txt</code>, dll.</td>
+        </tr>
+        <tr>
+          <td><code>[ ]</code></td>
+          <td>Cocok dengan satu karakter dari himpunan atau rentang tertentu.</td>
+          <td><code>[cd]*.odt</code> cocok dengan file <code>.odt</code> berawalan <code>c</code> atau <code>d</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Ingat cara kerjanya: shell mengekspansi <em>glob expression</em> <strong>sebelum</strong> perintah dijalankan. Jadi, <code>for</code> loop menerima daftar nama file yang cocok, bukan teks pola mentahnya.
+    </p>
+
+    <p>
+      Mari kita buat beberapa file contoh lalu jalankan skrip <code>listing.sh</code> untuk menampilkan detail semua file berakhiran <code>.txt</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
+$ touch file1.txt file2.txt report.doc</code></pre>
+
+    <pre><code class="language-bash">$ cat listing.sh</code></pre>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A simple listing script
+for file in *.txt; do
+  ls -l "$file"
+done</code></pre>
+
+    <pre><code class="language-bash">$ ./listing.sh</code></pre>
+
+    <pre><code class="language-output">-rw-r--r-- 1 carol carol 0 May  2 18:00 file1.txt
+-rw-r--r-- 1 carol carol 0 May  2 18:00 file2.txt</code></pre>
+
+    <p>
+      Sekali lagi, tanda kutip ganda di sekitar <code>"$file"</code> tetap wajib dipasang agar aman bila suatu saat ada file bernama dengan spasi atau karakter khusus.
+    </p>
+
+    <p>
+      Berikut satu contoh lagi, <code>range.sh</code>, yang menggunakan rentang karakter <code>[cd]*.odt</code> untuk memilih hanya file <code>.odt</code> yang diawali huruf <code>c</code> atau <code>d</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
+$ touch carol.odt dave.odt emma.odt</code></pre>
+
+    <pre><code class="language-bash">$ cat range.sh</code></pre>
+
+    <pre><code class="language-bash">#!/bin/bash
+# A simple script with character range
+for file in [cd]*.odt; do
+  echo "$file"
+done</code></pre>
+
+    <pre><code class="language-bash">$ ./range.sh</code></pre>
+
+    <pre><code class="language-output">carol.odt
+dave.odt</code></pre>
+
+    <p>
+      File <code>emma.odt</code> otomatis dilewati karena huruf depannya bukan <code>c</code> maupun <code>d</code>. Gabungan <code>for</code> loop dan <em>glob expressions</em> seperti inilah yang menjadi tulang punggung berbagai tugas otomasi administrasi file di Linux.
+    </p>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks IT Infrastructure: Exit Code untuk CI/CD &amp; Loop untuk Tugas Massal</p>
+      <p>
+        Pada perangkat otomasi dan pipeline seperti cron job, Jenkins, maupun Ansible, <em>exit code</em> adalah bahasa komunikasi utama: kode <code>0</code> memberi sinyal tahap selesai sukses dan boleh lanjut ke langkah berikutnya, sedangkan kode selain <code>0</code> langsung menghentikan <em>deployment</em> serta memicu notifikasi kegagalan. Sementara itu, pola <code>for file in "$@"; do</code> dan <code>for file in *.conf; do</code> adalah fondasi saat kita memvalidasi banyak file konfigurasi, mengarsipkan log harian, atau menjalankan pengecekan berulang ke daftar server.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Memahami arti <em>exit code</em> (<code>0</code> untuk sukses, selain <code>0</code> untuk error) serta cara menerapkannya di dalam skrip memakai <code>exit</code>.</li>
+        <li>Memeriksa <em>exit code</em> dari perintah terakhir melalui variabel bawaan <code>$?</code>.</li>
+        <li>Memahami cara kerja perulangan <code>for</code> untuk mengiterasi daftar nilai, argumen jamak (<code>$@</code>), maupun kumpulan file dengan <em>glob expressions</em>.</li>
+        <li>Menggabungkan <code>grep -E</code>, <em>extended regular expressions</em>, dan pemeriksaan <em>exit code</em> untuk memvalidasi input pengguna di dalam skrip.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Baca skrip <code>script1.sh</code> berikut dengan saksama:
+          <pre><code class="language-bash">#!/bin/bash
+if [ $# -lt 1 ]
+then
+  echo "This script requires at least 1 argument."
+  exit 1
+fi
+echo $1 | grep "^[A-Z]*$" &gt; /dev/null
+if [ $? -ne 0 ]
+then
+  echo "no cake for you!"
+  exit 2
+fi
+echo "here's your cake!"
+exit 0</code></pre>
+          <p>Apa output dari setiap perintah berikut jika dijalankan berurutan?</p>
+          <ul>
+            <li><code>./script1.sh</code></li>
+            <li><code>echo $?</code></li>
+            <li><code>./script1.sh cake</code></li>
+            <li><code>echo $?</code></li>
+            <li><code>./script1.sh CAKE</code></li>
+            <li><code>echo $?</code></li>
+          </ul>
+        </li>
+        <li>
+          Perhatikan kondisi awal direktori <code>mydir/</code> dan isi skrip <code>script2.sh</code> berikut:
+          <pre><code class="language-bash">$ ls mydir/</code></pre>
+          <pre><code class="language-output">report.doc  text.txt</code></pre>
+          <pre><code class="language-bash">$ cat script2.sh</code></pre>
+          <pre><code class="language-bash">#!/bin/bash
+for filename in $1/*.txt
+do
+  cp $filename $filename.bak
+done</code></pre>
+          <p>Apa hasil yang terjadi setelah menjalankan perintah berikut?</p>
+          <pre><code class="language-bash">$ ./script2.sh mydir</code></pre>
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <p>Output berurutan untuk setiap perintah pada <code>script1.sh</code>:</p>
+            <ul>
+              <li>Perintah <code>./script1.sh</code> &rarr; Output: <code>This script requires at least 1 argument.</code> (karena jumlah argumen kurang dari 1, skrip berhenti dengan <code>exit 1</code>).</li>
+              <li>Perintah <code>echo $?</code> &rarr; Output: <code>1</code></li>
+              <li>Perintah <code>./script1.sh cake</code> &rarr; Output: <code>no cake for you!</code> (karena <code>cake</code> huruf kecil sehingga tidak cocok dengan pola <code>^[A-Z]*$</code>, <code>grep</code> mengembalikan exit code bukan <code>0</code>, lalu skrip keluar dengan <code>exit 2</code>).</li>
+              <li>Perintah <code>echo $?</code> &rarr; Output: <code>2</code></li>
+              <li>Perintah <code>./script1.sh CAKE</code> &rarr; Output: <code>here's your cake!</code> (cocok dengan huruf kapital seluruhnya, sehingga mencapai akhir skrip dengan <code>exit 0</code>).</li>
+              <li>Perintah <code>echo $?</code> &rarr; Output: <code>0</code></li>
+            </ul>
+          </li>
+          <li>
+            <p>
+              Skrip akan membuat salinan file <code>text.txt</code> dengan nama <code>text.txt.bak</code> di dalam direktori <code>mydir</code> (sedangkan <code>report.doc</code> tidak ikut disalin karena tidak cocok dengan pola <code>*.txt</code>):
+            </p>
+            <pre><code class="language-bash">$ ls mydir/</code></pre>
+            <pre><code class="language-output">report.doc  text.txt  text.txt.bak</code></pre>
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Buat skrip bernama <code>script3.sh</code> yang menerima berapa pun jumlah argumen dari pengguna, lalu hanya mencetak argumen yang berupa angka lebih besar dari <code>10</code>.</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <p>Berikut implementasi <code>script3.sh</code>:</p>
+            <pre><code class="language-bash">#!/bin/bash
+for i in $@
+do
+  echo $i | grep -E "^[0-9]+$" &gt; /dev/null
+  if [ $? -eq 0 ]
+  then
+    if [ $i -gt 10 ]
+    then
+      echo -n "$i "
+    fi
+  fi
+done
+echo ""</code></pre>
+            <p>Penjelasan tiap bagian:</p>
+            <ul>
+              <li><code>$@</code> — menampung seluruh argumen yang diberikan ke skrip.</li>
+              <li><code>grep -E "^[0-9]+$"</code> — memeriksa apakah nilai argumen seluruhnya terdiri dari angka (digit).</li>
+              <li><code>$? -eq 0</code> — memastikan perintah <code>grep</code> sebelumnya berhasil menemukan kecocokan (artinya argumen memang angka).</li>
+              <li><code>[ $i -gt 10 ]</code> — mengecek apakah angka tersebut lebih besar dari <code>10</code>.</li>
+              <li><code>echo -n</code> — mencetak nilai yang lolos dalam satu baris dipisahkan spasi, lalu <code>echo ""</code> di akhir menambahkan baris baru.</li>
+            </ul>
+            <p>Contoh eksekusi:</p>
+            <pre><code class="language-bash">$ ./script3.sh 5 hello 12 25 abc</code></pre>
+            <pre><code class="language-output">12 25</code></pre>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

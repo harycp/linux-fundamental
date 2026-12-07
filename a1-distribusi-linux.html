@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.1. Distribusi Linux &amp; Siklus Rilis — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="a1">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 011</span>
+      <span class="meta-pill neutral">Objective 011.1</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>A.1. Distribusi Linux &amp; Siklus Rilis</h1>
+
+    <p>
+      Linux merupakan salah satu sistem operasi paling populer saat ini. Perjalanannya dimulai pada tahun 1991 oleh <strong>Linus Torvalds</strong>, yang waktu itu masih berstatus mahasiswa. Ia menulis <em>kernel</em> Linux karena terinspirasi oleh <strong>Unix</strong>, sistem operasi buatan AT&amp;T Laboratories pada dekade 1970-an. Dahulu, Unix dirancang untuk komputer "kecil"—istilah untuk mesin yang tidak memerlukan satu ruangan ber-AC khusus dan berharga di bawah satu juta dolar AS, lalu berkembang menjadi komputer yang bisa ditangani langsung oleh beberapa orang.
+    </p>
+
+    <p>
+      Pada awal 1990-an, sistem Unix yang terjangkau belum banyak tersedia untuk komputer pribadi atau kantor berbasis arsitektur <code>x86</code>. Torvalds lalu membangun <em>kernel</em> bergaya Unix yang sanggup berjalan di perangkat keras tersebut sehingga kemampuan sistem operasi yang tangguh dapat dinikmati khalayak luas. Kini, saat orang menyebut "Linux", yang dimaksud umumnya adalah sistem operasi lengkap yang memadukan <em>kernel</em> Linux, perangkat lunak dari proyek <strong>GNU</strong>, serta berbagai komponen <em>free and open source software</em> lainnya. Linux tidak dikembangkan oleh satu perusahaan saja, melainkan oleh komunitas kontributor global dan dapat dipakai, diubah, serta dibagikan siapa saja sesuai ketentuan lisensi <em>open source</em>-nya.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 011.1)</h3>
+      <ul>
+        <li>Memahami peran <em>kernel</em> dan <em>userspace</em> serta cara keduanya saling berinteraksi.</li>
+        <li>Mengenal distribusi Linux dan keluarga distribusi utama (Debian, Red Hat/Enterprise Linux, SUSE, serta Alpine Linux).</li>
+        <li>Memahami manajemen siklus rilis distribusi (<em>alpha</em>, <em>beta</em>, <em>unstable</em>, <em>rolling</em>, <em>testing</em>, <em>stable</em>, <em>maintenance</em>, <em>LTS</em>, dan <em>EOL</em>).</li>
+        <li>Mengetahui sistem operasi Android dan hubungannya dengan <em>kernel</em> Linux.</li>
+      </ul>
+    </div>
+
+    <h2>A.1.1. Kernel dan Userspace</h2>
+
+    <p>
+      Sistem operasi Linux tersusun dari beberapa lapisan yang bekerja sama membentuk lingkungan komputasi yang utuh. Dua komponen paling dasarnya adalah <strong><em>kernel</em></strong> dan <strong><em>userspace</em></strong>.
+    </p>
+
+    <p>
+      <strong><em>Kernel</em></strong> adalah inti sistem operasi yang berjalan dengan hak penuh (<em>privileged core</em>). Ia memegang kendali langsung atas seluruh sumber daya perangkat keras, mulai dari waktu prosesor (CPU), memori fisik (RAM), perangkat penyimpanan, antarmuka jaringan, hingga interupsi perangkat keras (<em>hardware interrupts</em>). <em>Kernel</em> juga menegakkan isolasi, penjadwalan proses (<em>scheduling</em>), dan batas keamanan antarprogram yang berjalan bersamaan. Tanpa <em>kernel</em>, sistem tidak mampu mengoordinasikan proses secara aman maupun menyembunyikan perbedaan teknis antarperangkat keras.
+    </p>
+
+    <p>
+      <strong><em>Userspace</em></strong> adalah ruang eksekusi tempat aplikasi biasa dan utilitas sistem berjalan. <em>Shell</em>, editor teks, <em>compiler</em>, <em>web server</em>, antarmuka grafis, <em>package manager</em>, hingga sebagian besar alat administrasi semuanya hidup di <em>userspace</em>. Dalam operasi normal, program-program ini tidak boleh menyentuh perangkat keras secara langsung. Mereka harus meminta layanan kepada <em>kernel</em> melalui antarmuka yang terkontrol.
+    </p>
+
+    <p>
+      Pemisahan dua wilayah ini dikenal sebagai <strong><em>privilege separation</em></strong>, yaitu pembagian tegas antara kode yang berwenang mengendalikan mesin sepenuhnya dan kode yang wajib meminta izin untuk operasi sensitif. Cara kerja ini membatasi dampak jika ada cacat program (<em>bug</em>), menjaga kestabilan sistem, sekaligus memungkinkan isolasi antarproses.
+    </p>
+
+    <p>
+      Sebagai gambaran nyata: ketika editor teks hendak membuka file, ia tidak menggerakkan <em>disk controller</em> secara langsung, melainkan meminta <em>kernel</em> membuka file tersebut dan membacakan isinya. Begitu pula saat <em>web browser</em> membangun koneksi ke internet, ia tidak memprogram kartu jaringan sendiri; ia meminta <em>socket</em> dari <em>kernel</em>, lalu <em>kernel</em> yang mengurus seluruh <em>networking stack</em> atas namanya.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Aspek</th>
+          <th>Kernel</th>
+          <th>Userspace</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Hak Akses</strong></td>
+          <td>Penuh (<em>privileged</em>), mengendalikan mesin secara langsung.</td>
+          <td>Terbatas (<em>restricted</em>), meminta layanan lewat antarmuka terkontrol.</td>
+        </tr>
+        <tr>
+          <td><strong>Akses Perangkat Keras</strong></td>
+          <td>Langsung ke CPU, memori fisik, penyimpanan, jaringan, dan interupsi.</td>
+          <td>Tidak langsung; seluruh permintaan ditangani oleh <em>kernel</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Contoh Komponen</strong></td>
+          <td>Penjadwal proses, manajemen memori, <em>driver</em>, <em>networking stack</em>.</td>
+          <td><em>Shell</em>, editor teks, <em>compiler</em>, <em>web server</em>, <em>browser</em>, <em>package manager</em>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>A.1.2. Distribusi Linux dan Keluarga Distribusi</h2>
+
+    <p>
+      <strong>Distribusi Linux</strong> (sering disingkat distro) adalah satu bundel lengkap yang terdiri dari <em>kernel</em> Linux dan pilihan aplikasi yang dikelola oleh perusahaan atau komunitas pengguna. Tujuannya sederhana: mengoptimalkan <em>kernel</em> beserta aplikasinya untuk skenario pemakaian tertentu. Distro juga umumnya membawa alat bawaan untuk memasang perangkat lunak dan mengelola sistem. Karena itulah sebagian distro dirancang ramah bagi pengguna desktop, sementara distro lain difokuskan pada server agar pemakaian sumber daya seefisien mungkin.
+    </p>
+
+    <p>
+      Di dalam distro, setiap aplikasi atau kumpulan pustaka pemrograman (<em>programming libraries</em>) biasanya dikemas dalam satuan bernama <strong><em>package</em></strong> (paket). Sebuah paket memuat file program, informasi konfigurasi bawaan, dan dokumentasi agar proses pemasangan, pembaruan, serta penggunaannya berjalan rapi. Untuk memudahkan pemetaan, berbagai distro Linux umumnya dikelompokkan ke dalam <strong>keluarga distribusi</strong> (<em>distribution family</em>).
+    </p>
+
+    <h3>Keluarga Debian (Debian-based Distributions)</h3>
+
+    <p>
+      Distro dalam keluarga Debian memakai format paket <code>deb</code> dengan alat manajemen paket seperti <code>dpkg</code> dan <code>apt</code> untuk memasang, memperbarui, dan mengelola perangkat lunak. Paket-paketnya dirawat oleh para relawan komunitas yang mengatur cara pemasangan serta konfigurasi bawaan setiap aplikasi.
+    </p>
+
+    <ul>
+      <li>
+        <strong>Debian GNU/Linux:</strong> Distro terbesar di keluarga Debian yang dimulai oleh <strong>Ian Murdock</strong> pada tahun 1993 dan kini didukung ribuan relawan. Debian berfokus menghadirkan sistem operasi yang sangat andal dan menjunjung definisi <em>Free Software Foundation</em> atas kebebasan pengguna untuk menjalankan, mempelajari, mendistribusikan, dan menyempurnakan perangkat lunak. Secara bawaan, arsip utama Debian tidak menyertakan aplikasi <em>proprietary</em> atau perangkat lunak <em>non-free</em> umum. Namun, sejak <strong>Debian 12 (2023)</strong>, <em>binary firmware</em> dari komponen <code>non-free-firmware</code> sudah disertakan di <em>installer</em> resmi serta <em>live image</em> dan bisa dimuat otomatis saat perangkat keras memerlukannya.
+      </li>
+      <li>
+        <strong>Ubuntu:</strong> Dibuat oleh <strong>Mark Shuttleworth</strong> bersama timnya pada tahun 2004 dengan misi menghadirkan lingkungan desktop Linux yang mudah digunakan masyarakat luas, menyediakan perangkat lunak bebas bagi semua orang, serta menekan biaya layanan profesional. Ubuntu memiliki jadwal rilis teratur setiap <strong>6 bulan</strong> dan mengeluarkan versi <em>Long-Term Support</em> (LTS) setiap <strong>2 tahun</strong>.
+      </li>
+      <li>
+        <strong>Raspberry Pi OS:</strong> Sistem operasi berbasis Debian yang dioptimalkan untuk arsitektur ARM pada <em>Raspberry Pi</em>—komputer berbiaya rendah seukuran kartu kredit yang bisa bekerja layaknya desktop maupun perangkat <em>embedded Linux</em>. Sebagai penerus <em>Raspbian Linux</em>, distro ini menonjolkan performa, stabilitas, dan kemudahan pemakaian dengan lingkungan <em>userspace</em> yang ringan serta terintegrasi erat dengan antarmuka <em>General Purpose Input/Output</em> (GPIO), modul kamera, dan periferal <em>embedded</em> lain. Distro ini memakai <code>apt</code>, mengikuti model rilis stabil, dan tetap kompatibel dengan repositori Debian.
+      </li>
+    </ul>
+
+    <h3>Keluarga Red Hat / Enterprise Linux</h3>
+
+    <p>
+      Seluruh distribusi dalam keluarga Red Hat menggunakan format paket <code>rpm</code>. Keluarga ini sangat kuat di lingkungan server korporasi.
+    </p>
+
+    <ul>
+      <li>
+        <strong>Red Hat Enterprise Linux (RHEL):</strong> Bermula dari Red Hat Linux pada tahun 1994, lalu berganti nama menjadi RHEL pada tahun 2003. Perusahaan Red Hat sendiri diakuisisi oleh IBM pada tahun 2019. RHEL dipasarkan ke perusahaan sebagai solusi <em>enterprise</em> yang andal, didukung resmi oleh Red Hat, dan dilengkapi alat bantu untuk lingkungan server profesional. Sebagian komponennya membutuhkan langganan atau lisensi berbayar.
+      </li>
+      <li>
+        <strong>CentOS Stream:</strong> Memanfaatkan kode sumber RHEL yang tersedia secara bebas lalu mengompilasinya menjadi distribusi yang sepenuhnya gratis, tetapi tidak dilengkapi dukungan komersial. Baik RHEL maupun CentOS sama-sama dioptimalkan untuk lingkungan server.
+      </li>
+      <li>
+        <strong>Fedora Linux:</strong> Didirikan pada tahun 2003, diprakarsai sekaligus dipelihara oleh Red Hat dengan sasaran utama komputer desktop. Fedora mengadopsi teknologi baru dengan cepat dan kerap dipandang sebagai medan uji (<em>test bed</em>) fitur-fitur baru sebelum dipertimbangkan masuk ke RHEL.
+      </li>
+      <li>
+        <strong>AlmaLinux:</strong> Distro berbasis komunitas yang menghadirkan alternatif <em>binary-compatible</em> terhadap RHEL. <em>Binary compatibility</em> berarti aplikasi yang dibangun untuk RHEL dapat langsung berjalan di AlmaLinux tanpa perubahan kode, sehingga migrasi dan interoperabilitas berlangsung mulus. Proyek ini lahir sebagai respons atas perubahan di ekosistem CentOS untuk menghadirkan OS kelas <em>enterprise</em> yang stabil, gratis, dan <em>open source</em>.
+      </li>
+      <li>
+        <strong>Rocky Linux:</strong> Distro komunitas lain yang juga dirancang kompatibel penuh dengan RHEL. Rocky Linux membantu organisasi menjalankan beban kerja produksi tanpa biaya lisensi dan dibuat untuk meneruskan misi awal CentOS sebagai <em>downstream rebuild</em> dari RHEL dengan stabilitas jangka panjang.
+      </li>
+    </ul>
+
+    <h3>Keluarga SUSE (SUSE-based Distributions)</h3>
+
+    <p>
+      Perusahaan SUSE didirikan di Jerman pada tahun 1992 sebagai penyedia layanan Unix, kemudian merilis SUSE Linux pertama pada tahun 1994. Selama bertahun-tahun, SUSE dikenal luas berkat alat konfigurasi <strong>YaST</strong> yang memudahkan administrator memasang serta mengatur perangkat lunak, perangkat keras, server, hingga jaringan. Keluarga SUSE menggunakan format paket <code>rpm</code> dan manajer paket <code>zypper</code>.
+    </p>
+
+    <ul>
+      <li>
+        <strong>SUSE Linux Enterprise Server (SLES):</strong> Edisi komersial dari SUSE (serupa dengan posisi RHEL). Siklus rilisnya lebih jarang dibandingkan openSUSE sehingga cocok untuk kebutuhan <em>enterprise</em> dan produksi. SUSE mendistribusikan edisi ini baik untuk server maupun desktop dengan paket yang disesuaikan peruntukannya.
+      </li>
+      <li>
+        <strong>openSUSE Leap:</strong> Bagian dari proyek openSUSE (yang dibuka sejak 2004 agar pengembang dan pengguna dapat menguji serta ikut mengembangkan sistem). Leap mengikuti model rilis stabil tradisional berbasis kode sumber SUSE Linux Enterprise (SLE). Kumpulan paketnya tetap dan diuji ketat; pembaruan difokuskan pada tambalan keamanan (<em>security patches</em>) dan perbaikan <em>bug</em> penting tanpa perubahan mendadak, sehingga cocok untuk sistem produksi.
+      </li>
+      <li>
+        <strong>openSUSE Tumbleweed:</strong> Model <em>rolling release</em> dari proyek openSUSE yang menyalurkan versi stabil terbaru dari paket perangkat lunak secara berkelanjutan tanpa rilis mayor berkala. Setiap pembaruan melewati sistem jaminan mutu otomatis (<em>automated quality assurance</em>) agar konsistensi sistem tetap terjaga di tengah pembaruan yang cepat.
+      </li>
+    </ul>
+
+    <h3>Alpine Linux</h3>
+
+    <p>
+      <strong>Alpine Linux</strong> adalah distribusi ringan yang mengutamakan keamanan, efisiensi, dan pemakaian sumber daya seminimal mungkin. Distro ini sangat populer di lingkungan <em>container</em>, <em>embedded systems</em>, dan skenario lain yang menuntut ukuran sistem kecil (<em>small footprint</em>) serta model keamanan yang kuat.
+    </p>
+
+    <p>
+      Untuk memangkas ukuran dan kerumitan tanpa kehilangan fungsi utama, Alpine memakai <strong><em>musl libc</em></strong> (implementasi ringan pustaka standar C) dan <strong><em>BusyBox</em></strong> (versi ringkas berbagai utilitas umum Unix). Manajemen paketnya ditangani oleh <code>apk</code>, alat yang sederhana, cepat, dan memverifikasi paket biner dari repositori bertanda tangan digital (<em>signed repositories</em>) demi menjaga keutuhan serta keamanan instalasi.
+    </p>
+
+    <p>
+      Alpine Linux memiliki dua cabang (<em>branch</em>) utama yang menentukan perilaku siklus hidupnya:
+    </p>
+
+    <ul>
+      <li>
+        <strong><code>main</code>:</strong> Memuat paket stabil yang teruji dan didukung secara resmi. Paket di cabang ini memperoleh pembaruan keamanan serta perbaikan penting, selaras dengan rilis stabil untuk lingkungan produksi.
+      </li>
+      <li>
+        <strong><code>edge</code>:</strong> Cabang pengembangan bergulir (<em>rolling development branch</em>) yang terus memadukan versi paket paling baru. Cabang ini cocok untuk pengujian, pengembangan, dan kebutuhan fitur mutakhir, walau dapat memunculkan ketidakstabilan.
+      </li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Keluarga / Distro</th>
+          <th>Contoh Distribusi</th>
+          <th>Format &amp; Alat Paket</th>
+          <th>Karakteristik Utama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Debian</strong></td>
+          <td>Debian GNU/Linux, Ubuntu, Raspberry Pi OS</td>
+          <td><code>deb</code> (<code>dpkg</code>, <code>apt</code>)</td>
+          <td>Komunitas relawan besar, stabilitas tinggi, luas dipakai di desktop, server, dan ARM/IoT.</td>
+        </tr>
+        <tr>
+          <td><strong>Red Hat / Enterprise Linux</strong></td>
+          <td>RHEL, CentOS Stream, Fedora, AlmaLinux, Rocky Linux</td>
+          <td><code>rpm</code> (<code>rpm</code>, <code>dnf</code>)</td>
+          <td>Kuat di server korporasi; Fedora untuk inovasi desktop, AlmaLinux &amp; Rocky kompatibel biner dengan RHEL.</td>
+        </tr>
+        <tr>
+          <td><strong>SUSE</strong></td>
+          <td>SLES, openSUSE Leap, openSUSE Tumbleweed</td>
+          <td><code>rpm</code> (<code>zypper</code>)</td>
+          <td>Dikenal lewat YaST; Leap untuk stabilitas ala <em>enterprise</em>, Tumbleweed untuk <em>rolling release</em> teruji.</td>
+        </tr>
+        <tr>
+          <td><strong>Alpine Linux</strong></td>
+          <td>Alpine Linux (<code>main</code> &amp; <code>edge</code>)</td>
+          <td><code>apk</code></td>
+          <td>Sangat ringan dan aman berkat <em>musl libc</em> &amp; <em>BusyBox</em>; populer untuk <em>container</em> dan <em>embedded</em>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>A.1.3. Android dan Hubungannya dengan Linux</h2>
+
+    <p>
+      <strong>Android</strong> adalah sistem operasi yang dikembangkan Google terutama untuk perangkat <em>mobile</em>. Cikal bakalnya dimulai oleh Android Inc. pada tahun 2003 di Palo Alto, California, yang awalnya merancang sistem operasi untuk kamera digital. Pada tahun 2005, Google mengakuisisi Android Inc. lalu mengembangkannya hingga menjadi sistem operasi seluler paling luas digunakan di dunia.
+    </p>
+
+    <p>
+      Fondasi Android adalah <strong>versi modifikasi dari <em>kernel</em> Linux</strong> yang dipadukan dengan berbagai perangkat lunak <em>open source</em> tambahan. Meski fokus utamanya adalah perangkat layar sentuh (<em>touchscreen</em>), Google juga merilis versi untuk televisi pintar (<em>smart TV</em>) dan jam tangan pintar (<em>smartwatch</em>). Di luar itu, beragam varian Android turut dipakai di konsol gim, kamera digital, bahkan komputer pribadi (PC). Kode sumber terbukanya tersedia bebas melalui <strong>Android Open Source Project (AOSP)</strong>.
+    </p>
+
+    <p>
+      Di atas inti <em>open source</em> tersebut, Google menambahkan rangkaian komponen <em>proprietary</em> seperti Google Calendar, Google Maps, Google Mail, browser Chrome, dan Google Play Store yang mempermudah pemasangan aplikasi. Karena mayoritas pengguna menganggap aplikasi tersebut bagian tak terpisahkan dari pengalaman Android, hampir seluruh perangkat Android yang dijual di Eropa dan Amerika menyertakan perangkat lunak <em>proprietary</em> Google.
+    </p>
+
+    <p>
+      Pada perangkat <em>embedded</em>, Android menawarkan beberapa keunggulan praktis: antarmuka grafisnya intuitif dan mudah dipakai, komunitas pengembangnya sangat besar sehingga bantuan teknis mudah dicari, serta mayoritas vendor perangkat keras sudah menyediakan <em>driver</em> Android sehingga pembuatan prototipe sistem menjadi lebih mudah dan hemat biaya.
+    </p>
+
+    <h2>A.1.4. Manajemen Siklus Rilis (Release Life Cycle Management)</h2>
+
+    <p>
+      Mengelola versi dan rilis perangkat lunak mencakup perencanaan, pemeliharaan, pembaruan, hingga penghentian dukungan setiap versi. Setiap distribusi menetapkan siklus hidupnya sendiri untuk mengatur bagaimana perangkat lunak berkembang, seberapa lama rilis tersebut mendapat pembaruan, dan bagaimana stabilitas dijaga. Secara umum, tahapan dan model rilis Linux terbagi sebagai berikut:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tahap / Model Rilis</th>
+          <th>Karakteristik</th>
+          <th>Cocok Untuk</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Alpha version</strong></td>
+          <td>Tahap pengembangan awal saat fitur baru mulai masuk; ketidakstabilan tinggi masih wajar terjadi.</td>
+          <td>Pengujian internal dan umpan balik tahap awal.</td>
+        </tr>
+        <tr>
+          <td><strong>Beta version</strong></td>
+          <td>Tahap lebih matang di mana sebagian besar fitur sudah terpasang; pengujian terus berjalan guna menemukan <em>bug</em> dan inkonsistensi.</td>
+          <td>Pengujian pra-rilis sebelum peluncuran final.</td>
+        </tr>
+        <tr>
+          <td><strong>Unstable release</strong></td>
+          <td>Memuat versi paket paling baru; perubahan dan kerusakan sistem bisa sering terjadi.</td>
+          <td>Pengembangan dan eksperimen.</td>
+        </tr>
+        <tr>
+          <td><strong>Rolling release</strong></td>
+          <td>Memperbarui paket terus-menerus secara bertahap tanpa pembagian versi rilis besar berkala.</td>
+          <td><em>Workstation</em> pengembang atau pengguna yang butuh perangkat lunak mutakhir.</td>
+        </tr>
+        <tr>
+          <td><strong>Testing release</strong></td>
+          <td>Tahap perantara untuk menyiapkan paket sebelum masuk ke rilis stabil; menyeimbangkan pembaruan dan kestabilan.</td>
+          <td>Lingkungan pengujian guna memvalidasi perubahan sebelum masuk produksi.</td>
+        </tr>
+        <tr>
+          <td><strong>Stable release</strong></td>
+          <td>Versi siap produksi; paket dibekukan (<em>frozen</em>) dan diuji mendalam. Perubahan dibatasi hanya pada tambalan keamanan dan perbaikan <em>bug</em> penting dengan validasi ketat.</td>
+          <td>Lingkungan produksi yang mengutamakan konsistensi dan keandalan.</td>
+        </tr>
+        <tr>
+          <td><strong>Maintenance phase</strong></td>
+          <td>Fase lanjutan setelah rilis stabil yang berfokus pada pembaruan keamanan dan perbaikan <em>bug</em> tanpa menambah fitur baru.</td>
+          <td>Menjaga sistem produksi tetap aman dan stabil.</td>
+        </tr>
+        <tr>
+          <td><strong>Long-Term Support (LTS)</strong></td>
+          <td>Versi stabil yang dipelihara dalam jangka waktu panjang dengan prioritas stabilitas, keamanan, dan perilaku terprediksi.</td>
+          <td>Server produksi jangka panjang, seperti basis data dan layanan inti.</td>
+        </tr>
+        <tr>
+          <td><strong>End of Life (EOL)</strong></td>
+          <td>Fase ketika suatu rilis distribusi tidak lagi menerima pembaruan keamanan maupun dukungan.</td>
+          <td>Tidak boleh dipakai di produksi; wajib dimigrasikan ke rilis yang masih didukung.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks Kerja IT Infrastructure</p>
+      <p>
+        Dalam operasional infrastruktur TI, pemilihan distro dan siklus rilis berdampak langsung pada stabilitas layanan serta jadwal <em>patching</em>. Server produksi hampir selalu dijalankan di atas rilis <strong>LTS</strong> atau <strong>stable</strong> (seperti RHEL, AlmaLinux, Rocky Linux, Ubuntu LTS, atau Debian Stable) agar perubahan versi tidak merusak aplikasi bisnis, sementara <em>base image</em> kontainer banyak mengandalkan <strong>Alpine Linux</strong> cabang <code>main</code> karena ukurannya ringkas dan permukaan serangannya kecil. Tim infrastruktur juga wajib memantau tanggal <strong>EOL</strong> setiap OS agar tidak ada server produksi yang dibiarkan berjalan tanpa tambalan keamanan.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Pengertian <em>kernel</em> Linux dan <em>userspace</em>, serta bagaimana keduanya berinteraksi melalui pemisahan hak akses (<em>privilege separation</em>).</li>
+        <li>Pengertian distribusi Linux, struktur paket perangkat lunak, dan pengelompokannya dalam keluarga Debian, Red Hat/Enterprise Linux, SUSE, serta Alpine Linux.</li>
+        <li>Cara manajemen siklus rilis (<em>alpha</em>, <em>beta</em>, <em>unstable</em>, <em>rolling</em>, <em>testing</em>, <em>stable</em>, <em>maintenance</em>, <em>LTS</em>, dan <em>EOL</em>) menentukan tingkat stabilitas dan pola pembaruan.</li>
+        <li>Hubungan antara sistem operasi Android (beserta AOSP) dengan <em>kernel</em> Linux.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Bagaimana perbedaan antara Debian GNU/Linux dan Ubuntu? Sebutkan dua aspek perbedaannya.</li>
+        <li>Apa saja lingkungan atau platform yang paling umum menjalankan Linux? Sebutkan tiga lingkungan/platform berbeda beserta satu contoh distribusi untuk masing-masing.</li>
+        <li>Anda berencana memasang sebuah distribusi Linux di lingkungan baru. Sebutkan empat aspek yang perlu dipertimbangkan saat memilih distribusi.</li>
+        <li>Sebutkan tiga jenis perangkat yang menjalankan sistem operasi Android selain <em>smartphone</em>.</li>
+        <li>
+          Seorang administrator sistem harus memilih model rilis distribusi Linux yang tepat untuk tiga skenario berikut:
+          <ul>
+            <li>Server basis data produksi yang membutuhkan stabilitas maksimum dan dukungan jangka panjang dengan perubahan seminimal mungkin.</li>
+            <li><em>Workstation</em> pengembangan yang membutuhkan akses ke versi perangkat lunak terbaru dan pembaruan rutin.</li>
+            <li>Lingkungan pengujian (<em>testing</em>) untuk memvalidasi perubahan yang akan datang sebelum diterapkan ke produksi.</li>
+          </ul>
+          Tentukan model rilis paling sesuai untuk masing-masing skenario beserta alasannya.
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Karena Ubuntu dibangun dari <em>snapshot</em> Debian, keduanya memang memiliki banyak kemiripan. Namun, terdapat dua perbedaan utama:
+            <ul>
+              <li><strong>Kesesuaian untuk pemula:</strong> Ubuntu sering direkomendasikan bagi pemula berkat <em>installer</em> grafis yang rapi serta dukungan perangkat keras siap pakai (<em>out-of-the-box</em>), sedangkan Debian secara tradisional lebih menyasar pengguna berpengalaman.</li>
+              <li><strong>Tingkat stabilitas vs kebaruan paket:</strong> Debian dinilai lebih stabil karena menerima pembaruan lebih jarang dengan pengujian mendalam di seluruh sistem. Sebaliknya, Ubuntu memberi pengguna akses lebih cepat ke rilis perangkat lunak dan teknologi terbaru.</li>
+            </ul>
+          </li>
+          <li>
+            Tiga lingkungan/platform yang umum digunakan adalah <strong><em>smartphone</em></strong>, <strong>desktop</strong>, dan <strong>server</strong>. Pada <em>smartphone</em>, Linux menjadi basis sistem operasi <em>mobile</em> seperti <strong>Android</strong>. Pada desktop dan server, berbagai distribusi Linux dapat dipilih sesuai fungsi mesin, mulai dari <strong>Debian</strong> dan <strong>Ubuntu</strong> hingga <strong>CentOS</strong> dan <strong>Red Hat Enterprise Linux</strong>.
+          </li>
+          <li>
+            Aspek utama yang perlu dipertimbangkan ketika memilih distribusi Linux meliputi: <strong>biaya</strong> (<em>cost</em>), <strong>performa</strong> (<em>performance</em>), <strong>skalabilitas</strong> (<em>scalability</em>), <strong>tingkat stabilitas</strong>, dan <strong>kebutuhan perangkat keras</strong> (<em>hardware demand</em>). (Pilih minimal empat dari aspek tersebut.)
+          </li>
+          <li>
+            Selain <em>smartphone</em>, Android juga berjalan pada <strong><em>smart TV</em></strong>, <strong>komputer tablet</strong>, <strong>Android Auto</strong>, dan <strong><em>smartwatch</em></strong>. (Sebutkan minimal tiga.)
+          </li>
+          <li>
+            <ul>
+              <li><strong>Server basis data produksi &rarr; Model <em>Long-Term Support</em> (LTS) atau <em>stable release</em>:</strong> Menyediakan kumpulan paket tetap, masa dukungan panjang, serta pembaruan terkendali yang hanya berfokus pada keamanan dan perbaikan <em>bug</em> penting sehingga keandalan dan prediktabilitas terjaga.</li>
+              <li><strong><em>Workstation</em> pengembangan &rarr; Model <em>rolling release</em>:</strong> Menyalurkan versi perangkat lunak terbaru secara berkelanjutan sehingga pengembang selalu mendapatkan fitur dan alat terkini.</li>
+              <li><strong>Lingkungan pengujian &rarr; Model <em>testing release</em>:</strong> Memuat paket yang lebih baru dan belum masuk ke rilis stabil, sehingga tim dapat memvalidasi perubahan serta mendeteksi potensi masalah sebelum naik ke produksi.</li>
+            </ul>
+            Pilihan ini menyelaraskan tiap lingkungan dengan strategi siklus hidup yang tepat agar stabilitas, inovasi, dan manajemen risiko tetap seimbang.
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Dengan mempertimbangkan biaya dan performa, distribusi apa yang paling sesuai bagi bisnis yang ingin menekan biaya lisensi sekaligus menjaga performa setinggi mungkin? Jelaskan alasannya.</li>
+        <li>Apa keunggulan utama Raspberry Pi dan peran apa saja yang bisa dijalankan perangkat ini di lingkungan bisnis?</li>
+        <li>Analisis bagaimana Alpine Linux mencapai rancangan sistem yang minimal sekaligus aman. Pertimbangkan pemakaian <em>musl libc</em>, <em>BusyBox</em>, serta pemisahan cabang <code>main</code> dan <code>edge</code>. Jelaskan pengaruh karakteristik tersebut terhadap performa, keamanan, dan kecocokannya bagi lingkungan <em>container</em>.</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Salah satu pilihan paling cocok bagi lingkungan bisnis adalah distribusi dari <strong>keluarga Red Hat</strong> karena dirancang untuk stabilitas, performa, dan dukungan jangka panjang, dengan ekosistem kuat serta kompatibilitas luas terhadap perangkat <em>enterprise</em>. Untuk menekan biaya lisensi, organisasi bisa memilih alternatif komunitas atau <em>downstream</em> dalam ekosistem yang sama (seperti AlmaLinux atau Rocky Linux) agar tetap memperoleh kompatibilitas dan karakteristik performa serupa tanpa biaya lisensi komersial—tergantung kebutuhan dukungan dan anggaran. Selain itu, <strong>Ubuntu LTS</strong> (dukungan jangka panjang dan pembaruan teratur) serta <strong>Debian GNU/Linux</strong> versi stabil (tangguh, terprediksi, dan fokus pada stabilitas) juga luas dipakai di lingkungan bisnis.
+          </li>
+          <li>
+            Raspberry Pi berukuran sangat kecil namun sanggup bekerja layaknya komputer biasa dengan harga rendah. Perangkat ini mampu menangani lalu lintas web maupun beragam tugas lain; di lingkungan bisnis, Raspberry Pi bisa difungsikan sebagai <strong>server</strong>, <strong><em>firewall</em></strong>, maupun papan kendali utama (<em>main board</em>) bagi robot dan berbagai perangkat kecil lainnya.
+          </li>
+          <li>
+            Alpine Linux mencapai sifat minimal lewat pemakaian pustaka <strong><em>musl libc</em></strong> (yang menekan kerumitan dan penggunaan sumber daya) serta <strong><em>BusyBox</em></strong> (yang menggabungkan banyak utilitas standar ke dalam satu file biner ringkas). Rancangan ini memperkecil jejak sistem (<em>footprint</em>) sekaligus mempersempit permukaan serangan (<em>attack surface</em>), sehingga keamanannya meningkat. Pemisahan cabang <code>main</code> dan <code>edge</code> menjaga keseimbangan: cabang <code>main</code> menjamin keandalan produksi, sementara cabang <code>edge</code> mendukung pembaruan cepat. Seluruh karakteristik ini membuat Alpine Linux sangat efisien dan cocok untuk <em>container</em> maupun sistem <em>embedded</em> yang menuntut ukuran kecil, penerapan cepat, dan celah keamanan minimal.
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D.4. Konfigurasi &amp; Diagnostik Jaringan — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="d4">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 014</span>
+      <span class="meta-pill neutral">Objective 014.4</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>D.4. Konfigurasi &amp; Diagnostik Jaringan</h1>
+
+    <p>
+      Hampir setiap perangkat komputasi modern bertukar informasi lewat jaringan. Di titik paling dasar, jaringan terbentuk dari sambungan fisik antarperangkat yang disebut <strong>link</strong>—baik melalui kabel tembaga, serat optik, gelombang radio, maupun laser. Setiap <em>link</em> menancap pada <strong>interface</strong> milik perangkat; satu perangkat dapat memiliki beberapa antarmuka sehingga terhubung ke lebih dari satu jaringan sekaligus.
+    </p>
+
+    <p>
+      Bayangkan setiap jaringan <em>link-layer</em> lokal seperti sebuah pulau. Agar data bisa menyeberang ke pulau lain, kita memerlukan <strong>router</strong> sebagai jembatannya. Pada bab penutup Topik D ini, kita akan membedah cara kerja jaringan dari lapisan link (MAC), pengalamatan serta <em>routing</em> IPv4 dan IPv6, resolusi DNS, sampai inspeksi <em>socket</em> dan port dengan perintah <code>ss</code>.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 014.4)</h3>
+      <ul>
+        <li>Konsep dasar internet, jaringan lokal, lapisan protokol, dan peran <em>router</em>.</li>
+        <li>Memeriksa konfigurasi antarmuka jaringan, tabel <em>routing</em> IPv4/IPv6, serta uji konektivitas.</li>
+        <li>Memeriksa konfigurasi klien DNS melalui <code>/etc/resolv.conf</code>, <code>/etc/hosts</code>, <code>resolvectl</code>, dan <code>host</code>.</li>
+        <li>Konfigurasi jaringan otomatis menggunakan DHCP, SLAAC, dan DHCPv6.</li>
+        <li>Utilitas &amp; berkas utama: <code>ip addr show</code>, <code>ip route show</code>, <code>ip -6 route show</code>, <code>ss</code>, <code>ping</code>, <code>host</code>, <code>resolvectl</code>, <code>/etc/resolv.conf</code>, dan <code>/etc/hosts</code>.</li>
+      </ul>
+    </div>
+
+    <h2>D.4.1. Model Jaringan dan Link Layer</h2>
+
+    <h3>Empat Lapisan Internet Protocol Suite dan Packet Switching</h3>
+
+    <p>
+      Secara praktik, jaringan modern mengacu pada model empat lapis dalam <strong>Internet Protocol (IP) suite</strong> (RFC 1122 dari IETF). Model lain seperti OSI membagi lapisan lebih rinci, namun IP suite inilah yang paling banyak dipakai di lapangan:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Lapisan</th>
+          <th>Tanggung Jawab Utama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Link layer</strong></td>
+          <td>Menangani komunikasi antarperangkat yang terhubung langsung pada jaringan lokal yang sama.</td>
+        </tr>
+        <tr>
+          <td><strong>Internet layer</strong></td>
+          <td>Menangani pengalamatan logis serta <em>routing</em> lintas jaringan di luar satu jaringan <em>link-layer</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Transport layer</strong></td>
+          <td>Menyediakan komunikasi ujung-ke-ujung (<em>end-to-end</em>) antaraplikasi, termasuk keandalan pengiriman dan kendali aliran data.</td>
+        </tr>
+        <tr>
+          <td><strong>Application layer</strong></td>
+          <td>Memungkinkan program berkomunikasi lewat jaringan menggunakan protokol seperti HTTP, FTP, atau SSH.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Pada masa awal komputer, jaringan meniru sistem telepon lama yang bersifat <em>circuit switched</em>: satu jalur khusus harus didedikasikan penuh hanya untuk dua perangkat yang sedang berbicara. Jaringan modern beralih ke <strong>packet switching</strong>. Data dipecah menjadi potongan-potongan berukuran seragam—disebut <strong>frames</strong> di <em>link layer</em> dan <strong>packets</strong> di <em>internet layer</em>—yang diberi <em>header</em> berisi informasi asal serta tujuan, dan membungkus isi data sebenarnya (<em>payload</em>). Berkat cara ini, banyak perangkat bisa berbagi satu jalur fisik hampir secara bersamaan.
+    </p>
+
+    <h3>Alamat Link Layer (MAC Address) dan ip link show</h3>
+
+    <p>
+      Di dalam satu jaringan Ethernet lokal, perangkat saling mengenali menggunakan <strong>Media Access Control (MAC) address</strong> sepanjang 48 bit. Alamat MAC tidak unik secara global dan hanya bermakna pada <em>link</em> tempat perangkat berada, sehingga tidak dapat dipakai untuk <em>routing</em> pada lapisan yang lebih tinggi. Ketika sebuah <em>frame</em> datang, penerima mencocokkan alamat tujuannya; jika cocok—atau berupa <em>broadcast packet</em> yang ditujukan ke semua perangkat di jaringan lokal—<em>frame</em> diproses, sedangkan sisanya langsung dibuang (<em>dropped</em>).
+    </p>
+
+    <p>
+      Gunakan <code>ip link show</code> untuk melihat daftar antarmuka jaringan, alamat MAC, serta ukuran paket maksimumnya (<code>mtu</code>):
+    </p>
+
+    <pre><code class="language-bash">$ ip link show</code></pre>
+
+    <pre><code class="language-output">1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: ens33: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+    link/ether 00:0c:29:33:3b:25 brd ff:ff:ff:ff:ff:ff</code></pre>
+
+    <p>
+      Terlihat dua antarmuka: <code>lo</code> (<em>loopback device</em> yang merujuk ke mesin itu sendiri dengan alamat <code>00:00:00:00:00:00</code>) dan <code>ens33</code> (antarmuka Ethernet dengan alamat MAC <code>00:0c:29:33:3b:25</code>).
+    </p>
+
+    <h2>D.4.2. Jaringan IPv4: Pengalamatan, Subnet, Konfigurasi, dan Routing</h2>
+
+    <p>
+      Agar paket dapat melintasi beberapa jaringan <em>link-layer</em> menuju situs web, server surel, atau kantor cabang lain, dibutuhkan skema pengalamatan yang diakui secara global beserta aturan <em>routing</em>. Standar itulah yang diwujudkan oleh <strong>Internet Protocol (IP)</strong>—kesepakatan bersama sehingga perangkat buatan berbagai produsen tetap bisa saling berkomunikasi.
+    </p>
+
+    <h3>Alamat IPv4, Subnet Mask, dan Notasi CIDR</h3>
+
+    <p>
+      <strong>IPv4</strong> menggunakan alamat sepanjang 32 bit dengan batas teoritis 4.294.967.296 alamat. Jumlah yang dapat dipakai langsung jauh lebih sedikit karena sebagian rentang dicadangkan untuk keperluan khusus seperti <em>broadcast</em>, <em>multicast</em> (mirip <em>broadcast</em>, tetapi perangkat harus ikut "menyetel" saluran seperti radio), serta jaringan privat.
+    </p>
+
+    <p>
+      Agar mudah dibaca manusia, alamat IPv4 ditulis sebagai empat angka desimal (masing-masing <code>0</code>–<code>255</code>) yang dipisahkan titik, di mana tiap angka mewakili 8 bit:
+    </p>
+
+    <pre><code class="language-output">Desimal : 192.168.0.1
+Biner   : 11000000.10101000.00000000.00000001</code></pre>
+
+    <p>
+      Untuk mendukung <em>routing</em>, alamat IPv4 dibagi menjadi dua bagian: bagian <strong>network</strong> (<em>subnet</em>) untuk mengarahkan paket ke jaringan tujuan, dan bagian <strong>host</strong> untuk memilih perangkat spesifik di dalam jaringan itu. Batas pemisahnya ditentukan oleh <strong>subnet mask</strong>—bit <code>1</code> menandai bagian jaringan, bit <code>0</code> menandai bagian <em>host</em>:
+    </p>
+
+    <pre><code class="language-output">Subnet mask (biner)   : 11111111.11111111.11111111.00000000
+Subnet mask (desimal) : 255.255.255.0</code></pre>
+
+    <p>
+      Dengan <em>subnet mask</em> <code>255.255.255.0</code>, tiga angka pertama tetap sama sehingga rentang jaringannya mencakup <code>192.168.0.0</code> hingga <code>192.168.0.255</code>. Penulisan yang jauh lebih ringkas adalah notasi <strong>CIDR</strong> (<em>Classless Inter-Domain Routing</em>) yang cukup menempelkan jumlah bit <code>1</code> pada akhir alamat—karena ada 24 bit bernilai <code>1</code>, penulisannya menjadi <code>192.168.0.1/24</code>.
+    </p>
+
+    <h3>Alamat IPv4 Privat, NAT, dan Masquerading</h3>
+
+    <p>
+      Tiga blok alamat IPv4 berikut dicadangkan khusus bagi jaringan privat (internal) dan boleh dipakai bebas oleh siapa saja, tetapi <strong>tidak dapat di-route di internet publik</strong>:
+    </p>
+
+    <ul>
+      <li><code>10.0.0.0/8</code></li>
+      <li><code>172.16.0.0/12</code></li>
+      <li><code>192.168.0.0/16</code></li>
+    </ul>
+
+    <p>
+      Karena kebanyakan sambungan internet hanya mendapat satu alamat IPv4 publik, <em>router</em> memetakan seluruh alamat internal ke satu alamat eksternal tersebut ketika meneruskan paket keluar. Teknik ini disebut <strong>NAT</strong> (<em>Network Address Translation</em>), dan kasus khusus pemetaan banyak IP lokal ke satu IP publik dikenal sebagai <strong>masquerading</strong>.
+    </p>
+
+    <div class="callout warning">
+      <p class="callout-title">Masquerading Bukan Pengganti Firewall</p>
+      <p>
+        Memang benar perangkat di balik <em>masquerading</em> tidak bisa diakses langsung dari internet karena tidak memiliki alamat global. Namun, <em>masquerading</em> <strong>bukanlah fitur keamanan</strong>—<em>firewall</em> tetap wajib dipasang.
+      </p>
+    </div>
+
+    <h3>Konfigurasi IPv4 (DHCP vs Manual) dan Uji Koneksi dengan ping</h3>
+
+    <p>
+      Alamat IPv4 dapat diatur dengan dua cara: otomatis lewat <strong>DHCP</strong> (<em>Dynamic Host Configuration Protocol</em>) atau secara manual. Lewat DHCP, sebuah server pusat otomatis membagikan alamat IP, alamat server DNS, alamat <em>default router</em>, bahkan pada skenario lanjut bisa mengunduh dan menyalakan sistem operasi lewat jaringan.
+    </p>
+
+    <p>
+      Untuk menambahkan alamat IPv4 secara manual ke antarmuka <code>ens33</code> lalu memeriksanya kembali, jalankan <code>ip addr add</code> dan <code>ip addr show</code>:
+    </p>
+
+    <pre><code class="language-bash">$ sudo ip addr add 192.168.0.5/24 dev ens33
+$ ip addr show dev ens33</code></pre>
+
+    <pre><code class="language-output">2: ens33: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:0c:29:33:3b:25 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.0.5/24 192.168.0.255 scope global ens33
+       valid_lft forever preferred_lft forever
+    inet6 fe80::010c:29ff:fe33:3b25/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever</code></pre>
+
+    <p>
+      Setelah alamat terpasang, uji apakah perangkat tujuan dapat dijangkau dengan <code>ping</code>. Perintah ini mengirim pesan <em>echo request</em> dan menunggu balasan <em>echo reply</em>. Tambahkan opsi <code>-c 3</code> agar <code>ping</code> berhenti otomatis setelah tiga paket (tanpa <code>-c</code>, <code>ping</code> berjalan terus sampai dihentikan dengan <code>Ctrl + C</code>):
+    </p>
+
+    <pre><code class="language-bash">$ ping -c 3 192.168.0.1</code></pre>
+
+    <pre><code class="language-output">PING 192.168.0.1 (192.168.0.1) 56(84) bytes of data.
+64 bytes from 192.168.0.1: icmp_seq=1 ttl=64 time=2.16 ms
+64 bytes from 192.168.0.1: icmp_seq=2 ttl=64 time=1.85 ms
+64 bytes from 192.168.0.1: icmp_seq=3 ttl=64 time=3.41 ms
+
+--- 192.168.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 5ms
+rtt min/avg/max/mdev = 1.849/2.473/3.410/0.674 ms</code></pre>
+
+    <p>
+      Nilai pada kolom <code>time</code> menunjukkan <strong>round-trip time (RTT)</strong> dalam milidetik (<code>ms</code>), yakni waktu tempuh bolak-balik paket ke tujuan. Bandingkan hasil cepat di bawah ini dengan respons lambat yang mendekati 200 ms:
+    </p>
+
+    <pre><code class="language-bash">$ ping -c 3 www.linux.org</code></pre>
+
+    <pre><code class="language-output">PING www.linux.org (172.67.73.26) 56(84) bytes of data.
+64 bytes from 172.67.73.26 (172.67.73.26): icmp_seq=1 ttl=57 time=1.16 ms
+64 bytes from 172.67.73.26 (172.67.73.26): icmp_seq=2 ttl=57 time=1.42 ms
+64 bytes from 172.67.73.26 (172.67.73.26): icmp_seq=3 ttl=57 time=1.23 ms</code></pre>
+
+    <pre><code class="language-bash">$ ping -c 3 www.linux.jp</code></pre>
+
+    <pre><code class="language-output">PING www.linux.jp (202.233.66.49) 56(84) bytes of data.
+64 bytes from 202.233.66.49: icmp_seq=1 ttl=53 time=202 ms
+64 bytes from 202.233.66.49: icmp_seq=2 ttl=53 time=202 ms
+64 bytes from 202.233.66.49: icmp_seq=3 ttl=53 time=202 ms</code></pre>
+
+    <p>
+      Waktu respons beberapa hingga puluhan milidetik wajar pada jaringan lokal atau server terdekat. Sebaliknya, latensi tinggi mendekati <code>200 ms</code> dapat menandakan kemacetan jaringan, jarak geografis yang jauh, server yang kelebihan beban, atau gangguan konektivitas—yang akan langsung terasa tersendat pada sesi interaktif seperti SSH, permainan daring, atau panggilan video.
+    </p>
+
+    <h3>IPv4 Routing dan Default Gateway</h3>
+
+    <p>
+      <strong>Routing</strong> menentukan jalur yang ditempuh paket dari jaringan asal menuju jaringan tujuan. Setiap host maupun <em>router</em> menyimpan <strong>routing table</strong> yang mencatat jaringan mana yang terhubung langsung dan jaringan mana yang harus diteruskan lewat <em>router</em> berikutnya. Setiap <em>router</em> yang dilewati disebut satu <strong>hop</strong>. Bila alamat tujuan tidak cocok dengan entri spesifik mana pun, paket dikirim melalui <strong>default route</strong> (<em>default gateway</em>)—misalnya <em>router</em> ISP pada jaringan rumahan.
+    </p>
+
+    <p>
+      Kita dapat memeriksa tabel <em>routing</em> IPv4 dengan <code>ip route show</code>, menambahkan <em>default route</em> menuju <code>192.168.0.1</code>, lalu memastikannya sudah masuk:
+    </p>
+
+    <pre><code class="language-bash">$ ip route show</code></pre>
+
+    <pre><code class="language-output">127.0.0.0/8 via 127.0.0.1 dev lo0
+192.168.0.0/24 dev ens33 scope link</code></pre>
+
+    <pre><code class="language-bash">$ sudo ip route add default via 192.168.0.1
+$ ip route show</code></pre>
+
+    <pre><code class="language-output">default via 192.168.0.1 dev ens33
+127.0.0.0/8 via 127.0.0.1 dev lo0
+192.168.0.0/24 dev ens33 scope link</code></pre>
+
+    <h2>D.4.3. Jaringan IPv6: Format, Prefix, Konfigurasi, dan Routing</h2>
+
+    <p>
+      <strong>IPv6</strong> dirancang untuk mengatasi keterbatasan ruang alamat IPv4 sekaligus membawa mekanisme konfigurasi otomatis baru. Alih-alih 32 bit, IPv6 menggunakan <strong>128 bit</strong> sehingga mampu menyediakan sekitar 2<sup>128</sup> alamat. Meski sebagian tetap dicadangkan, kapasitas ini lebih dari cukup untuk memberi alamat publik bagi setiap perangkat yang terhubung ke internet—sehingga mengurangi ketergantungan pada <em>masquerading</em> beserta hambatan koneksinya.
+    </p>
+
+    <h3>Penulisan Alamat IPv6 dan Aturan Penyingkatan</h3>
+
+    <p>
+      Alamat IPv6 ditulis sebagai 8 kelompok berisi 4 digit heksadesimal (<code>0</code>–<code>f</code>) yang dipisahkan tanda titik dua. Agar lebih praktis, penulisannya boleh disingkat dengan dua aturan: hapus angka nol di awal tiap kelompok (sisakan minimal satu digit), lalu ganti satu rangkaian kelompok nol berurutan dengan tanda <code>::</code> (hanya boleh dilakukan <strong>satu kali</strong> per alamat):
+    </p>
+
+    <pre><code class="language-output">Bentuk penuh                 : 2001:0db8:0000:abcd:0000:0000:0000:7334
+Hapus nol di depan tiap grup : 2001:db8:0:abcd:0:0:0:7334
+Ganti grup nol berurutan (::): 2001:db8:0:abcd::7334</code></pre>
+
+    <h3>Routing Prefix (64 Bit Awal) dan Interface Identifier (64 Bit Akhir)</h3>
+
+    <p>
+      Sama seperti pembagian <em>network</em> dan <em>host</em> di IPv4, alamat IPv6 terbagi dua tepat di tengah. <strong>64 bit pertama</strong> adalah <strong>routing prefix</strong> yang menentukan jaringan tempat perangkat berada—ISP biasanya memberikan prefix <code>/48</code> atau <code>/56</code> kepada pelanggan, menyisakan 16 atau 8 bit untuk <em>subnetting</em> internal. Sementara <strong>64 bit terakhir</strong> adalah <strong>interface identifier</strong> untuk membedakan tiap perangkat (diatur manual, dipilih acak, atau diturunkan dari alamat MAC perangkat).
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Jenis Prefix IPv6</th>
+          <th>Ciri &amp; Cakupan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Global Unique Address</strong></td>
+          <td>Diambil dari blok alamat global; sah dan dapat di-<em>route</em> di seluruh internet.</td>
+        </tr>
+        <tr>
+          <td><strong>Unique Local Address</strong></td>
+          <td>Padanan alamat privat IPv4; tidak dapat di-<em>route</em> di internet publik tetapi bisa di-<em>route</em> di dalam jaringan internal organisasi. Diawali 8 bit <code>fc</code> atau <code>fd</code> diikuti 40 bit acak.</td>
+        </tr>
+        <tr>
+          <td><strong>Link Local Address</strong></td>
+          <td>Hanya sah pada satu <em>link</em> lokal dan pasti dimiliki setiap antarmuka berkemampuan IPv6. Selalu diawali <code>fe80</code>; dipakai untuk konfigurasi otomatis serta menemukan perangkat tetangga melalui <em>Neighbor Discovery Protocol</em>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Konfigurasi IPv6 (SLAAC, DHCPv6, Manual) dan Pengujian</h3>
+
+    <p>
+      Selain pengaturan manual, IPv6 mengenal dua metode otomatis:
+    </p>
+
+    <ul>
+      <li><strong>SLAAC (<em>Stateless Address Autoconfiguration</em>):</strong> Tertanam langsung di standar IPv6 menggunakan <em>Neighbor Discovery Protocol</em>. <em>Router</em> mengirimkan informasi prefix IPv6, lalu perangkat langsung menggabungkannya dengan <em>interface identifier</em> pilihannya (selama alamat belum terpakai) tanpa perlu melapor balik ke <em>router</em>.</li>
+      <li><strong>DHCPv6:</strong> Versi DHCP untuk IPv6 dengan kendali terpusat lebih rinci—misalnya memastikan klien tertentu selalu menerima alamat yang sama dan mengirim lebih banyak opsi jaringan. Klien harus mendapat persetujuan server DHCPv6 sebelum memakai alamat.</li>
+    </ul>
+
+    <p>
+      Untuk menambahkan alamat IPv6 secara manual dan memeriksanya, kita memakai perintah <code>ip</code> yang persis sama dengan IPv4:
+    </p>
+
+    <pre><code class="language-bash">$ sudo ip addr add 2001:db8:0:abcd:0:0:0:7334/64 dev ens33
+$ ip addr show dev ens33</code></pre>
+
+    <pre><code class="language-output">2: ens33: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 00:0c:29:33:3b:25 brd ff:ff:ff:ff:ff:ff
+    inet 192.168.0.5/24 192.168.0.255 scope global ens33
+       valid_lft forever preferred_lft forever
+    inet6 fe80::010c:29ff:fe33:3b25/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+    inet6 2001:db8:0:abcd::7334/64 scope global
+       valid_lft forever preferred_lft forever</code></pre>
+
+    <p>
+      Pengujian keterjangkauan alamat IPv6 global juga dilakukan lewat <code>ping</code> (pada sistem Linux modern, <code>ping</code> langsung mendukung IPv6; perintah <code>ping6</code> yang dulu terpisah kini umumnya hanya <em>symbolic link</em> ke <code>ping</code>):
+    </p>
+
+    <pre><code class="language-bash">$ ping 2001:db8:0:abcd::1</code></pre>
+
+    <pre><code class="language-output">PING 2001:db8:0:abcd::1(2001:db8:0:abcd::1) 56 data bytes
+64 bytes from 2001:db8:0:abcd::1: icmp_seq=1 ttl=64 time=0.030 ms
+64 bytes from 2001:db8:0:abcd::1: icmp_seq=2 ttl=64 time=0.040 ms
+64 bytes from 2001:db8:0:abcd::1: icmp_seq=3 ttl=64 time=0.072 ms
+
+--- 2001:db8:0:abcd::1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 43ms
+rtt min/avg/max/mdev = 0.030/0.047/0.072/0.018 ms</code></pre>
+
+    <p>
+      Khusus untuk menguji alamat <em>link-local</em>, karena semua antarmuka memakai prefix <code>fe80::/64</code> yang sama, kita <strong>wajib</strong> menyebutkan antarmuka keluarnya lewat opsi <code>-I</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ping -6 -c 1 -I ens33 fe80::010c:29ff:fe33:3b25</code></pre>
+
+    <pre><code class="language-output">PING fe80::010c:29ff:fe33:3b25(fe80::010c:29ff:fe33:3b25) 56 data bytes
+64 bytes from fe80::010c:29ff:fe33:3b25%ens33: icmp_seq=1 ttl=64 time=0.049 ms
+
+--- fe80::010c:29ff:fe33:3b25 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.049/0.049/0.049/0.000 ms</code></pre>
+
+    <p>
+      Arti tiap bagian perintah di atas: <code>-6</code> memaksa penggunaan IPv6, <code>-c 1</code> mengirim satu paket ICMPv6 saja, <code>-I ens33</code> menentukan antarmuka jaringan (wajib untuk <em>link-local</em>), dan <code>fe80::...</code> adalah alamat <em>link-local</em> tujuan.
+    </p>
+
+    <h3>Melihat Tabel Routing IPv6 dengan ip -6 route show</h3>
+
+    <p>
+      Untuk melihat tabel <em>routing</em> khusus IPv6, tambahkan flag <code>-6</code> pada perintah <code>ip route show</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ip -6 route show</code></pre>
+
+    <pre><code class="language-output">2001:db8:0:abcd::/64 dev ens33 proto kernel metric 256 pref medium
+fe80::/64 dev ens33 proto kernel metric 256 pref medium
+default via fe80::1 dev ens33 proto ra metric 100 pref medium</code></pre>
+
+    <p>
+      Ketiga baris tersebut menampilkan jaringan IPv6 global pada <code>ens33</code>, jaringan <em>link-local</em> bawaan <code>fe80::/64</code>, serta <em>default route</em> menuju <em>gateway link-local</em> <code>fe80::1</code>. Perhatikan empat kolom kuncinya: <code>dev</code> menunjukkan antarmuka jaringan, <code>via</code> menunjukkan alamat <em>gateway</em>, <code>proto</code> menandakan asal rute (misalnya <code>kernel</code>, <code>static</code>, atau <code>ra</code> / <em>router advertisement</em>), dan <code>metric</code> menentukan prioritas rute (angka lebih kecil lebih diutamakan).
+    </p>
+
+    <h2>D.4.4. Sistem Penamaan Domain (DNS) dan resolvectl</h2>
+
+    <p>
+      Deretan angka IP sulit dihafal manusia. <strong>Domain Name System (DNS)</strong> hadir layaknya buku telepon terdistribusi yang menerjemahkan nama domain ramah manusia (seperti <code>example.com</code>) menjadi alamat IP. Saat peramban membuka sebuah alamat, aplikasi mengirim nama domain ke <strong>DNS resolver</strong> terkonfigurasi, menerima balik alamat IP-nya, lalu terhubung ke server tujuan.
+    </p>
+
+    <h3>/etc/resolv.conf, /etc/nsswitch.conf, dan /etc/hosts</h3>
+
+    <p>
+      Secara tradisional, pengaturan <em>resolver</em> DNS Linux ditulis pada berkas <code>/etc/resolv.conf</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cat /etc/resolv.conf</code></pre>
+
+    <pre><code class="language-conf">search example.com
+nameserver 192.168.0.1</code></pre>
+
+    <p>
+      Baris <code>search example.com</code> menetapkan domain bawaan—sehingga saat kita memanggil nama pendek seperti <code>server</code>, <em>resolver</em> otomatis mencoba <code>server.example.com</code>. Baris <code>nameserver 192.168.0.1</code> menunjuk alamat server DNS yang dihubungi.
+    </p>
+
+    <p>
+      Urutan sumber pencarian nama diatur oleh <code>/etc/nsswitch.conf</code>. Pada konfigurasi umum, sistem terlebih dahulu memeriksa berkas lokal <code>/etc/hosts</code> sebelum bertanya ke server DNS. Bila nama ditemukan di <code>/etc/hosts</code>, alamat langsung dikembalikan tanpa menghubungi DNS—sangat berguna untuk pemetaan lokal tanpa server DNS. Setiap baris berisi satu alamat IP diikuti satu atau lebih nama host:
+    </p>
+
+    <pre><code class="language-conf">127.0.0.1          localhost.localdomain   localhost
+::1                localhost.localdomain   localhost
+192.168.0.10       server
+2001:db8:0:abcd::f server</code></pre>
+
+    <h3>Kueri DNS dengan host dan Jenis Record DNS</h3>
+
+    <p>
+      Untuk melakukan pencarian DNS secara langsung dari terminal, gunakan perintah <code>host</code>, atau <code>host -v</code> bila ingin melihat jawaban lengkap beserta tipe <em>record</em>-nya:
+    </p>
+
+    <pre><code class="language-bash">$ host learning.lpi.org</code></pre>
+
+    <pre><code class="language-output">learning.lpi.org has address 208.94.166.201</code></pre>
+
+    <pre><code class="language-bash">$ host -v learning.lpi.org</code></pre>
+
+    <pre><code class="language-output">Trying "learning.lpi.org"
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 19670
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;learning.lpi.org.      IN  A
+
+;; ANSWER SECTION:
+learning.lpi.org.   7171    IN  A   208.94.166.201
+
+;; QUESTION SECTION:
+;learning.lpi.org.      IN  AAAA
+
+;; AUTHORITY SECTION:
+lpi.org.        300 IN  SOA dns1.easydns.com. zone.easydns.com. 1777039830 3600 600 1209600 300
+
+;; QUESTION SECTION:
+;learning.lpi.org.      IN  MX
+(...)</code></pre>
+
+    <p>DNS mendukung berbagai jenis <em>record</em> di luar sekadar pemetaan nama ke IPv4:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tipe Record DNS</th>
+          <th>Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>A</code></td>
+          <td>Memetakan nama host ke alamat IPv4.</td>
+        </tr>
+        <tr>
+          <td><code>AAAA</code></td>
+          <td>Memetakan nama host ke alamat IPv6.</td>
+        </tr>
+        <tr>
+          <td><code>CNAME</code></td>
+          <td>Mendefinisikan alias yang menunjuk ke nama host lain.</td>
+        </tr>
+        <tr>
+          <td><code>MX</code></td>
+          <td>Menentukan server surel (<em>mail server</em>) bagi sebuah domain.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Memeriksa DNS Modern dengan resolvectl</h3>
+
+    <p>
+      Banyak distribusi Linux modern memakai layanan <code>systemd-resolved</code> (meski tidak selalu aktif secara bawaan). Pada sistem semacam ini, perintah <code>resolvectl</code> menjadi alat utama untuk mengecek status konfigurasi DNS maupun melakukan kueri:
+    </p>
+
+    <pre><code class="language-bash">$ resolvectl status
+$ resolvectl query learning.lpi.org</code></pre>
+
+    <pre><code class="language-output">learning.lpi.org: 208.94.166.201</code></pre>
+
+    <p>
+      Jika kita memeriksa <code>/etc/resolv.conf</code> pada sistem yang menjalankan <code>systemd-resolved</code>, berkas itu umumnya berupa <em>symbolic link</em> menuju <em>stub resolver</em> milik <code>systemd</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ls -l /etc/resolv.conf</code></pre>
+
+    <pre><code class="language-output">lrwxrwxrwx 1 root root 39 Apr 22 22:18 /etc/resolv.conf -&gt; ../run/systemd/resolve/stub-resolv.conf</code></pre>
+
+    <div class="callout info">
+      <p class="callout-title">Jangan Edit Langsung /etc/resolv.conf Bila Dikelola systemd-resolved</p>
+      <p>
+        Ketika <code>/etc/resolv.conf</code> merupakan <em>symbolic link</em> yang dikelola <code>systemd-resolved</code>, jangan menyunting berkas ini secara manual karena perubahannya akan tertimpa. Atur pengaturan DNS melalui alat konfigurasi sistem atau <em>network manager</em>.
+      </p>
+    </div>
+
+    <h2>D.4.5. Socket, Port, dan Diagnostik dengan ss</h2>
+
+    <p>
+      Sebuah <strong>socket</strong> adalah titik akhir (<em>endpoint</em>) komunikasi antara dua program yang saling bertukar data—baik di komputer yang sama maupun berjauhan lewat jaringan (misalnya peramban di laptop dengan <em>web server</em> di pusat data). Terdapat tiga jenis utama <em>socket</em>:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Jenis Socket</th>
+          <th>Karakteristik &amp; Kegunaan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Unix Socket</strong></td>
+          <td>Hanya menghubungkan proses-proses yang berjalan di perangkat yang sama.</td>
+        </tr>
+        <tr>
+          <td><strong>UDP Socket</strong> (<em>User Datagram Protocol</em>)</td>
+          <td>Cepat dan ringan tanpa <em>overhead</em> konfirmasi (<em>fire and forget</em>), tetapi pengiriman tidak dijamin sampai. Cocok untuk aplikasi butuh latensi rendah seperti permainan daring.</td>
+        </tr>
+        <tr>
+          <td><strong>TCP Socket</strong> (<em>Transmission Control Protocol</em>)</td>
+          <td>Lebih andal karena mengonfirmasi penerimaan data dan memastikan aliran data tiba sesuai urutan kirimnya.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Baik TCP maupun UDP memakai nomor <strong>port</strong> agar banyak layanan bisa berjalan pada satu alamat IP yang sama. Port asal (<em>source port</em>) biasanya dipilih acak, sedangkan port tujuan (<em>target port</em>) terstandar menurut layanannya—contohnya HTTP pada port <code>80</code>, HTTPS pada port <code>443</code>, dan SSH pada port <code>22</code>.
+    </p>
+
+    <p>
+      Perintah <code>ss</code> memungkinkan administrator menyelidiki seluruh <em>socket</em> aktif pada mesin Linux, lengkap dengan alamat asal, tujuan, status koneksi, serta penyaringan yang luwes. Tanpa opsi, <code>ss</code> menampilkan semua <em>socket</em> berstatus <em>established</em>. Berikut opsi-opsi utamanya:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Opsi <code>ss</code></th>
+          <th>Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>-p</code></td><td>Menampilkan informasi proses yang memakai tiap <em>socket</em>.</td></tr>
+        <tr><td><code>-s</code></td><td>Menampilkan ringkasan (<em>summary</em>) seluruh <em>socket</em>.</td></tr>
+        <tr><td><code>-4</code></td><td>Menampilkan <em>socket</em> yang menggunakan IPv4.</td></tr>
+        <tr><td><code>-6</code></td><td>Menampilkan <em>socket</em> yang menggunakan IPv6.</td></tr>
+        <tr><td><code>-t</code></td><td>Menampilkan <em>socket</em> TCP.</td></tr>
+        <tr><td><code>-u</code></td><td>Menampilkan <em>socket</em> UDP.</td></tr>
+        <tr><td><code>-l</code></td><td>Menampilkan <em>socket</em> yang sedang <em>listening</em> menunggu koneksi masuk.</td></tr>
+        <tr><td><code>-n</code></td><td>Menampilkan alamat IP dan nomor port berupa angka (tanpa resolusi nama host/layanan).</td></tr>
+      </tbody>
+    </table>
+
+    <p>
+      Contoh berikut menampilkan seluruh <em>socket</em> TCP yang sedang aktif terhubung (<code>ss -t</code>) serta <em>socket</em> TCP dan UDP yang sedang mendengarkan koneksi masuk (<code>ss -ltu</code>):
+    </p>
+
+    <pre><code class="language-bash">$ ss -t</code></pre>
+
+    <pre><code class="language-output">State      Recv-Q  Send-Q    Local Address:Port      Peer Address:Port
+ESTAB      0       0         192.168.0.5:49412       192.168.0.1:https
+ESTAB      0       0         192.168.0.5:37616       192.168.0.1:https
+ESTAB      0       0         192.168.0.5:40114       192.168.0.1:https
+ESTAB      0       0         192.168.0.5:54948       192.168.0.1:imap
+...</code></pre>
+
+    <pre><code class="language-bash">$ ss -ltu</code></pre>
+
+    <pre><code class="language-output">Netid  State   Recv-Q  Send-Q  Local Address:Port    Peer Address:Port
+udp    UNCONN  0       0       0.0.0.0:68            0.0.0.0:*
+tcp    LISTEN  0       128     0.0.0.0:22            0.0.0.0:*
+tcp    LISTEN  0       128     127.0.0.1:631         0.0.0.0:*
+tcp    LISTEN  0       128     [::]:22               [::]:*</code></pre>
+
+    <div class="callout infra">
+      <p class="callout-title">Kaitannya dengan Kerja IT Infrastructure</p>
+      <p>
+        Saat layanan web atau <em>database</em> tidak dapat dihubungi dari server lain, insinyur infrastruktur memeriksa lapisan demi lapisan secara berurutan: cek antarmuka dan IP (<code>ip addr show</code>), pastikan rute dan <em>gateway</em> benar (<code>ip route show</code>), uji konektivitas (<code>ping</code>), cek resolusi nama (<code>resolvectl</code> / <code>host</code> / <code>/etc/hosts</code>), lalu pastikan aplikasi memang membuka portnya pada alamat yang tepat lewat <code>ss -ltunp</code> (bukan hanya terikat ke <code>127.0.0.1</code>).
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Konsep dasar jaringan mencakup <em>link</em>, antarmuka, lapisan protokol IP suite, <em>packet switching</em>, serta peran <em>router</em> untuk menghubungkan antarjaringan.</li>
+        <li>IPv4 memakai alamat 32-bit dengan <em>subnet mask</em>/CIDR dan blok privat, sedangkan IPv6 memakai alamat 128-bit dengan <em>routing prefix</em> dan <em>interface identifier</em>.</li>
+        <li>Konfigurasi antarmuka dan tabel <em>routing</em> IPv4 diperiksa menggunakan <code>ip addr show</code> dan <code>ip route show</code>.</li>
+        <li>Tabel <em>routing</em> IPv6 diperiksa menggunakan <code>ip -6 route show</code>.</li>
+        <li>Koneksi aktif maupun layanan yang sedang <em>listening</em> pada port tertentu diperiksa dengan perintah <code>ss</code>.</li>
+        <li>Resolusi nama DNS diatur dan diperiksa melalui <code>/etc/resolv.conf</code>, <code>/etc/hosts</code>, serta <code>resolvectl</code> pada sistem berbasis <code>systemd-resolved</code>.</li>
+        <li>Kueri DNS dari baris perintah dapat dilakukan memakai utilitas <code>host</code>.</li>
+        <li>Konfigurasi jaringan otomatis berjalan melalui DHCP (IPv4) serta SLAAC dan DHCPv6 (IPv6).</li>
+        <li>Keterjangkauan dan latensi (<em>round-trip time</em>) jaringan diuji menggunakan perintah <code>ping</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Seorang <em>network engineer</em> diminta menambahkan dua alamat IP ke antarmuka <code>ens33</code> pada sebuah host: satu alamat IPv4 (<code>192.168.10.10/24</code>) dan satu alamat IPv6 (<code>2001:db8:0:abcd::7334/64</code>). Perintah apa saja yang harus dijalankan?</li>
+        <li>
+          Manakah alamat-alamat di bawah ini yang termasuk alamat IPv4 privat? (Dapat lebih dari satu)
+          <br />Daftar: <code>192.168.10.1</code> | <code>120.56.78.35</code> | <code>172.16.57.47</code> | <code>10.100.49.162</code> | <code>200.120.42.6</code>
+        </li>
+        <li>Baris entri apakah yang harus ditambahkan ke dalam berkas <code>/etc/hosts</code> agar alamat <code>192.168.0.15</code> dipetakan ke nama domain <code>example.com</code>?</li>
+        <li>
+          Apa dampak dari menjalankan perintah berikut?
+          <pre><code class="language-bash">$ sudo ip -6 route add default via 2001:db8:0:abcd::1</code></pre>
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Tambahkan masing-masing alamat ke antarmuka <code>ens33</code> menggunakan <code>ip addr add</code>:
+            <pre><code class="language-bash">$ sudo ip addr add 192.168.10.10/24 dev ens33
+$ sudo ip addr add 2001:db8:0:abcd::7334/64 dev ens33</code></pre>
+          </li>
+          <li>
+            Tiga alamat yang termasuk alamat privat (merujuk blok <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, dan <code>192.168.0.0/16</code>):
+            <ul>
+              <li><strong><code>192.168.10.1</code></strong> (privat, masuk <code>192.168.0.0/16</code>)</li>
+              <li><strong><code>172.16.57.47</code></strong> (privat, masuk <code>172.16.0.0/12</code>)</li>
+              <li><strong><code>10.100.49.162</code></strong> (privat, masuk <code>10.0.0.0/8</code>)</li>
+            </ul>
+            Sedangkan <code>120.56.78.35</code> dan <code>200.120.42.6</code> adalah alamat publik.
+          </li>
+          <li>
+            Tambahkan baris berikut ke <code>/etc/hosts</code>:
+            <pre><code class="language-conf">192.168.0.15  example.com</code></pre>
+          </li>
+          <li>
+            Perintah tersebut menambahkan sebuah <strong>default route</strong> ke dalam tabel <em>routing</em> IPv6 yang mengarahkan seluruh lalu lintas IPv6 (yang tidak cocok dengan rute spesifik lain) menuju <em>router</em> beralamat internal <code>2001:db8:0:abcd::1</code>.
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Sebutkan tipe <em>record</em> DNS yang digunakan untuk melayani kebutuhan berikut:
+          <ul>
+            <li>Data berbentuk teks (<em>textual data</em>).</li>
+            <li>Pencarian balik alamat IP ke nama host (<em>reverse IP address lookup</em>).</li>
+            <li>Domain yang tidak punya alamat sendiri dan merujuk ke domain lain untuk informasinya.</li>
+            <li>Server surel (<em>mail server</em>).</li>
+          </ul>
+        </li>
+        <li>Linux memiliki fitur bernama <strong>bridging</strong>. Apa fungsi fitur ini dan bagaimana manfaatnya?</li>
+        <li>Opsi apakah yang harus diberikan pada perintah <code>ss</code> untuk melihat seluruh <em>socket</em> UDP yang berstatus <em>established</em>?</li>
+        <li>Perintah apakah yang menampilkan ringkasan (<em>summary</em>) seluruh <em>socket</em> yang berjalan pada perangkat Linux?</li>
+        <li>
+          Keluaran berikut dihasilkan oleh perintah <code>ss -s</code>. Berapa jumlah <em>socket</em> TCP dan UDP yang aktif?
+          <pre><code class="language-output">Total: 1260
+TCP:   91 (estab 34, closed 38, orphaned 1, timewait 0)
+
+Transport Total     IP        IPv6
+RAW       1         0         1
+UDP       24        15        9
+TCP       53        46        7
+INET      78        61        17
+FRAG      0         0         0</code></pre>
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <ul>
+              <li>Data berbentuk teks: <strong><code>TXT</code></strong></li>
+              <li>Pencarian balik alamat IP: <strong><code>PTR</code></strong></li>
+              <li>Domain alias yang mengacu ke domain lain: <strong><code>CNAME</code></strong></li>
+              <li>Server surel: <strong><code>MX</code></strong></li>
+            </ul>
+          </li>
+          <li>
+            Sebuah <strong>bridge</strong> menghubungkan beberapa antarmuka jaringan sekaligus. Seluruh antarmuka yang tergabung dalam <em>bridge</em> dapat berkomunikasi seolah berada pada satu jaringan <em>link-layer</em> yang sama: semua perangkat memakai alamat IP dalam <em>subnet</em> yang sama dan tidak membutuhkan <em>router</em> untuk saling terhubung.
+          </li>
+          <li>
+            Gunakan opsi <strong><code>-u</code></strong> (<code>ss -u</code>) untuk menampilkan seluruh <em>socket</em> UDP berstatus <em>established</em>.
+          </li>
+          <li>
+            Gunakan perintah <code>ss -s</code>:
+            <pre><code class="language-bash">$ ss -s</code></pre>
+          </li>
+          <li>
+            Melihat tabel ringkasan pada kolom <code>Total</code>:
+            <ul>
+              <li><strong>TCP sockets:</strong> <code>53</code></li>
+              <li><strong>UDP sockets:</strong> <code>24</code></li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

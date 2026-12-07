@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C.1. Arsip &amp; Kompresi File — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="c1">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 013</span>
+      <span class="meta-pill neutral">Objective 013.1</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>C.1. Arsip &amp; Kompresi File</h1>
+
+    <p>
+      Saat bekerja dengan sistem Linux, kita akan sangat sering berhadapan dengan file berukuran besar, kumpulan log, atau direktori proyek yang perlu disimpan sebagai <em>backup</em> maupun dikirim lewat jaringan. Pada bab ini, kita akan mempelajari dua teknik yang saling melengkapi untuk menangani kebutuhan tersebut: <strong>kompresi</strong> (<em>compression</em>) dan <strong>pengarsipan</strong> (<em>archiving</em>).
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 013.1)</h3>
+      <ul>
+        <li>Pengelolaan file dan direktori untuk kebutuhan pengarsipan.</li>
+        <li>Konsep arsip (<em>archives</em>) dan kompresi (<em>compression</em>).</li>
+        <li>Penggunaan utilitas <code>tar</code> beserta opsi umumnya.</li>
+        <li>Kompresi dan dekompresi menggunakan <code>gzip</code>, <code>bzip2</code>, dan <code>xz</code>.</li>
+        <li>Pengelolaan arsip lintas platform memakai <code>zip</code> dan <code>unzip</code>.</li>
+      </ul>
+    </div>
+
+    <h2>C.1.1. Konsep Kompresi &amp; Pengarsipan</h2>
+
+    <p>
+      <strong>Kompresi</strong> (<em>compression</em>) bertujuan mengecilkan ukuran ruang yang dibutuhkan oleh sekumpulan data. Selain menghemat kapasitas penyimpanan di disk, kompresi juga sering dipakai untuk menekan jumlah data yang harus dikirim melalui koneksi jaringan.
+    </p>
+
+    <p>
+      Cara kerja kompresi bertumpu pada penggantian pola yang berulang (<em>repetitive patterns</em>) di dalam data. Bayangkan sebuah novel berbahasa Inggris: kata seperti <code>"the"</code> muncul sangat sering dan terdiri dari beberapa karakter. Jika setiap kemunculan kata tersebut diganti dengan satu karakter penanda—misalnya satu huruf Yunani yang tidak dipakai di bagian lain teks—ukuran novel bisa menyusut cukup banyak. Algoritma kompresi data bekerja dengan gagasan serupa, hanya saja jauh lebih canggih.
+    </p>
+
+    <h3>Kompresi Lossless vs. Lossy</h3>
+
+    <p>
+      Secara umum, kompresi terbagi menjadi dua kategori:
+    </p>
+
+    <ul>
+      <li><strong><em>Lossless</em> (tanpa kehilangan data):</strong> Data yang sudah dikompresi dapat didekompresi kembali ke bentuk aslinya secara persis tanpa ada bit yang hilang. Utilitas kompresi file di Linux seperti <code>gzip</code>, <code>bzip2</code>, dan <code>xz</code> termasuk golongan ini.</li>
+      <li><strong><em>Lossy</em> (dengan kehilangan data):</strong> Data asli tidak dapat dikembalikan secara utuh. Algoritma ini lazim dipakai untuk gambar, video, dan aliran audio—yaitu ketika penurunan kualitas tidak terasa oleh indera manusia, tidak relevan dengan konteks, atau sepadan dengan penghematan ruang dan <em>throughput</em> jaringan.</li>
+    </ul>
+
+    <h3>Perbedaan Archiving dan Compression</h3>
+
+    <p>
+      Berbeda dengan kompresi, <strong>pengarsipan</strong> (<em>archiving</em>) bertugas menggabungkan beberapa file dan direktori menjadi satu file tunggal. Penggunaan yang paling umum mencakup pembuatan <em>backup</em>, pengemasan kode sumber (<em>source code</em>) perangkat lunak, serta penyimpanan data lama yang sudah tidak dipakai namun tetap harus dipertahankan untuk kebutuhan hukum atau kepatuhan.
+    </p>
+
+    <p>
+      Di Linux, pengarsipan dan kompresi sangat sering dipadukan. Sebagian besar distribusi Linux menyediakan GNU <code>tar</code> yang berfokus pada pengarsipan. <code>tar</code> sendiri tidak melakukan kompresi, tetapi dapat langsung bekerja sama dengan utilitas kompresi <em>lossless</em> yang umum tersedia di Linux: <code>gzip</code>, <code>bzip2</code>, dan <code>xz</code>.
+    </p>
+
+    <p>
+      Ada beberapa hal penting tentang ketiga utilitas kompresi tersebut:
+    </p>
+
+    <ul>
+      <li><strong>Algoritma masing-masing berbeda:</strong> File yang dikompresi dengan satu utilitas harus didekompresi kembali menggunakan utilitas yang sama.</li>
+      <li><strong>Kompromi rasio kompresi vs. performa:</strong> Semakin tinggi level kompresinya, ukuran file biasanya semakin kecil, tetapi waktu pemrosesan saat kompresi maupun dekompresi menjadi lebih lama karena algoritma melakukan analisis pola yang lebih rumit.</li>
+      <li><strong>Bukan alat arsip sejati:</strong> Meski <code>gzip</code>, <code>bzip2</code>, dan <code>xz</code> bisa mengompresi banyak file menjadi satu keluaran terkompresi (melalui banyak argumen input atau opsi rekursif), ketiganya tidak menyediakan fungsi arsip sejati yang menjaga metadata seperti struktur direktori dan hak akses (<em>permissions</em>). Karena itulah <code>tar</code> dipakai terlebih dahulu untuk menyusun arsip, lalu hasilnya dikompresi.</li>
+    </ul>
+
+    <p>
+      Bagaimana jika kita perlu bertukar file antara Linux dan Windows? Sistem Windows umumnya tidak memiliki utilitas kompresi terpisah seperti Linux karena pengarsipan dan kompresi di sana biasanya digabung. Untuk kebutuhan lintas platform seperti itu, gunakan format <code>.zip</code> dengan program <code>zip</code> dan <code>unzip</code>. Kedua program ini tidak selalu terpasang secara bawaan di semua distribusi Linux, tetapi hampir selalu tersedia di repositori paket masing-masing distribusi.
+    </p>
+
+    <h2>C.1.2. Utilitas Kompresi: gzip, bzip2, dan xz</h2>
+
+    <p>
+      Seberapa besar ruang yang bisa dihemat saat mengompresi file bergantung pada tiga faktor: jenis data yang dikompresi, algoritma yang digunakan, serta level kompresinya. Mari kita praktikkan langsung dengan menyiapkan beberapa file uji yang identik.
+    </p>
+
+    <h3>Menyiapkan File Uji dan Membandingkan Hasil Kompresi</h3>
+
+    <p>
+      Pertama, kita buat direktori latihan lalu gabungkan seluruh file teks di dalam <code>/etc</code> ke satu file besar bernama <code>bigfile</code> (pesan error dari direktori yang tidak bisa dibaca kita buang ke <code>/dev/null</code>):
+    </p>
+
+    <pre><code class="language-bash">$ mkdir ~/linux_essentials-013.1
+$ cd ~/linux_essentials-013.1
+$ mkdir compression archiving
+$ cd compression
+$ cat /etc/* &gt; bigfile 2&gt; /dev/null</code></pre>
+
+    <p>
+      Sekarang buat tiga salinan dari <code>bigfile</code> agar kita punya empat file berukuran sama persis, lalu periksa ukurannya dengan <code>ls -lh</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cp bigfile bigfile2
+$ cp bigfile bigfile3
+$ cp bigfile bigfile4
+$ ls -lh</code></pre>
+
+    <pre><code class="language-output">total 2.8M
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile2
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile3
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile4</code></pre>
+
+    <p>
+      Selanjutnya, kompres masing-masing salinan menggunakan <code>bzip2</code>, <code>gzip</code>, dan <code>xz</code>, lalu bandingkan hasilnya dengan file asli <code>bigfile</code>:
+    </p>
+
+    <pre><code class="language-bash">$ bzip2 bigfile2
+$ gzip bigfile3
+$ xz bigfile4
+$ ls -lh</code></pre>
+
+    <pre><code class="language-output">total 1.2M
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile
+-rw-r--r-- 1 emma emma 170K Jun 23 08:08 bigfile2.bz2
+-rw-r--r-- 1 emma emma 179K Jun 23 08:08 bigfile3.gz
+-rw-r--r-- 1 emma emma 144K Jun 23 08:08 bigfile4.xz</code></pre>
+
+    <p>
+      Terlihat bahwa dari ukuran asli 712K, <code>gzip</code> mengecilkannya menjadi 179K, <code>bzip2</code> menjadi 170K, dan <code>xz</code> menghasilkan ukuran terkecil yaitu 144K. Perhatikan juga perilaku bawaan ketiganya: ekstensi khusus otomatis ditambahkan ke nama file (<code>.bz2</code>, <code>.gz</code>, <code>.xz</code>), dan file aslinya langsung dihapus.
+    </p>
+
+    <div class="callout tip">
+      <p class="callout-title">Mempertahankan File Asli dengan Opsi -k</p>
+      <p>
+        Jika Anda tidak ingin file asli ikut terhapus setelah dikompresi, gunakan opsi <code>-k</code> (<em>keep</em>). Opsi ini didukung oleh <code>gzip</code>, <code>bzip2</code>, maupun <code>xz</code>.
+      </p>
+    </div>
+
+    <h3>Dekompresi File dan Opsi -d</h3>
+
+    <p>
+      Untuk mengembalikan file ke bentuk semula, gunakan pasangan utilitas dekompresinya: <code>bunzip2</code>, <code>gunzip</code>, dan <code>unxz</code>.
+    </p>
+
+    <pre><code class="language-bash">$ bunzip2 bigfile2.bz2
+$ gunzip bigfile3.gz
+$ unxz bigfile4.xz
+$ ls -lh</code></pre>
+
+    <pre><code class="language-output">total 2.8M
+-rw-r--r-- 1 emma emma 712K Jun 23 08:20 bigfile
+-rw-r--r-- 1 emma emma 712K Jun 23 08:20 bigfile2
+-rw-r--r-- 1 emma emma 712K Jun 23 08:20 bigfile3
+-rw-r--r-- 1 emma emma 712K Jun 23 08:20 bigfile4</code></pre>
+
+    <p>
+      Sama seperti saat kompresi, proses dekompresi secara bawaan menghapus file terkompresi dan menggantinya dengan file asli hasil dekompresi. Selain memakai perintah terpisah, <code>gzip</code> dan <code>bzip2</code> juga mendukung opsi <code>-d</code> (<em>decompress</em>) untuk mengembalikan file terkompresi ke bentuk aslinya.
+    </p>
+
+    <h3>Mengatur Level Kompresi (-1 hingga -9)</h3>
+
+    <p>
+      Beberapa utilitas kompresi menyediakan pilihan level kompresi. Level yang lebih tinggi umumnya membutuhkan lebih banyak memori dan siklus CPU, tetapi menghasilkan file yang lebih kecil. Sebaliknya, level yang lebih rendah bekerja lebih cepat dengan rasio kompresi lebih ringan. Baik <code>gzip</code> maupun <code>xz</code> mendukung 9 level, dari <code>-1</code> (paling ringan) sampai <code>-9</code> (paling ketat).
+    </p>
+
+    <p>
+      Mari kita lihat perbedaannya pada file uji:
+    </p>
+
+    <pre><code class="language-bash">$ cp bigfile bigfile-gz1
+$ cp bigfile bigfile-gz9
+$ gzip -1 bigfile-gz1
+$ gzip -9 bigfile-gz9
+$ cp bigfile bigfile-xz1
+$ cp bigfile bigfile-xz9
+$ xz -1 bigfile-xz1
+$ xz -9 bigfile-xz9
+$ ls -lh bigfile bigfile-*</code></pre>
+
+    <pre><code class="language-output">total 3.5M
+-rw-r--r-- 1 emma emma 712K Jun 23 08:08 bigfile
+-rw-r--r-- 1 emma emma 205K Jun 23 13:14 bigfile-gz1.gz
+-rw-r--r-- 1 emma emma 178K Jun 23 13:14 bigfile-gz9.gz
+-rw-r--r-- 1 emma emma 156K Jun 23 08:08 bigfile-xz1.xz
+-rw-r--r-- 1 emma emma 143K Jun 23 08:08 bigfile-xz9.xz</code></pre>
+
+    <p>
+      Pada hasil di atas, <code>gzip -1</code> menghasilkan 205K sedangkan <code>gzip -9</code> turun ke 178K. Pola yang sama tampak pada <code>xz</code>, dari 156K pada level 1 menjadi 143K pada level 9.
+    </p>
+
+    <h3>Membaca File Terkompresi Tanpa Dekompresi (zcat, bzcat, xzcat)</h3>
+
+    <p>
+      Kita tidak harus mendekompresi file setiap kali hanya ingin membaca isinya. Utilitas kompresi menyediakan versi khusus dari perintah pembaca teks seperti <code>cat</code>, <code>grep</code>, <code>diff</code>, <code>less</code>, dan <code>more</code>:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Utilitas Kompresi</th>
+          <th>Ekstensi</th>
+          <th>Dekompresi</th>
+          <th>Prefiks Pembaca Langsung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>gzip</code></td>
+          <td><code>.gz</code></td>
+          <td><code>gunzip</code> / <code>gzip -d</code></td>
+          <td><code>z</code> (misal <code>zcat</code>, <code>zgrep</code>, <code>zless</code>)</td>
+        </tr>
+        <tr>
+          <td><code>bzip2</code></td>
+          <td><code>.bz2</code></td>
+          <td><code>bunzip2</code> / <code>bzip2 -d</code></td>
+          <td><code>bz</code> (misal <code>bzcat</code>, <code>bzgrep</code>, <code>bzless</code>)</td>
+        </tr>
+        <tr>
+          <td><code>xz</code></td>
+          <td><code>.xz</code></td>
+          <td><code>unxz</code></td>
+          <td><code>xz</code> (misal <code>xzcat</code>, <code>xzgrep</code>, <code>xzless</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Contoh berikut menyalin <code>/etc/hosts</code>, mengompresinya dengan <code>gzip</code>, lalu langsung menampilkan isinya memakai <code>zcat</code> tanpa mendekompresi file di disk:
+    </p>
+
+    <pre><code class="language-bash">$ cp /etc/hosts ./
+$ gzip hosts
+$ zcat hosts.gz</code></pre>
+
+    <pre><code class="language-output">127.0.0.1   localhost
+# The following lines are desirable for IPv6 capable hosts
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters</code></pre>
+
+    <h2>C.1.3. Mengelola Arsip dengan tar</h2>
+
+    <p>
+      Program <code>tar</code> adalah alat pengarsipan yang paling luas dipakai di sistem Linux. Namanya merupakan singkatan dari <em>tape archive</em>, dan file arsip buatannya lazim disebut <em>tarball</em>—format yang sangat sering dipakai untuk mendistribusikan kode sumber aplikasi.
+    </p>
+
+    <div class="callout info">
+      <p class="callout-title">Catatan Penulisan Opsi pada tar</p>
+      <p>
+        Berbeda dengan kebanyakan perintah Linux lain, <code>tar</code> secara tradisional memperbolehkan opsi ditulis tanpa tanda hubung (<code>-</code>). Sebagai contoh, <code>tar cvf archive.tar files/</code> bekerja sama persis dengan <code>tar -cvf archive.tar files/</code>. Keduanya valid, tetapi bentuk dengan tanda hubung lebih konsisten dengan konvensi <em>command line</em> modern.
+      </p>
+    </div>
+
+    <h3>Membuat, Melihat Isi, dan Mengekstrak Tarball</h3>
+
+    <p>
+      Mari kita buat arsip baru dari direktori <code>compression</code> yang sudah kita pakai tadi dan simpan hasilnya ke <code>archiving/013.1.tar</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1
+$ tar -cf archiving/013.1.tar compression</code></pre>
+
+    <p>
+      Opsi <code>-c</code> (<em>create</em>) memerintahkan <code>tar</code> membuat file arsip baru, sementara <code>-f</code> (<em>file</em>) menentukan nama file arsipnya. Ingat aturan pentingnya: <strong>argumen yang berada tepat setelah <code>-f</code> selalu dianggap sebagai nama file arsip</strong>. Argumen setelahnya baru menentukan file atau direktori apa saja yang dimasukkan ke dalam arsip.
+    </p>
+
+    <p>
+      Untuk memeriksa isi tarball tanpa mengekstraknya, gunakan opsi <code>-t</code> (<em>list</em>):
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/archiving
+$ tar -tf 013.1.tar</code></pre>
+
+    <pre><code class="language-output">compression/
+compression/bigfile-xz1.xz
+compression/bigfile-gz9.gz
+compression/hosts.gz
+compression/bigfile2
+compression/bigfile
+compression/bigfile-gz1.gz
+compression/bigfile-xz9.xz
+compression/bigfile3
+compression/bigfile4</code></pre>
+
+    <p>
+      Jika Anda ingin <code>tar</code> menampilkan setiap nama file yang sedang diproses saat membuat atau mengekstrak arsip, tambahkan opsi <code>-v</code> (<em>verbose</em>). Sekarang mari kita ekstrak isi arsip tersebut dengan opsi <code>-x</code> (<em>extract</em>):
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/archiving
+$ ls</code></pre>
+
+    <pre><code class="language-output">013.1.tar</code></pre>
+
+    <pre><code class="language-bash">$ tar -xf 013.1.tar
+$ ls</code></pre>
+
+    <pre><code class="language-output">013.1.tar  compression</code></pre>
+
+    <h3>Mengekstrak File Tertentu &amp; Perilaku Relative Path</h3>
+
+    <p>
+      Bagaimana jika kita hanya memerlukan satu file—atau beberapa file tertentu—dari sebuah tarball besar? Cukup tuliskan nama path file tersebut setelah nama arsipnya:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/archiving
+$ rm -rf compression
+$ ls</code></pre>
+
+    <pre><code class="language-output">013.1.tar</code></pre>
+
+    <pre><code class="language-bash">$ tar -xvf 013.1.tar compression/hosts.gz</code></pre>
+
+    <pre><code class="language-output">compression/hosts.gz</code></pre>
+
+    <pre><code class="language-bash">$ ls</code></pre>
+
+    <pre><code class="language-output">013.1.tar  compression</code></pre>
+
+    <pre><code class="language-bash">$ ls compression</code></pre>
+
+    <pre><code class="language-output">hosts.gz</code></pre>
+
+    <p>
+      Perhatikan bahwa kecuali untuk <em>absolute path</em> (path yang diawali tanda <code>/</code>), <code>tar</code> selalu menjaga <em>relative path</em> secara penuh saat arsip dibuat. Karena <code>013.1.tar</code> tadi dibuat dengan menyertakan satu direktori teratas (<code>compression</code>), direktori tersebut ikut dibuat ulang relatif terhadap direktori kerja saat kita mengekstraknya.
+    </p>
+
+    <p>
+      Bandingkan dengan contoh berikut saat kita mengarsipkan langsung isi direktori memakai wildcard <code>*</code> tanpa direktori pembungkusnya:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/archiving
+$ rm -rf compression
+$ cd ../compression
+$ tar -cf ../013.1-nodir.tar *
+$ cd ../archiving
+$ mkdir untar
+$ cd untar
+$ tar -xf ../../013.1-nodir.tar
+$ ls</code></pre>
+
+    <pre><code class="language-output">bigfile   bigfile3  bigfile-gz1.gz  bigfile-xz1.xz  hosts.gz
+bigfile2  bigfile4  bigfile-gz9.gz  bigfile-xz9.xz</code></pre>
+
+    <p>
+      Seluruh file langsung terekstrak di dalam folder <code>untar</code> tanpa membuat subdirektori tambahan.
+    </p>
+
+    <div class="callout warning">
+      <p class="callout-title">Peringatan Penggunaan Opsi -P pada Absolute Path</p>
+      <p>
+        Secara bawaan, <code>tar</code> menghapus tanda <code>/</code> di awal <em>absolute path</em> demi keamanan. Jika Anda memang ingin mempertahankan <em>absolute path</em> di dalam file <code>tar</code>, Anda harus menambahkan opsi <code>-P</code>. Berhati-hatilah saat menggunakannya karena ekstraksi dengan <em>absolute path</em> dapat menimpa file sistem penting dan menimbulkan galat pada sistem.
+      </p>
+    </div>
+
+    <h3>Kompresi dan Dekompresi Langsung pada tar (-z, -j, -J)</h3>
+
+    <p>
+      Program <code>tar</code> dapat mengompresi maupun mendekompresi arsip secara langsung (<em>on the fly</em>) dengan memanggil salah satu utilitas kompresi yang kita pelajari sebelumnya. Kita cukup menambahkan opsi huruf yang sesuai:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Opsi <code>tar</code></th>
+          <th>Algoritma / Tool</th>
+          <th>Ekstensi Konvensional</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>-z</code></td>
+          <td><code>gzip</code></td>
+          <td><code>.tar.gz</code> (atau bentuk singkat <code>.tgz</code>)</td>
+        </tr>
+        <tr>
+          <td><code>-j</code></td>
+          <td><code>bzip2</code></td>
+          <td><code>.tar.bz2</code></td>
+        </tr>
+        <tr>
+          <td><code>-J</code></td>
+          <td><code>xz</code></td>
+          <td><code>.tar.xz</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Mari kita bandingkan pembuatan arsip terkompresi dengan ketiga opsi tersebut:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/compression
+$ ls</code></pre>
+
+    <pre><code class="language-output">bigfile   bigfile3  bigfile-gz1.gz  bigfile-xz1.xz  hosts.gz
+bigfile2  bigfile4  bigfile-gz9.gz  bigfile-xz9.xz</code></pre>
+
+    <pre><code class="language-bash">$ tar -czf gzip.tar.gz bigfile bigfile2 bigfile3
+$ tar -cjf bzip2.tar.bz2 bigfile bigfile2 bigfile3
+$ tar -cJf xz.tar.xz bigfile bigfile2 bigfile3
+$ ls -l *tar*</code></pre>
+
+    <pre><code class="language-output">-rw-r--r-- 1 emma emma  450202 Jun 27 05:56 bzip2.tar.bz2
+-rw-r--r-- 1 emma emma  548656 Jun 27 05:55 gzip.tar.gz
+-rw-r--r-- 1 emma emma  147068 Jun 27 05:56 xz.tar.xz</code></pre>
+
+    <p>
+      Perbedaan ukuran ketiga file membuktikan bahwa masing-masing arsip benar-benar terkompresi dengan algoritma pilihannya. Saat membuat arsip <code>.tar</code> terkompresi, biasakan selalu menambahkan ekstensi kedua (<code>.gz</code>, <code>.bz2</code>, atau <code>.xz</code>) agar siapa pun langsung tahu algoritma apa yang digunakan.
+    </p>
+
+    <h3>Menambahkan File ke Arsip dengan Opsi -u</h3>
+
+    <p>
+      Kita dapat menambahkan file baru ke dalam arsip <code>tar</code> yang sudah ada memakai opsi <code>-u</code> (<em>update</em>). Namun, operasi ini <strong>hanya berlaku untuk arsip <code>tar</code> yang tidak terkompresi</strong>. Jika dicoba pada arsip terkompresi, <code>tar</code> akan menolak dengan pesan error:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1/compression
+$ tar -cf plain.tar bigfile bigfile2 bigfile3
+$ tar -tf plain.tar</code></pre>
+
+    <pre><code class="language-output">bigfile
+bigfile2
+bigfile3</code></pre>
+
+    <pre><code class="language-bash">$ tar -uf plain.tar bigfile4
+$ tar -tf plain.tar</code></pre>
+
+    <pre><code class="language-output">bigfile
+bigfile2
+bigfile3
+bigfile4</code></pre>
+
+    <pre><code class="language-bash">$ tar -uzf gzip.tar.gz bigfile4</code></pre>
+
+    <pre><code class="language-output">tar: Cannot update compressed archives
+Try 'tar --help' or 'tar --usage' for more information.</code></pre>
+
+    <h2>C.1.4. Mengelola File ZIP (zip dan unzip)</h2>
+
+    <p>
+      Ketika perlu mengirim kumpulan file dari server Linux ke rekan kerja yang memakai Windows, format <code>.zip</code> merupakan pilihan paling praktis karena sudah didukung luas secara bawaan di Windows. Sebuah file ZIP berfungsi layaknya gabungan arsip dan kompresi dalam satu file, mirip dengan arsip <code>tar</code> terkompresi.
+    </p>
+
+    <p>
+      Mari kita siapkan direktori dan dua file contoh untuk mencoba <code>zip</code> dan <code>unzip</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-013.1
+$ mkdir zip
+$ cd zip/
+$ mkdir dir
+$ echo "sample content" &gt; dir/file1
+$ echo "example data" &gt; dir/file2</code></pre>
+
+    <p>
+      Sekarang kemas direktori <code>dir</code> beserta seluruh isinya ke dalam <code>zipfile.zip</code> menggunakan opsi <code>-r</code> (<em>recursive</em>):
+    </p>
+
+    <pre><code class="language-bash">$ zip -r zipfile.zip dir</code></pre>
+
+    <pre><code class="language-output">  adding: dir/ (stored 0%)
+  adding: dir/file1 (stored 0%)
+  adding: dir/file2 (stored 0%)</code></pre>
+
+    <p>
+      Opsi <code>-r</code> membuat <code>zip</code> menyertakan seluruh isi direktori secara rekursif. Tanpa opsi <code>-r</code>, direktori <code>dir</code> tetap masuk ke dalam arsip ZIP, tetapi isinya kosong.
+    </p>
+
+    <p>
+      Sekarang hapus direktori <code>dir</code> aslinya, lalu ekstrak kembali dari <code>zipfile.zip</code> memakai <code>unzip</code> dan periksa hasilnya dengan <code>find</code>:
+    </p>
+
+    <pre><code class="language-bash">$ rm -rf dir
+$ ls</code></pre>
+
+    <pre><code class="language-output">zipfile.zip</code></pre>
+
+    <pre><code class="language-bash">$ unzip zipfile.zip</code></pre>
+
+    <pre><code class="language-output">Archive:  zipfile.zip
+   creating: dir/
+ extracting: dir/file1
+ extracting: dir/file2</code></pre>
+
+    <pre><code class="language-bash">$ find</code></pre>
+
+    <pre><code class="language-output">.
+./zipfile.zip
+./dir
+./dir/file1
+./dir/file2</code></pre>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks IT Infrastructure: Backup Konfigurasi &amp; Inspeksi Log Terkompresi</p>
+      <p>
+        Dalam operasional server harian, file log lama yang dirotasi otomatis oleh sistem biasanya disimpan dalam format <code>.gz</code> atau <code>.xz</code> agar disk tidak cepat penuh. Mengetahui utilitas seperti <code>zcat</code> dan <code>zgrep</code> memungkinkan tim infrastruktur memeriksa log arsip langsung tanpa mendekompresi file dan menghabiskan ruang penyimpanan. Begitu pula saat membuat <em>backup</em> cepat folder konfigurasi dengan <code>tar -czf</code> atau <code>tar -cJf</code>: selalu periksa isi arsip dengan <code>tar -tf</code> sebelum ekstraksi, dan hindari <code>tar -P</code> agar proses pemulihan tidak menimpa konfigurasi aktif di server produksi secara tidak sengaja.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Memahami cara kerja file dan direktori pada filesystem Linux untuk kebutuhan pengarsipan.</li>
+        <li>Membuat, melihat isi, mengekstrak, dan memperbarui arsip menggunakan <code>tar</code> beserta opsi umumnya (<code>-c</code>, <code>-x</code>, <code>-t</code>, <code>-f</code>, <code>-v</code>, <code>-u</code>, <code>-P</code>, <code>-z</code>, <code>-j</code>, <code>-J</code>).</li>
+        <li>Memahami cara kerja kompresi dan dekompresi menggunakan <code>gzip</code>, <code>bzip2</code>, dan <code>xz</code>, termasuk pengaturan level kompresi dan pembacaan langsung (<code>zcat</code>, <code>bzcat</code>, <code>xzcat</code>).</li>
+        <li>Mengelola file arsip terkompresi lintas platform memakai <code>zip</code> dan <code>unzip</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Berdasarkan ekstensinya, utilitas mana saja yang digunakan untuk membuat file-file berikut?
+          <table>
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th><code>tar</code></th>
+                <th><code>gzip</code></th>
+                <th><code>bzip2</code></th>
+                <th><code>xz</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>archive.tar</code></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><code>archive.tgz</code></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><code>archive.tar.xz</code></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+        <li>
+          Berdasarkan ekstensinya, manakah file berikut yang termasuk arsip (<em>archive</em>) dan manakah yang terkompresi (<em>compressed</em>)?
+          <table>
+            <thead>
+              <tr>
+                <th>Filename</th>
+                <th>Archive</th>
+                <th>Compressed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>file.tar</code></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><code>file.tar.bz2</code></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><code>file.zip</code></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><code>file.xz</code></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+        <li>Bagaimana cara menambahkan sebuah file ke dalam arsip <code>tar</code> yang sudah dikompresi dengan <code>gzip</code>?</li>
+        <li>Opsi <code>tar</code> manakah yang memerintahkan <code>tar</code> untuk tetap menyertakan tanda <code>/</code> di awal <em>absolute path</em>?</li>
+        <li>Apakah utilitas <code>zip</code> mendukung level kompresi yang berbeda?</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Utilitas pembuat file berdasarkan ekstensinya:
+            <table>
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th><code>tar</code></th>
+                  <th><code>gzip</code></th>
+                  <th><code>bzip2</code></th>
+                  <th><code>xz</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>archive.tar</code></td>
+                  <td><strong>X</strong></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>archive.tgz</code></td>
+                  <td><strong>X</strong></td>
+                  <td><strong>X</strong></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>archive.tar.xz</code></td>
+                  <td><strong>X</strong></td>
+                  <td></td>
+                  <td></td>
+                  <td><strong>X</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            Klasifikasi arsip dan kompresi berdasarkan ekstensi:
+            <table>
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Archive</th>
+                  <th>Compressed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>file.tar</code></td>
+                  <td><strong>X</strong></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td><code>file.tar.bz2</code></td>
+                  <td><strong>X</strong></td>
+                  <td><strong>X</strong></td>
+                </tr>
+                <tr>
+                  <td><code>file.zip</code></td>
+                  <td><strong>X</strong></td>
+                  <td><strong>X</strong></td>
+                </tr>
+                <tr>
+                  <td><code>file.xz</code></td>
+                  <td></td>
+                  <td><strong>X</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            Dekompresi file tersebut terlebih dahulu dengan <code>gunzip</code>, tambahkan file baru menggunakan <code>tar -uf</code> (atau <code>tar uf</code>), lalu kompres kembali hasilnya memakai <code>gzip</code>.
+          </li>
+          <li>Opsi <code>-P</code>.</li>
+          <li>Ya. Gunakan opsi <code>-#</code> dengan mengganti <code>#</code> memakai angka dari <code>0</code> sampai <code>9</code>.</li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Saat mengekstrak file, apakah <code>tar</code> mendukung pola <em>glob</em> (<em>wildcards</em>) pada daftar file?</li>
+        <li>Bagaimana Anda bisa memastikan sebuah file hasil dekompresi benar-benar identik dengan file aslinya sebelum dikompresi?</li>
+        <li>Apa yang terjadi jika Anda mengekstrak sebuah file dari arsip <code>tar</code> yang ternyata sudah ada di filesystem Anda?</li>
+        <li>Bagaimana cara mengekstrak file <code>archive.tgz</code> tanpa menggunakan opsi <code>-z</code> pada <code>tar</code>?</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <p>
+              Ya, dengan menggunakan opsi <code>--wildcards</code>. Sebaiknya gunakan opsi bertanda hubung secara konsisten dan apit pola wildcard dengan tanda kutip agar tidak diekspansi lebih dulu oleh shell sebelum dikirim ke <code>tar</code>. Untuk keamanan, periksa dulu daftar kecocokannya memakai <code>-t</code> sebelum benar-benar mengekstrak:
+            </p>
+            <pre><code class="language-bash">$ tar -tf tarfile.tar --wildcards "dir/file*"
+$ tar -xf tarfile.tar --wildcards "dir/file*"</code></pre>
+          </li>
+          <li>
+            Anda tidak perlu melakukan langkah tambahan untuk ketiga utilitas kompresi yang dibahas pada bab ini (<code>gzip</code>, <code>bzip2</code>, dan <code>xz</code>). Format file ketiganya sudah menyertakan <em>checksum</em> yang otomatis diverifikasi saat proses dekompresi berlangsung.
+          </li>
+          <li>
+            File yang sudah ada di filesystem akan langsung ditimpa (<em>overwritten</em>) oleh versi yang tersimpan di dalam file <code>tar</code>.
+          </li>
+          <li>
+            <p>
+              Dekompresi terlebih dahulu memakai <code>gunzip</code> atau <code>gzip -d</code>, lalu ekstrak file <code>.tar</code> yang dihasilkan:
+            </p>
+            <pre><code class="language-bash">$ gunzip archive.tgz
+$ tar -xf archive.tar</code></pre>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

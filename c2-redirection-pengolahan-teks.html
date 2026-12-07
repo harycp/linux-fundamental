@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C.2. I/O Redirection, Pipe &amp; Pengolahan Teks — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="c2">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 013</span>
+      <span class="meta-pill neutral">Objective 013.2</span>
+      <span class="meta-pill neutral">Weight: 3</span>
+    </div>
+
+    <h1>C.2. I/O Redirection, Pipe &amp; Pengolahan Teks</h1>
+
+    <p>
+      Salah satu kekuatan utama <em>command line</em> Linux terletak pada kemampuannya mengalirkan dan mengolah teks dari satu perintah ke perintah lain dengan cepat. Pada bab ini, kita akan mempelajari cara mengalihkan aliran input/output (<em>I/O redirection</em>), merangkai beberapa perintah menggunakan <em>pipe</em>, memanfaatkan filter teks seperti <code>sort</code>, <code>uniq</code>, <code>head</code>, <code>tail</code>, <code>wc</code>, dan <code>cut</code>, hingga mencari pola teks memakai <em>regular expression</em> dengan <code>grep</code>.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 013.2)</h3>
+      <ul>
+        <li>Penggunaan <em>command line pipes</em> (<code>|</code>) untuk menghubungkan perintah.</li>
+        <li>Pengalihan aliran data melalui <em>I/O redirection</em> (<code>stdin</code>, <code>stdout</code>, <code>stderr</code>).</li>
+        <li>Penggunaan <em>Regular Expressions</em> dengan metakarakter <code>.</code>, <code>[ ]</code>, <code>*</code>, dan <code>?</code> dalam sintaks <em>Extended Regular Expression</em> (ERE).</li>
+        <li>Utilitas pengolahan teks: <code>grep</code>, <code>grep -E</code>, <code>less</code>, <code>cat</code>, <code>head</code>, <code>tail</code>, <code>sort</code>, <code>uniq</code>, <code>cut</code>, dan <code>wc</code>.</li>
+      </ul>
+    </div>
+
+    <h2>C.2.1. Tiga Saluran Standar: stdin, stdout, dan stderr</h2>
+
+    <p>
+      Setiap perintah yang dijalankan di terminal Linux berkomunikasi melalui tiga saluran data standar (<em>standard channels</em>):
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Saluran</th>
+          <th>Nomor Channel</th>
+          <th>Asal / Tujuan Bawaan</th>
+          <th>Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>stdin</code> (<em>standard input</em>)</td>
+          <td><code>0</code></td>
+          <td>Keyboard</td>
+          <td>Masukan data yang diterima oleh perintah.</td>
+        </tr>
+        <tr>
+          <td><code>stdout</code> (<em>standard output</em>)</td>
+          <td><code>1</code></td>
+          <td>Layar terminal</td>
+          <td>Keluaran normal hasil eksekusi perintah.</td>
+        </tr>
+        <tr>
+          <td><code>stderr</code> (<em>standard error</em>)</td>
+          <td><code>2</code></td>
+          <td>Layar terminal</td>
+          <td>Pesan error yang dihasilkan oleh perintah atau program.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Ketiga saluran ini tidak harus selalu terikat ke keyboard atau layar. Kita bisa mengalihkannya (<em>redirect</em>) ke file maupun langsung ke program lain sesuai kebutuhan.
+    </p>
+
+    <h2>C.2.2. I/O Redirection</h2>
+
+    <p>
+      <em>I/O redirection</em> memungkinkan kita mengarahkan aliran data dari atau menuju sebuah perintah menggunakan file atau aliran data (<em>data streams</em>) lain.
+    </p>
+
+    <h3>Mengalihkan Standard Output (&gt; dan &gt;&gt;) serta sort dan uniq</h3>
+
+    <p>
+      Untuk menyimpan hasil <code>stdout</code> ke sebuah file alih-alih menampilkannya di layar, gunakan operator <code>&gt;</code> diikuti nama file tujuan. Jika file belum ada, shell akan membuatnya otomatis; jika sudah ada, isinya akan <strong>ditimpa</strong> (<em>overwrite</em>).
+    </p>
+
+    <p>
+      Mari kita buat direktori latihan dan menguji operator <code>&gt;</code> dengan bantuan <code>echo</code> serta <code>cat</code> (yang secara bawaan menampilkan isi file ke layar):
+    </p>
+
+    <pre><code class="language-bash">$ mkdir ~/linux_essentials-013.2
+$ cd ~/linux_essentials-013.2
+$ echo "Hello World!" &gt; text
+$ cat text</code></pre>
+
+    <pre><code class="language-output">Hello World!</code></pre>
+
+    <p>
+      Sekarang jalankan lagi <code>echo</code> dengan operator <code>&gt;</code> ke file yang sama. Isi lama langsung tertimpa oleh data baru:
+    </p>
+
+    <pre><code class="language-bash">$ echo "Hello!" &gt; text
+$ cat text</code></pre>
+
+    <pre><code class="language-output">Hello!</code></pre>
+
+    <p>
+      Jika Anda ingin <strong>menambahkan</strong> teks ke baris akhir tanpa menghapus isi lama, gunakan operator <code>&gt;&gt;</code> (<em>append</em>):
+    </p>
+
+    <pre><code class="language-bash">$ echo "Hello to you too!" &gt;&gt; text
+$ cat text</code></pre>
+
+    <pre><code class="language-output">Hello!
+Hello to you too!</code></pre>
+
+    <p>
+      Apabila file tujuan belum ada, operator <code>&gt;&gt;</code> juga akan otomatis membuatnya:
+    </p>
+
+    <pre><code class="language-bash">$ echo "Hello to you too!" &gt;&gt; text2
+$ cat text2</code></pre>
+
+    <pre><code class="language-output">Hello to you too!</code></pre>
+
+    <p>
+      Sering kali, output teks perlu diurutkan atau dibersihkan dari duplikat sebelum disimpan ke file. Dua perintah yang lazim dipakai untuk tugas ini adalah <code>sort</code> dan <code>uniq</code>.
+    </p>
+
+    <p>
+      Perintah <code>sort</code> mengurutkan baris teks secara alfabetis atau numerik dan mengirim hasilnya ke <code>stdout</code> sehingga mudah disimpan dengan redirection:
+    </p>
+
+    <pre><code class="language-bash">$ echo "banana" &gt; fruits
+$ echo "apple" &gt;&gt; fruits
+$ echo "orange" &gt;&gt; fruits
+$ cat fruits</code></pre>
+
+    <pre><code class="language-output">banana
+apple
+orange</code></pre>
+
+    <pre><code class="language-bash">$ sort fruits &gt; sorted-fruits
+$ cat sorted-fruits</code></pre>
+
+    <pre><code class="language-output">apple
+banana
+orange</code></pre>
+
+    <p>
+      Sementara itu, perintah <code>uniq</code> menyaring baris duplikat yang <strong>bersebelahan</strong> (<em>adjacent</em>). Karena hanya mendeteksi duplikat yang letaknya berurutan, <code>uniq</code> hampir selalu digunakan setelah <code>sort</code>:
+    </p>
+
+    <pre><code class="language-bash">$ echo "orange" &gt;&gt; sorted-fruits
+$ cat sorted-fruits</code></pre>
+
+    <pre><code class="language-output">apple
+banana
+orange
+orange</code></pre>
+
+    <pre><code class="language-bash">$ uniq sorted-fruits &gt; unique-fruits
+$ cat unique-fruits</code></pre>
+
+    <pre><code class="language-output">apple
+banana
+orange</code></pre>
+
+    <p>
+      Dalam praktiknya, <code>uniq</code> sering dirangkai di dalam <em>pipe</em> untuk menganalisis log, menghitung kemunculan data, atau membersihkan entri ganda.
+    </p>
+
+    <h3>Mengalihkan Standard Error (2&gt;, 2&gt;&gt;, dan /dev/null)</h3>
+
+    <p>
+      Operator <code>&gt;</code> hanya menangkap <code>stdout</code> (channel <code>1</code> secara default), sehingga pesan error tetap tercetak ke layar. Untuk mengalihkan pesan error, kita harus menuliskan nomor salurannya secara eksplisit dengan operator <code>2&gt;</code>. Seperti <code>&gt;</code>, operator <code>2&gt;</code> akan membuat file baru jika belum ada atau menimpa file yang sudah ada, sementara output normal tetap tampil di terminal.
+    </p>
+
+    <p>
+      Pada contoh berikut, <code>find</code> mencari file berakhiran <code>.conf</code> di <code>/etc</code> dan di direktori fiktif <code>/nonexistent</code>. Semua pesan error dialihkan ke file <code>find-error</code>, sedangkan hasil pencarian yang valid tetap muncul di layar:
+    </p>
+
+    <pre><code class="language-bash">$ find /etc /nonexistent -name "*.conf" 2&gt; find-error</code></pre>
+
+    <pre><code class="language-output">/etc/pam.conf
+/etc/libao.conf
+/etc/usb_modeswitch.conf
+(...)</code></pre>
+
+    <pre><code class="language-bash">$ cat find-error</code></pre>
+
+    <pre><code class="language-output">find: '/etc/ssl/private': Permission denied
+find: '/etc/credstore': Permission denied
+find: '/etc/cups/ssl': Permission denied
+find: '/etc/credstore.encrypted': Permission denied
+find: '/etc/polkit-1/rules.d': Permission denied
+find: '/nonexistent': No such file or directory</code></pre>
+
+    <p>
+      Jika perintah berjalan mulus tanpa error, file tujuan tetap dibuat tetapi isinya kosong:
+    </p>
+
+    <pre><code class="language-bash">$ ls /etc 2&gt; ls-error
+$ cat ls-error</code></pre>
+
+    <p>
+      Untuk menambahkan pesan error ke akhir file tanpa menimpa catatan sebelumnya, gunakan operator <code>2&gt;&gt;</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ls /nonexistent 2&gt;&gt; ls-error
+$ cat ls-error</code></pre>
+
+    <pre><code class="language-output">ls: cannot access '/nonexistent': No such file or directory</code></pre>
+
+    <pre><code class="language-bash">$ ls /also-missing 2&gt;&gt; ls-error
+$ cat ls-error</code></pre>
+
+    <pre><code class="language-output">ls: cannot access '/nonexistent': No such file or directory
+ls: cannot access '/also-missing': No such file or directory</code></pre>
+
+    <p>
+      Bagaimana bila pesan error tidak perlu tampil di layar dan tidak perlu disimpan ke file? Arahkan ke <code>/dev/null</code>, sebuah file khusus yang dijuluki <em>bit bucket</em> karena langsung membuang seluruh input yang masuk ke dalamnya:
+    </p>
+
+    <pre><code class="language-bash">$ ls /etc 2&gt; /dev/null</code></pre>
+
+    <h3>Mengalihkan stdout dan stderr Secara Bersamaan</h3>
+
+    <p>
+      Suatu perintah dapat menghasilkan <code>stdout</code> dan <code>stderr</code> sekaligus. Kita bisa mengarahkan masing-masing ke file terpisah dalam satu baris perintah:
+    </p>
+
+    <pre><code class="language-bash">$ ls /etc /nonexistent &gt; output.txt 2&gt; error.txt</code></pre>
+
+    <p>
+      Daftar isi <code>/etc</code> masuk ke <code>output.txt</code>, sedangkan pesan error untuk <code>/nonexistent</code> masuk ke <code>error.txt</code>. Pemisahan seperti ini sangat membantu saat menulis skrip, mencatat log, atau melakukan <em>troubleshooting</em>. Jika justru ingin menggabungkan <code>stdout</code> dan <code>stderr</code> ke satu file yang sama, Bash juga menyediakan operator <code>&amp;&gt;</code> (misalnya <code>perintah &amp;&gt; gabungan.txt</code>).
+    </p>
+
+    <h3>Mengalihkan Standard Input (&lt;) dan Perintah tr</h3>
+
+    <p>
+      Operator <code>&lt;</code> mengalirkan isi sebuah file ke <code>stdin</code> perintah, menggantikan masukan dari keyboard:
+    </p>
+
+    <pre><code class="language-bash">$ cat &lt; text</code></pre>
+
+    <pre><code class="language-output">Hello!
+Hello to you too!</code></pre>
+
+    <p>
+      Pengalihan <code>stdin</code> paling berguna untuk perintah yang memang tidak menerima argumen nama file, salah satunya <code>tr</code> (<em>translate</em>). Perintah <code>tr</code> memodifikasi karakter dalam aliran input, misalnya menghapus huruf <code>l</code> menggunakan opsi <code>-d</code>:
+    </p>
+
+    <pre><code class="language-bash">$ tr -d "l" &lt; text</code></pre>
+
+    <pre><code class="language-output">Heo!
+Heo to you too!</code></pre>
+
+    <h2>C.2.3. Command Line Pipes (|) dan Filter Pengolah Teks</h2>
+
+    <p>
+      Menyimpan output ke file sementara hanya agar bisa dibaca perintah berikutnya akan terasa merepotkan jika data harus melewati beberapa tahap pemrosesan. Sebagai gantinya, kita bisa menyambungkan perintah secara langsung menggunakan <strong>pipe</strong> dengan simbol garis tegak <code>|</code>. Output (<code>stdout</code>) dari perintah di sebelah kiri otomatis mengalir menjadi input (<code>stdin</code>) bagi perintah di sebelah kanan.
+    </p>
+
+    <h3>Menghubungkan Perintah dengan Pipe dan Membaca Output dengan less</h3>
+
+    <p>
+      Mari kita buat file <code>names</code> berisi beberapa nama yang sebagian berulang, lalu urutkan, buang duplikatnya, dan tampilkan lewat <code>less</code> dalam satu baris <em>pipeline</em>:
+    </p>
+
+    <pre><code class="language-bash">$ echo Anna &gt; names
+$ echo Emma &gt;&gt; names
+$ echo Anna &gt;&gt; names
+$ echo Carlos &gt;&gt; names
+$ echo Emma &gt;&gt; names
+$ cat names</code></pre>
+
+    <pre><code class="language-output">Anna
+Emma
+Anna
+Carlos
+Emma</code></pre>
+
+    <pre><code class="language-bash">$ sort names | uniq | less</code></pre>
+
+    <pre><code class="language-output">Anna
+Carlos
+Emma</code></pre>
+
+    <p>
+      Pada <em>pipeline</em> tersebut, <code>sort</code> menyusun baris secara alfabetis, <code>uniq</code> membuang nama yang berulang, dan <code>less</code> menampilkan hasilnya secara interaktif sehingga kita bisa menggulir naik-turun per baris atau per layar (<code>less</code> juga merupakan penampil bawaan untuk <em>man pages</em>).
+    </p>
+
+    <h3>Mengambil Bagian Baris dan Menghitung Kata (head, tail, wc)</h3>
+
+    <p>
+      Kita bebas merangkai beberapa <em>pipe</em> sekaligus. Perintah perantara yang menerima input, mengolahnya, lalu meneruskan hasilnya disebut <strong><em>filter</em></strong>.
+    </p>
+
+    <p>
+      Perintah <code>head</code> secara bawaan mengambil <strong>10 baris pertama</strong>, sedangkan <code>tail</code> mengambil <strong>10 baris terakhir</strong> (keduanya bisa diatur jumlah barisnya, misalnya <code>-3</code> atau <code>-n 5</code>). Adapun <code>wc</code> (<em>word count</em>) menghitung jumlah baris, kata, dan byte secara bersamaan, atau salah satunya melalui opsi:
+    </p>
+
+    <ul>
+      <li><code>-l</code> — menghitung jumlah baris (<em>lines</em>).</li>
+      <li><code>-w</code> — menghitung jumlah kata (<em>words</em>).</li>
+      <li><code>-c</code> — menghitung jumlah byte (<em>character/bytes</em>).</li>
+    </ul>
+
+    <p>
+      Contoh berikut berpindah ke <code>/etc</code>, lalu menghitung jumlah kata dari 10 baris pertama dan 3 baris terakhir hasil <code>ls</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd /etc
+$ ls | head | wc -w</code></pre>
+
+    <pre><code class="language-output">10</code></pre>
+
+    <pre><code class="language-bash">$ ls | tail -3 | wc -w</code></pre>
+
+    <pre><code class="language-output">3</code></pre>
+
+    <div class="callout info">
+      <p class="callout-title">Memantau Log Secara Real Time dengan tail -f</p>
+      <p>
+        Opsi <code>-f</code> (<em>follow</em>) pada <code>tail</code> menampilkan baris terakhir sebuah file dan terus menampilkan baris baru begitu ditulis ke file tersebut. Fitur ini sangat berguna untuk memantau aktivitas log secara langsung—tentu saja perubahannya baru terlihat jika ada data baru yang ditulis ke file saat perintah sedang berjalan.
+      </p>
+    </div>
+
+    <h3>Memotong Kolom dan Karakter dengan cut</h3>
+
+    <p>
+      Perintah <code>cut</code> digunakan untuk mengekstrak bagian tertentu dari setiap baris teks, baik dari file maupun <code>stdin</code> di dalam <em>pipe</em>. Ada dua cara utama memakainya: berdasarkan <strong>posisi karakter</strong> (<code>-c</code>) atau berdasarkan <strong>pemisah/<em>delimiter</em></strong> (<code>-d</code> dan <code>-f</code>).
+    </p>
+
+    <p>
+      Misalkan kita memiliki file <code>jobs.txt</code> sebagai berikut:
+    </p>
+
+    <pre><code class="language-bash">$ cat jobs.txt</code></pre>
+
+    <pre><code class="language-output">LinuxAdmin
+CloudEngineer
+DevOpsExpert
+DataScientist</code></pre>
+
+    <p>
+      Ambil 5 karakter pertama dari setiap baris dengan <code>-c 1-5</code>, atau beberapa rentang sekaligus dengan <code>-c 1-3,6-8</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cut -c 1-5 jobs.txt</code></pre>
+
+    <pre><code class="language-output">Linux
+Cloud
+DevOp
+DataS</code></pre>
+
+    <pre><code class="language-bash">$ cut -c 1-3,6-8 jobs.txt</code></pre>
+
+    <pre><code class="language-output">LinAdm
+CloEng
+DevsEx
+Datcie</code></pre>
+
+    <p>
+      Untuk teks terstruktur seperti file CSV atau file berpemisah tanda titik dua (misalnya <code>/etc/passwd</code>), jauh lebih rapi jika kita memotong berdasarkan <em>delimiter</em> (<code>-d</code>) dan nomor kolom/<em>field</em> (<code>-f</code>). Perhatikan contoh file <code>users.csv</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cat users.csv</code></pre>
+
+    <pre><code class="language-output">name,email,age,city
+Anna,anna@example.com,25,New York
+Frank,frank@example.com,30,Tokio
+Carla,carla@example.com,28,Berlin</code></pre>
+
+    <p>
+      Untuk mengambil kolom email saja (kolom ke-2), atau gabungan kolom nama dan kota (kolom ke-1 dan ke-4) dengan pemisah koma:
+    </p>
+
+    <pre><code class="language-bash">$ cut -d "," -f 2 users.csv</code></pre>
+
+    <pre><code class="language-output">email
+anna@example.com
+frank@example.com
+carla@example.com</code></pre>
+
+    <pre><code class="language-bash">$ cut -d "," -f 1,4 users.csv</code></pre>
+
+    <pre><code class="language-output">name,city
+Anna,New York
+Frank,Tokio
+Carla,Berlin</code></pre>
+
+    <h2>C.2.4. Regular Expressions dan Pencarian Pola dengan grep</h2>
+
+    <p>
+      <strong><em>Regular expressions</em></strong> (<em>regex</em>) adalah cara mendeskripsikan pola teks untuk menemukan atau mengekstrak bagian data tertentu di dalam file. Selain di utilitas <em>command line</em> Linux, regex juga dipakai luas di bahasa pemrograman seperti Perl dan Python, terutama saat mengolah log, file konfigurasi, maupun dataset besar.
+    </p>
+
+    <p>
+      Dalam regex, <em>setiap karakter diperhitungkan</em>. Pola ditulis untuk mencocokkan urutan karakter tertentu (<em>string</em>), baik karakter ASCII biasa (huruf, angka, tanda baca) maupun karakter Unicode.
+    </p>
+
+    <h3>BRE vs. ERE dan Meta-Characters Regex</h3>
+
+    <p>
+      Regex memiliki beberapa varian. <em>Basic Regular Expressions</em> (BRE) tergolong usang dan sebaiknya digantikan dengan <em>Extended Regular Expressions</em> (ERE). Menjalankan <code>grep</code> tanpa opsi tambahan akan memakai BRE, jadi biasakan selalu menggunakan <code>grep -E</code> agar sintaks ERE aktif.
+    </p>
+
+    <p>
+      Berikut daftar metakarakter utama pembentuk pola regex:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Meta-Character / Pola</th>
+          <th>Makna Pencocokan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>.</code> (titik)</td>
+          <td>Cocok dengan sembarang satu karakter (kecuali baris baru / <em>newline</em>).</td>
+        </tr>
+        <tr>
+          <td><code>[abcABC]</code></td>
+          <td>Cocok dengan salah satu karakter yang ada di dalam tanda kurung siku.</td>
+        </tr>
+        <tr>
+          <td><code>[^abcABC]</code></td>
+          <td>Cocok dengan satu karakter apa pun <strong>kecuali</strong> yang ada di dalam kurung siku.</td>
+        </tr>
+        <tr>
+          <td><code>[a-z]</code></td>
+          <td>Cocok dengan satu karakter apa pun di dalam rentang <code>a</code> sampai <code>z</code>.</td>
+        </tr>
+        <tr>
+          <td><code>[^a-z]</code></td>
+          <td>Cocok dengan satu karakter apa pun di luar rentang <code>a</code> sampai <code>z</code>.</td>
+        </tr>
+        <tr>
+          <td><code>sun|moon</code></td>
+          <td>Cocok dengan salah satu pola alternatif: <code>sun</code> atau <code>moon</code>.</td>
+        </tr>
+        <tr>
+          <td><code>^</code> (caret)</td>
+          <td>Menandakan awal baris (<em>start of a line</em>).</td>
+        </tr>
+        <tr>
+          <td><code>$</code> (dollar sign)</td>
+          <td>Menandakan akhir baris (<em>end of a line</em>).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Opsi Penting pada grep dan Perbedaan String vs. Kelas Karakter</h3>
+
+    <p>
+      Nama <code>grep</code> berasal dari <em>global regular expression print</em>, yang bertugas mencari baris yang cocok dengan pola regex pada file maupun aliran input. Opsi yang paling sering digunakan meliputi:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Opsi</th>
+          <th>Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>-i</code></td>
+          <td>Pencarian tidak membedakan huruf besar dan kecil (<em>case insensitive</em>).</td>
+        </tr>
+        <tr>
+          <td><code>-r</code></td>
+          <td>Pencarian rekursif ke seluruh file di dalam direktori beserta subdirektorinya.</td>
+        </tr>
+        <tr>
+          <td><code>-c</code></td>
+          <td>Menghitung jumlah baris yang cocok (satu kali atau lebih) dengan pola.</td>
+        </tr>
+        <tr>
+          <td><code>-v</code></td>
+          <td>Membalik hasil pencarian (<em>invert match</em>): menampilkan baris yang <strong>tidak</strong> cocok.</td>
+        </tr>
+        <tr>
+          <td><code>-E</code></td>
+          <td>Mengaktifkan <em>Extended Regular Expressions</em> (diperlukan untuk metakarakter seperti <code>|</code>, <code>+</code>, dan <code>?</code>).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Mari kita siapkan file uji <code>text.txt</code> untuk melihat cara kerja <code>grep</code> secara langsung:
+    </p>
+
+    <pre><code class="language-bash">$ echo "Aaabbb1" &gt; text.txt
+$ echo "abxxxab2" &gt;&gt; text.txt
+$ echo "noone2" &gt;&gt; text.txt
+$ echo "Class1" &gt;&gt; text.txt
+$ echo "alien2" &gt;&gt; text.txt
+$ echo "blob3" &gt;&gt; text.txt
+$ cat text.txt</code></pre>
+
+    <pre><code class="language-output">Aaabbb1
+abxxxab2
+noone2
+Class1
+alien2
+blob3</code></pre>
+
+    <p>
+      Sekarang bandingkan pencarian string literal <code>"ab"</code> dengan kelas karakter <code>"[ab]"</code>:
+    </p>
+
+    <pre><code class="language-bash">$ grep -E "ab" text.txt</code></pre>
+
+    <pre><code class="language-output">Aaabbb1
+abxxxab2</code></pre>
+
+    <pre><code class="language-bash">$ grep -E "[ab]" text.txt</code></pre>
+
+    <pre><code class="language-output">Aaabbb1
+abxxxab2
+Class1
+alien2
+blob3</code></pre>
+
+    <p>
+      Perintah pertama hanya mencocokkan baris yang memuat urutan karakter persis <code>ab</code>. Sebaliknya, <code>[ab]</code> adalah kelas karakter yang berarti <em>"cocok dengan satu karakter berupa <code>a</code> atau <code>b</code>"</em>—sehingga <code>Class1</code>, <code>alien2</code>, dan <code>blob3</code> juga ikut terjaring.
+    </p>
+
+    <div class="callout warning">
+      <p class="callout-title">Selalu Apit Pola Regex dengan Tanda Kutip</p>
+      <p>
+        Shell (<code>bash</code>) juga memakai karakter khusus seperti <code>*</code>, <code>[]</code>, dan <code>?</code> untuk <em>globbing</em> nama file. Jika pola regex tidak diapit tanda kutip, shell dapat menafsirkan dan mengekspansi karakter tersebut lebih dulu sebelum dikirim ke <code>grep</code>, sehingga hasilnya tidak sesuai harapan.
+      </p>
+    </div>
+
+    <h3>Quantifiers (* dan ?) serta Contoh Pola Gabungan</h3>
+
+    <p>
+      Regex juga menyediakan <strong><em>quantifiers</em></strong> untuk menentukan berapa kali pola tepat sebelumnya boleh muncul:
+    </p>
+
+    <ul>
+      <li><code>*</code> — nol atau lebih kemunculan pola sebelumnya.</li>
+      <li><code>?</code> — nol atau satu kemunculan pola sebelumnya.</li>
+    </ul>
+
+    <p>
+      Perhatikan contoh pemakaian <code>*</code> berikut pada <code>text.txt</code>:
+    </p>
+
+    <pre><code class="language-bash">$ grep "a*b" text.txt</code></pre>
+
+    <pre><code class="language-output">Aaabbb1
+abxxxab2
+blob3</code></pre>
+
+    <p>
+      Pola <code>a*b</code> berarti "nol atau lebih huruf <code>a</code> kecil diikuti huruf <code>b</code> kecil":
+    </p>
+
+    <ul>
+      <li><code>Aaabbb1</code> dan <code>abxxxab2</code> cocok karena keduanya mengandung <code>ab</code>.</li>
+      <li><code>blob3</code> juga ikut cocok karena <code>a*</code> boleh mencocokkan nol huruf <code>a</code>, lalu mencocokkan huruf <code>b</code> yang ada di baris tersebut.</li>
+    </ul>
+
+    <p>
+      Sekarang lihat contoh yang lebih lengkap dengan menggabungkan <em>anchor</em> (<code>^</code> dan <code>$</code>), kelas karakter, dan <em>quantifier</em>:
+    </p>
+
+    <pre><code class="language-bash">$ grep "^[a-z][a-z0-9]*[0-9]$" text.txt</code></pre>
+
+    <pre><code class="language-output">abxxxab2
+noone2
+alien2
+blob3</code></pre>
+
+    <p>
+      Mari kita bedah pola <code>^[a-z][a-z0-9]*[0-9]$</code> bagian demi bagian:
+    </p>
+
+    <ul>
+      <li><code>^</code> — menandai awal baris.</li>
+      <li><code>[a-z]</code> — karakter pertama wajib berupa huruf kecil.</li>
+      <li><code>[a-z0-9]*</code> — diikuti nol atau lebih huruf kecil maupun angka.</li>
+      <li><code>[0-9]$</code> — karakter terakhir sebelum akhir baris wajib berupa angka.</li>
+    </ul>
+
+    <p>
+      Hasilnya, <code>abxxxab2</code>, <code>noone2</code>, <code>alien2</code>, dan <code>blob3</code> memenuhi seluruh aturan, sedangkan <code>Aaabbb1</code> dan <code>Class1</code> gugur karena keduanya diawali huruf kapital.
+    </p>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks IT Infrastructure: Investigasi Log &amp; Analisis Cepat di Server</p>
+      <p>
+        Di server produksi, rangkaian <em>pipe</em> adalah senjata harian saat terjadi insiden. Sebagai contoh, saat menelusuri kegagalan koneksi, seorang engineer dapat memantau log berjalan dengan <code>tail -f</code>, menyaring pola status error tertentu dengan <code>grep -E</code>, memotong kolom alamat IP memakai <code>cut -d " " -f ...</code>, lalu meringkas IP yang paling sering memicu error menggunakan <code>sort | uniq</code> dan menghitung total barisnya dengan <code>wc -l</code>—semuanya tanpa perlu membuka file log raksasa di editor teks.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Menggunakan <em>command line pipes</em> (<code>|</code>) untuk menyambungkan keluaran satu perintah langsung menjadi masukan perintah berikutnya.</li>
+        <li>Mengendalikan aliran input, output, dan pesan error melalui <em>I/O redirection</em> (<code>&gt;</code>, <code>&gt;&gt;</code>, <code>&lt;</code>, <code>2&gt;</code>, <code>2&gt;&gt;</code>, <code>&amp;&gt;</code>, dan <code>/dev/null</code>).</li>
+        <li>Menulis pola <em>regular expressions</em> dasar seperti <code>.</code>, <code>[ ]</code>, <code>*</code>, dan <code>?</code> bersama <code>grep -E</code>.</li>
+        <li>Mengolah dan menganalisis teks dengan utilitas <code>cat</code>, <code>head</code>, <code>tail</code>, <code>less</code>, <code>sort</code>, <code>uniq</code>, <code>cut</code>, dan <code>wc</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Tampilkan isi direktori kerja Anda saat ini beserta kepemilikan dan hak aksesnya, lalu alihkan outputnya ke file <code>contents.txt</code> di dalam direktori home Anda.</li>
+        <li>Tampilkan 5 baris terakhir dari file <code>/etc/passwd</code> dan alihkan hasilnya ke file baru di dalam direktori <code>~/linux_essentials-013.2</code>.</li>
+        <li>Hitung jumlah kata pada file <code>contents.txt</code> lalu tambahkan (<em>append</em>) hasilnya ke bagian akhir file <code>field2.txt</code> di direktori home Anda.</li>
+        <li>Tampilkan 5 baris pertama dari file <code>/etc/passwd</code> lalu urutkan outputnya secara alfabetis terbalik (Z ke A).</li>
+        <li>Hitung jumlah file bernama <code>test</code> di dalam direktori <code>/usr/share</code> beserta seluruh subdirektorinya. (Catatan: setiap baris output dari perintah <code>find</code> mewakili satu file.)</li>
+        <li>
+          Gunakan <code>grep</code> pada file <code>/usr/share/hunspell/en_US.dic</code> untuk menemukan baris yang memenuhi kriteria berikut:
+          <ol type="a">
+            <li>Semua baris yang mengandung kata <code>cat</code> di mana pun dalam baris tersebut.</li>
+            <li>Semua baris yang <strong>tidak</strong> mengandung satu pun karakter berikut: <code>sawgtfixk</code>.</li>
+            <li>Semua baris yang diawali oleh 3 huruf sembarang lalu diikuti kata <code>dig</code>.</li>
+            <li>Semua baris yang diakhiri minimal satu huruf <code>e</code>.</li>
+            <li>Semua baris yang mengandung salah satu kata berikut: <code>org</code>, <code>kay</code>, atau <code>tuna</code>.</li>
+            <li>Jumlah baris yang diawali oleh satu atau tanpa huruf <code>c</code> yang langsung diikuti string <code>ati</code>.</li>
+          </ol>
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <pre><code class="language-bash">$ ls -l &gt; ~/contents.txt</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ tail -n 5 /etc/passwd &gt; ~/linux_essentials-013.2/passwd-last-lines</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ wc -w contents.txt &gt;&gt; field2.txt</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ head -n 5 /etc/passwd | sort -r</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ find /usr/share -name test | wc -l</code></pre>
+          </li>
+          <li>
+            <ol type="a">
+              <li>
+                Semua baris yang mengandung <code>cat</code>:
+                <pre><code class="language-bash">$ grep -E "cat" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">Alcatraz/M
+Decatur/M
+Hecate/M
+...</code></pre>
+              </li>
+              <li>
+                Semua baris yang tidak mengandung karakter <code>sawgtfixk</code>:
+                <pre><code class="language-bash">$ grep -v -E "[sawgtfixk]" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">49269
+0/nm
+1/n1
+2/nm
+2nd/p
+3/nm
+3rd/p
+4/nm
+5/nm
+6/nm
+7/nm
+8/nm
+...</code></pre>
+              </li>
+              <li>
+                Semua baris yang diawali 3 karakter sembarang lalu <code>dig</code>:
+                <pre><code class="language-bash">$ grep -E "^...dig" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">...
+cardigan/SM
+condign
+predigest/GDS
+...</code></pre>
+              </li>
+              <li>
+                Semua baris yang diakhiri minimal satu huruf <code>e</code>:
+                <pre><code class="language-bash">$ grep -E "e+$" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">...
+Anglicize
+Anglophobe
+Anthropocene
+...</code></pre>
+              </li>
+              <li>
+                Semua baris yang mengandung <code>org</code>, <code>kay</code>, atau <code>tuna</code>:
+                <pre><code class="language-bash">$ grep -E "org|kay|tuna" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">Borg/SM
+George/MS
+Tokay/M
+fortunate/UY</code></pre>
+              </li>
+              <li>
+                Jumlah baris yang diawali nol atau satu huruf <code>c</code> diikuti <code>ati</code>:
+                <pre><code class="language-bash">$ grep -cE "^c?ati" /usr/share/hunspell/en_US.dic</code></pre>
+                <pre><code class="language-output">6</code></pre>
+              </li>
+            </ol>
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>Ambil kolom (<em>field</em>) kedua dari file <code>contents.txt</code> lalu alihkan <em>standard output</em> dan <em>standard error</em> ke file lain bernama <code>field1.txt</code>.</li>
+        <li>Dengan memanfaatkan operator <em>input redirection</em> dan perintah <code>tr</code>, hapus semua tanda hubung (<code>-</code>) dari file <code>contents.txt</code>.</li>
+        <li>Apa keuntungan besar dari mengalihkan <strong>hanya</strong> pesan error dari output suatu program ke sebuah file?</li>
+        <li>Ganti semua spasi yang berulang pada file <code>contents.txt</code> yang sudah diurutkan secara alfabetis menjadi satu spasi saja.</li>
+        <li>Dalam satu baris perintah, hilangkan spasi berulang (seperti latihan sebelumnya), ambil kolom kesembilan, lalu urutkan secara alfabetis terbalik tanpa membedakan huruf besar/kecil. Berapa banyak <em>pipe</em> yang Anda gunakan?</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            <pre><code class="language-bash">$ cut -f 2 -d " " contents.txt &amp;&gt; field1.txt</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ tr -d "-" &lt; contents.txt</code></pre>
+          </li>
+          <li>
+            Mengalihkan hanya pesan error ke satu file memudahkan pengisian file log khusus error yang dapat dipantau secara berkala tanpa tercampur oleh output normal.
+          </li>
+          <li>
+            <pre><code class="language-bash">$ sort contents.txt | tr -s " "</code></pre>
+          </li>
+          <li>
+            <pre><code class="language-bash">$ cat contents.txt | tr -s " " | cut -f 9 -d " " | sort -fr</code></pre>
+            <p>
+              Perintah ini menggunakan <strong>tiga buah <em>pipe</em></strong>—masing-masing satu untuk menghubungkan setiap <em>filter</em>.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

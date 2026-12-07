@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.2. Dokumentasi, Man Pages &amp; Informasi Bantuan — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="b2">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 012</span>
+      <span class="meta-pill neutral">Objective 012.2</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>B.2. Dokumentasi, Man Pages &amp; Informasi Bantuan</h1>
+
+    <p>
+      Tidak ada administrator Linux yang hafal semua opsi dari ratusan perintah terminal. Tiap utilitas punya kumpulan parameter sendiri-sendiri, sehingga kemampuan membaca dokumentasi bawaan Linux justru jauh lebih berguna dibanding menghafal flag. Di bab ini kita akan membahas tiga jalur utama untuk mencari bantuan langsung dari terminal: opsi <code>--help</code> dan perintah <code>help</code>, halaman manual (<em>man pages</em>), serta direktori <code>/usr/share/doc/</code>.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 012.2)</h3>
+      <ul>
+        <li>Penggunaan halaman manual (<code>man</code>), bagian standar, kategori, dan pencarian di dalamnya</li>
+        <li>Parameter bantuan umum pada perintah terminal (<code>-h</code>, <code>--help</code>) serta perintah <code>help</code> untuk <em>shell built-in</em></li>
+        <li>Dokumentasi tambahan paket di direktori <code>/usr/share/doc/</code></li>
+      </ul>
+    </div>
+
+    <h2>B.2.1. Bantuan Cepat dengan Opsi <code>--help</code></h2>
+
+    <p>
+      Ketika Anda hanya butuh melihat daftar opsi secara kilat tanpa membuka manual panjang, jalankan perintah bersangkutan dengan opsi <code>--help</code> (sebagian perintah juga mendukung versi singkat <code>-h</code>). Walaupun tidak semua utilitas menyediakan opsi ini, <code>--help</code> tetap menjadi langkah pertama yang paling praktis.
+    </p>
+
+    <p>
+      Berikut cuplikan hasil saat kita mengecek bantuan singkat untuk perintah <code>ls</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ls --help</code></pre>
+
+    <pre><code class="language-output">Usage: ls [OPTION]... [FILE]...
+List information about the FILEs (the current directory by default).
+Sort entries alphabetically if none of -cftuvSUX nor --sort is specified.
+
+Mandatory arguments to long options are mandatory for short options too.
+  -a, --all                  do not ignore entries starting with .
+  -A, --almost-all           do not list implied . and ..
+      --author               with -l, print the author of each file
+  -b, --escape               print C-style escapes for nongraphic characters
+      --block-size=SIZE      with -l, scale sizes by SIZE when printing them;
+                               e.g., '--block-size=M'; see SIZE format below
+...</code></pre>
+
+    <p>
+      Output <code>--help</code> umumnya mengikuti pola yang konsisten: menampilkan sintaks dasar perintah, daftar opsi yang tersedia, dan penjelasan singkat untuk setiap opsi. Dibandingkan <em>man pages</em>, tampilannya jauh lebih ringkas dan memang ditujukan sebagai referensi cepat.
+    </p>
+
+    <h2>B.2.2. Bantuan Perintah Built-in dengan <code>help</code></h2>
+
+    <p>
+      Sebagaimana dibahas di Bab B.1, beberapa perintah seperti <code>echo</code>, <code>cd</code>, dan <code>type</code> bukan program eksternal, melainkan perintah <em>built-in</em> yang tertanam langsung di dalam <em>shell</em>. Untuk jenis perintah ini, gunakan perintah <code>help</code>—yang juga merupakan perintah <em>built-in</em>.
+    </p>
+
+    <p>
+      Sebagai contoh, mari tampilkan panduan penggunaan perintah <code>cd</code>:
+    </p>
+
+    <pre><code class="language-bash">$ help cd</code></pre>
+
+    <pre><code class="language-output">cd: cd [-L|[-P [-e]] [-@]] [dir]
+    Change the shell working directory.
+
+    Change the current directory to DIR.  The default DIR is the value of the
+    HOME shell variable.
+    If DIR is "-", it is converted to $OLDPWD.
+...</code></pre>
+
+    <p>
+      Cara kerjanya serupa dengan <code>--help</code> pada perintah eksternal: <code>help</code> menampilkan sintaks perintah <em>built-in</em>, ringkasan perilakunya, serta opsi yang tersedia bila ada.
+    </p>
+
+    <h2>B.2.3. Membaca Manual Lengkap dengan <code>man</code> (Man Pages)</h2>
+
+    <p>
+      Sebagian besar perintah Linux dilengkapi halaman manual atau <em>man page</em> yang otomatis terpasang bersama perangkat lunaknya. Untuk membukanya, cukup ketik <code>man</code> diikuti nama perintah sebagai argumen:
+    </p>
+
+    <pre><code class="language-bash">$ man mkdir</code></pre>
+
+    <pre><code class="language-output">MKDIR(1)                         User Commands                        MKDIR(1)
+
+NAME
+       mkdir - make directories
+
+SYNOPSIS
+       mkdir [OPTION]... DIRECTORY...
+
+DESCRIPTION
+       Create the DIRECTORY(ies), if they do not already exist.
+
+       Mandatory arguments to long options are mandatory for short options
+       too.
+
+       -m, --mode=MODE
+              set file mode (as in chmod), not a=rwx - umask
+
+       -p, --parents
+              no error if existing, make parent directories as needed, with
+              their file modes unaffected by any -m option.
+...</code></pre>
+
+    <p>
+      Berbeda dengan <code>--help</code> yang serba singkat, <em>man page</em> memuat uraian mendalam mengenai cara kerja perintah, opsi dan parameter, contoh pemakaian, hingga perintah terkait lainnya.
+    </p>
+
+    <h3>Navigasi dan Pencarian di Dalam Man Page</h3>
+
+    <p>
+      Di balik layar, <code>man</code> memanfaatkan program <em>pager</em> <code>less</code> untuk menampilkan isi manual per layar. Karena itulah navigasi dan pencarian teks dilakukan sepenuhnya lewat tombol keyboard:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tombol / Perintah</th>
+          <th>Fungsi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Space</code></td>
+          <td>Maju satu halaman ke bawah.</td>
+        </tr>
+        <tr>
+          <td><code>b</code></td>
+          <td>Mundur satu halaman ke atas.</td>
+        </tr>
+        <tr>
+          <td><code>/keyword</code></td>
+          <td>Mencari kata kunci ke arah depan dari posisi saat ini (contoh: <code>/linux</code>).</td>
+        </tr>
+        <tr>
+          <td><code>?keyword</code></td>
+          <td>Mencari kata kunci ke arah belakang dari posisi saat ini (contoh: <code>?linux</code>).</td>
+        </tr>
+        <tr>
+          <td><code>n</code></td>
+          <td>Melompat ke hasil pencarian berikutnya setelah pencarian menyorot kata yang cocok.</td>
+        </tr>
+        <tr>
+          <td><code>h</code></td>
+          <td>Menampilkan menu bantuan milik <code>less</code> untuk melihat daftar fitur tambahan.</td>
+        </tr>
+        <tr>
+          <td><code>q</code></td>
+          <td>Keluar dari tampilan <em>man page</em> dan kembali ke prompt terminal.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Struktur Bagian di Dalam Man Page</h3>
+
+    <p>
+      Setiap <em>man page</em> disusun ke dalam beberapa bagian standar berikut, meski sebagian besar sifatnya opsional dan jarang sekali sebuah halaman manual memuat semuanya sekaligus:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Bagian</th>
+          <th>Isi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>NAME</code></td>
+          <td>Nama perintah dan deskripsi satu baris yang ringkas.</td>
+        </tr>
+        <tr>
+          <td><code>SYNOPSIS</code></td>
+          <td>Ringkasan sintaks pemakaian perintah beserta pola opsi dan argumennya.</td>
+        </tr>
+        <tr>
+          <td><code>DESCRIPTION</code></td>
+          <td>Penjelasan detail tentang efek dan perilaku perintah.</td>
+        </tr>
+        <tr>
+          <td><code>OPTIONS</code></td>
+          <td>Daftar opsi yang tersedia beserta fungsinya.</td>
+        </tr>
+        <tr>
+          <td><code>ARGUMENTS</code></td>
+          <td>Daftar argumen yang dapat diterima perintah.</td>
+        </tr>
+        <tr>
+          <td><code>FILES</code></td>
+          <td>File pendukung (<em>auxiliary files</em>) yang berkaitan dengan perintah.</td>
+        </tr>
+        <tr>
+          <td><code>EXAMPLES</code></td>
+          <td>Contoh nyata penulisan perintah di terminal.</td>
+        </tr>
+        <tr>
+          <td><code>SEE ALSO</code></td>
+          <td>Referensi silang ke perintah, file konfigurasi, atau topik lain yang berhubungan.</td>
+        </tr>
+        <tr>
+          <td><code>DIAGNOSTICS</code></td>
+          <td>Penjelasan pesan peringatan dan pesan galat (<em>error</em>).</td>
+        </tr>
+        <tr>
+          <td><code>COPYRIGHT</code></td>
+          <td>Informasi penulis atau pemegang hak cipta program.</td>
+        </tr>
+        <tr>
+          <td><code>BUGS</code></td>
+          <td>Keterbatasan atau kendala yang sudah diketahui pada perintah tersebut.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>B.2.4. Sembilan Kategori Man Page dan Perintah <code>whatis</code></h2>
+
+    <p>
+      Seluruh halaman manual di Linux dikelompokkan ke dalam sembilan kategori (<em>sections</em>) bernomor:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Kategori</th>
+          <th>Cakupan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1</strong></td>
+          <td>Program eksekutabel atau perintah <em>shell</em> (<em>user commands</em>)</td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td><em>System calls</em> (fungsi yang disediakan kernel)</td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td><em>Library calls</em> (fungsi di dalam pustaka program)</td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td>File khusus (umumnya berada di direktori <code>/dev</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td>Format file dan konvensi (misalnya <code>/etc/passwd</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>6</strong></td>
+          <td><em>Games</em></td>
+        </tr>
+        <tr>
+          <td><strong>7</strong></td>
+          <td>Lain-lain (<em>miscellaneous</em>, termasuk paket makro dan konvensi)</td>
+        </tr>
+        <tr>
+          <td><strong>8</strong></td>
+          <td>Perintah administrasi sistem (umumnya hanya untuk <code>root</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>9</strong></td>
+          <td>Rutin kernel (non-standar)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      Setiap <em>man page</em> hanya masuk ke satu kategori, tetapi nama yang sama bisa muncul di beberapa kategori sekaligus. Ambil contoh <code>passwd</code>:
+    </p>
+
+    <ul>
+      <li>Perintah <code>passwd</code> untuk mengganti kata sandi pengguna berada di kategori 1, lazim ditulis <code>passwd(1)</code>.</li>
+      <li>File konfigurasi database pengguna <code>/etc/passwd</code> juga punya manual bernama <code>passwd</code>, tetapi masuk ke kategori 5 karena membahas format file, sehingga ditulis <code>passwd(5)</code>.</li>
+    </ul>
+
+    <p>
+      Secara bawaan, <code>man passwd</code> langsung membuka kategori pertama yang tersedia, yaitu <code>passwd(1)</code>. Bila Anda ingin membuka kategori tertentu secara spesifik, cantumkan nomor kategorinya tepat sebelum nama topik:
+    </p>
+
+    <pre><code class="language-bash">$ man 1 passwd
+$ man 5 passwd</code></pre>
+
+    <p>
+      Untuk melihat deskripsi singkat sekaligus mengecek di kategori mana saja suatu nama tersedia, jalankan perintah <code>whatis</code>:
+    </p>
+
+    <pre><code class="language-bash">$ whatis passwd</code></pre>
+
+    <pre><code class="language-output">passwd (1)           - change user password
+passwd (1ssl)        - OpenSSL application commands
+passwd (5)           - the password file</code></pre>
+
+    <p>
+      Lewat output tersebut, Anda langsung tahu ada tiga entri berbeda untuk <code>passwd</code> dan bisa langsung memilih kategori yang tepat tanpa menebak-nebak.
+    </p>
+
+    <h2>B.2.5. Dokumentasi Paket di <code>/usr/share/doc/</code></h2>
+
+    <p>
+      Selain <code>--help</code> dan <em>man pages</em>, direktori <code>/usr/share/doc/</code> menyimpan sebagian besar dokumentasi paket perangkat lunak yang terpasang di sistem. Di dalamnya, tiap paket umumnya memiliki subdirektori tersendiri sesuai nama paketnya:
+    </p>
+
+    <pre><code class="language-bash">$ ls /usr/share/doc/</code></pre>
+
+    <pre><code class="language-output">accountsservice  acl  adduser  adwaita-icon-theme  alsa-base
+alsa-topology-conf  alsa-ucm-conf  alsa-utils  ...</code></pre>
+
+    <p>
+      Di dalam subdirektori masing-masing paket, beberapa jenis file dokumentasi berikut sering kali tersedia:
+    </p>
+
+    <ul>
+      <li><strong><code>README</code></strong> (atau <code>readme.txt</code>) — Informasi dasar dan gambaran umum paket; isinya bervariasi antar perangkat lunak.</li>
+      <li><strong><code>INSTALL</code></strong> — Petunjuk instalasi (bila relevan).</li>
+      <li><strong><code>NEWS</code></strong> atau <strong><code>CHANGELOG</code></strong> — Catatan perubahan terbaru dan riwayat versi.</li>
+      <li><strong><code>AUTHORS</code></strong> — Daftar kontributor perangkat lunak.</li>
+      <li><strong><code>COPYING</code></strong> atau <strong><code>LICENSE</code></strong> — Ketentuan lisensi perangkat lunak.</li>
+      <li><strong>Contoh file konfigurasi</strong> — Referensi praktis saat Anda hendak menyusun konfigurasi sendiri.</li>
+    </ul>
+
+    <p>
+      Seluruh file dokumentasi ini berformat teks polos (<em>plain text</em>) sehingga bisa dibuka memakai editor teks atau <em>pager</em> pilihan Anda. Beberapa file berukuran panjang biasanya dikompresi dengan ekstensi <code>.gz</code>; untuk membacanya langsung tanpa perlu mengekstrak manual, gunakan utilitas <code>zcat</code>, <code>zless</code>, atau <code>zmore</code>:
+    </p>
+
+    <pre><code class="language-bash">$ zless /usr/share/doc/bash/NEWS.gz</code></pre>
+
+    <pre><code class="language-output">This is a terse description of the new features added to bash-5.2 since the release of bash-5.1.  As always, the manual page (doc/bash.1) is the place to look for complete descriptions.
+
+1. New Features in Bash</code></pre>
+
+    <p>
+      Direktori <code>/usr/share/doc/</code> sangat membantu ketika <em>man page</em> terasa terlalu singkat, belum memuat contoh pemakaian, atau saat Anda memerlukan contoh file konfigurasi dan catatan <em>changelog</em> setelah pembaruan paket. Karena isinya dikelola langsung oleh <em>package manager</em>, dokumentasi di sini otomatis terpasang saat paket diinstal, ikut terhapus saat paket dicopot, dan selalu cocok dengan versi perangkat lunak yang berjalan di mesin Anda.
+    </p>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks IT Infrastructure</p>
+      <p>
+        Di lingkungan server produksi yang terisolasi tanpa akses internet, dokumentasi lokal adalah penyelamat paling andal. Memeriksa <code>man 5</code> untuk format file konfigurasi atau membaca <code>NEWS.gz</code> dan contoh konfigurasi di <code>/usr/share/doc/</code> memastikan setiap parameter yang Anda pasang 100% sesuai dengan versi paket di server tersebut—bukan tutorial internet dari versi lain yang sudah usang.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+
+    <div class="summary-box">
+      <ul>
+        <li>Parameter <code>--help</code> (atau <code>-h</code>) memberikan referensi cepat berupa sintaks dasar dan daftar opsi perintah eksternal.</li>
+        <li>Perintah <code>help</code> menampilkan panduan penggunaan untuk perintah <em>shell built-in</em> seperti <code>cd</code>, <code>echo</code>, dan <code>type</code>.</li>
+        <li>Perintah <code>man</code> membuka dokumentasi mendalam yang dibagi ke dalam bagian standar (<code>NAME</code>, <code>SYNOPSIS</code>, <code>DESCRIPTION</code>, dll.) dan 9 kategori bernomor; gunakan <code>whatis</code> untuk melihat deskripsi singkat serta nomor kategorinya.</li>
+        <li>Navigasi di dalam <em>man page</em> menggunakan <code>less</code>: <code>Space</code> (maju), <code>b</code> (mundur), <code>/keyword</code> (cari maju), <code>?keyword</code> (cari mundur), <code>n</code> (hasil berikutnya), <code>h</code> (bantuan), dan <code>q</code> (keluar).</li>
+        <li>Direktori <code>/usr/share/doc/</code> menyimpan dokumentasi tambahan per paket (<code>README</code>, <code>CHANGELOG</code>, <code>LICENSE</code>, contoh konfigurasi) yang dikelola oleh <em>package manager</em>; file <code>.gz</code> dapat dibaca langsung dengan <code>zcat</code>, <code>zless</code>, atau <code>zmore</code>.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Gunakan perintah <code>man</code> untuk mencari tahu fungsi dari setiap perintah pada daftar berikut (contoh pertama sudah diisi):
+          <table>
+            <thead>
+              <tr>
+                <th>Perintah</th>
+                <th>Deskripsi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ls</code></td><td>Menampilkan isi sebuah direktori.</td></tr>
+              <tr><td><code>cat</code></td><td>...</td></tr>
+              <tr><td><code>cut</code></td><td>...</td></tr>
+              <tr><td><code>cd</code></td><td>...</td></tr>
+              <tr><td><code>cp</code></td><td>...</td></tr>
+              <tr><td><code>mv</code></td><td>...</td></tr>
+              <tr><td><code>mkdir</code></td><td>...</td></tr>
+              <tr><td><code>touch</code></td><td>...</td></tr>
+              <tr><td><code>wc</code></td><td>...</td></tr>
+              <tr><td><code>passwd</code></td><td>...</td></tr>
+              <tr><td><code>rm</code></td><td>...</td></tr>
+              <tr><td><code>rmdir</code></td><td>...</td></tr>
+              <tr><td><code>more</code></td><td>...</td></tr>
+              <tr><td><code>less</code></td><td>...</td></tr>
+              <tr><td><code>whereis</code></td><td>...</td></tr>
+              <tr><td><code>head</code></td><td>...</td></tr>
+              <tr><td><code>tail</code></td><td>...</td></tr>
+              <tr><td><code>sort</code></td><td>...</td></tr>
+              <tr><td><code>tr</code></td><td>...</td></tr>
+              <tr><td><code>chmod</code></td><td>...</td></tr>
+              <tr><td><code>grep</code></td><td>...</td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li>
+          Anda sedang membaca sebuah <em>man page</em> dan ingin mencari kata <code>sort</code>. Perintah apa yang Anda ketikkan di dalam tampilan <em>man page</em> tersebut?
+        </li>
+        <li>
+          Anda ingin melihat daftar opsi perintah <code>cp</code> secara cepat tanpa membuka halaman manual lengkapnya. Perintah apa yang Anda jalankan?
+        </li>
+        <li>
+          Anda ingin menelusuri file dokumentasi dari paket-paket yang sudah terinstal. Direktori mana yang perlu Anda tampilkan isinya?
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Fungsi masing-masing perintah:
+            <table>
+              <thead>
+                <tr>
+                  <th>Perintah</th>
+                  <th>Deskripsi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>ls</code></td><td>Menampilkan isi sebuah direktori.</td></tr>
+                <tr><td><code>cat</code></td><td>Menggabungkan atau menampilkan isi file teks.</td></tr>
+                <tr><td><code>cut</code></td><td>Memotong atau mengambil bagian tertentu dari baris pada file teks.</td></tr>
+                <tr><td><code>cd</code></td><td>Berpindah ke direktori lain.</td></tr>
+                <tr><td><code>cp</code></td><td>Menyalin file (atau direktori dengan opsi <code>-r</code>).</td></tr>
+                <tr><td><code>mv</code></td><td>Memindahkan file (juga digunakan untuk mengganti nama).</td></tr>
+                <tr><td><code>mkdir</code></td><td>Membuat direktori baru.</td></tr>
+                <tr><td><code>touch</code></td><td>Membuat file kosong baru atau memperbarui waktu dan tanggal modifikasi terakhir file yang sudah ada.</td></tr>
+                <tr><td><code>wc</code></td><td>Menghitung jumlah kata, baris, atau byte pada suatu file.</td></tr>
+                <tr><td><code>passwd</code></td><td>Mengubah kata sandi pengguna.</td></tr>
+                <tr><td><code>rm</code></td><td>Menghapus file.</td></tr>
+                <tr><td><code>rmdir</code></td><td>Menghapus direktori kosong.</td></tr>
+                <tr><td><code>more</code></td><td>Menampilkan file teks satu layar penuh per langkah.</td></tr>
+                <tr><td><code>less</code></td><td>Menampilkan file teks dengan kemampuan menggulir naik-turun per baris atau per halaman.</td></tr>
+                <tr><td><code>whereis</code></td><td>Menampilkan lokasi file biner suatu program beserta file manual terkait.</td></tr>
+                <tr><td><code>head</code></td><td>Menampilkan beberapa baris pertama dari sebuah file.</td></tr>
+                <tr><td><code>tail</code></td><td>Menampilkan beberapa baris terakhir dari sebuah file.</td></tr>
+                <tr><td><code>sort</code></td><td>Mengurutkan baris-baris file secara alfabetis atau numerik.</td></tr>
+                <tr><td><code>tr</code></td><td>Menerjemahkan atau menghapus karakter tertentu dari input/file.</td></tr>
+                <tr><td><code>chmod</code></td><td>Mengubah hak akses (<em>permissions</em>) file atau direktori.</td></tr>
+                <tr><td><code>grep</code></td><td>Mencari pola teks di dalam file.</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            Ketik <code>/sort</code> lalu tekan Enter untuk mencari kata <code>sort</code> ke arah depan.
+          </li>
+          <li>
+            Gunakan opsi <code>--help</code>:
+            <pre><code class="language-bash">$ cp --help</code></pre>
+          </li>
+          <li>
+            Tampilkan isi direktori <code>/usr/share/doc/</code>:
+            <pre><code class="language-bash">$ ls /usr/share/doc/</code></pre>
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Tampilkan ke layar seluruh isi direktori kerja saat ini, termasuk isi semua subfolder di dalamnya.
+        </li>
+        <li>
+          Gunakan perintah <code>man</code> untuk menemukan opsi perintah <code>find</code>, lalu pakai perintah tersebut untuk menampilkan <em>path</em> dari tiga file <code>README</code> pertama yang ditemukan di sistem.
+        </li>
+        <li>
+          Anda sedang mengonfigurasi server SSH (<code>sshd</code>) dan ingin memahami opsi yang tersedia melalui contoh file konfigurasi bawaan dokumentasi sistem. Memanfaatkan <code>/usr/share/doc/</code>, bagaimana cara menemukan dokumentasi paket OpenSSH server, mengidentifikasi contoh file konfigurasinya, dan membaca isinya?
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Gunakan opsi rekursif <code>-R</code> pada <code>ls</code>:
+            <pre><code class="language-bash">$ ls -R</code></pre>
+          </li>
+          <li>
+            Cari file biasa bernama persis <code>README</code> mulai dari <code>/</code>, alihkan pesan galat izin ke <code>/dev/null</code>, lalu ambil tiga hasil teratas dengan <code>head -n 3</code>:
+            <pre><code class="language-bash">$ find / -type f -name "README" 2&gt;/dev/null | head -n 3</code></pre>
+            <pre><code class="language-output">/etc/terminfo/README
+/etc/grub.d/README
+/etc/alternatives/README</code></pre>
+          </li>
+          <li>
+            <p>
+              Telusuri subdirektori paket OpenSSH di dalam <code>/usr/share/doc/</code>, lalu cari file atau direktori seperti <code>README</code>, <code>examples</code>, atau berkas apa pun yang merujuk pada <code>sshd_config</code>. Jika direktori <code>examples</code> tersedia, buka contoh file konfigurasi di dalamnya; jika tidak ditemukan contoh langsung, periksa file <code>README</code>.
+            </p>
+            <p>
+              Pendekatan ini memberi referensi konfigurasi praktis yang melengkapi file konfigurasi utama SSH server, yang biasanya berada di <code>/etc/ssh/sshd_config</code>.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

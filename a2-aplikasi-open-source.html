@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.2. Aplikasi Open Source Utama &amp; Manajemen Paket — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="a2">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 011</span>
+      <span class="meta-pill neutral">Objective 011.2</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>A.2. Aplikasi Open Source Utama &amp; Manajemen Paket</h1>
+
+    <p>
+      Aplikasi adalah program yang berjalan di atas sistem operasi untuk membantu pengguna menyelesaikan pekerjaan tertentu—mulai dari pengolah kata, kalkulator, penampil gambar, mesin basis data, <em>command shell</em>, hingga <em>web browser</em>. Di dunia Linux, hampir setiap kebutuhan memiliki lebih dari satu pilihan aplikasi sehingga pengguna bebas memilih alat yang paling cocok dengan gaya kerjanya.
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 011.2)</h3>
+      <ul>
+        <li>Memahami konsep paket perangkat lunak (<em>package</em>), repositori, dependensi, dan alat manajemen paket (<code>dpkg</code>, <code>apt-get</code>, <code>apt</code>, <code>rpm</code>, <code>dnf</code>, <code>zypper</code>, <code>apk</code>).</li>
+        <li>Mengenal aplikasi desktop populer (perkantoran, <em>browser</em>, e-mail, dan multimedia).</li>
+        <li>Mengenal aplikasi server, berbagi data jaringan, dan <em>private cloud</em>.</li>
+        <li>Mengenal aplikasi web, alat keamanan integritas data, serta perangkat pengembangan perangkat lunak.</li>
+        <li>Memahami berbagai bahasa pemrograman yang umum dipakai di lingkungan Linux.</li>
+      </ul>
+    </div>
+
+    <h2>A.2.1. Paket Perangkat Lunak, Repositori, dan Manajemen Paket</h2>
+
+    <p>
+      Hampir setiap distribusi Linux datang dengan sekumpulan aplikasi bawaan. Jika membutuhkan aplikasi tambahan, pengguna cukup mengambilnya dari <strong><em>repository</em></strong>—koleksi besar perangkat lunak yang dipelihara vendor distribusi atau komunitas tepercaya. Melalui repositori, proses distribusi, pemasangan, dan pembaruan aplikasi berlangsung terstruktur, meminimalkan konflik kompatibilitas, serta terjaga keamanannya karena paket telah diverifikasi dan ditandatangani secara digital (<em>digitally signed</em>).
+    </p>
+
+    <p>
+      Setiap aplikasi dikemas dalam <strong><em>package</em></strong> berisi perangkat lunak terkompilasi beserta metadata (versi, pemeriksaan integritas, dan daftar kebutuhan pendukung). Kebutuhan pendukung ini disebut <strong><em>dependencies</em></strong> (dependensi). Misalnya, bila beberapa program membutuhkan pustaka pengolahan gambar JPEG, pustaka tersebut dikemas sebagai paket terpisah dan akan terpasang otomatis ketika Anda memasang salah satu aplikasi yang memerlukannya.
+    </p>
+
+    <p>
+      Untuk memasang, memperbarui, dan menghapus paket, distribusi menyediakan alat bernama <strong><em>package manager</em></strong>. Karena format kemasan berbeda antar keluarga distro, Anda wajib memakai repositori yang memang dirancang untuk distribusi tersebut. Perintah tingkat rendah seperti <code>dpkg</code> dan <code>rpm</code> bekerja langsung pada file paket tunggal, sedangkan pekerjaan sehari-hari hampir selalu dilakukan melalui manajer paket tingkat repositori yang mampu mengunduh paket beserta seluruh dependensinya sekaligus.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Keluarga Distribusi</th>
+          <th>Format Paket</th>
+          <th>Alat Paket Tunggal</th>
+          <th>Manajer Paket Repositori</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Debian, Ubuntu, Linux Mint</strong></td>
+          <td>DEB</td>
+          <td><code>dpkg</code></td>
+          <td><code>apt</code>, <code>apt-get</code></td>
+        </tr>
+        <tr>
+          <td><strong>Red Hat, Fedora, CentOS</strong></td>
+          <td>RPM</td>
+          <td><code>rpm</code></td>
+          <td><code>dnf</code></td>
+        </tr>
+        <tr>
+          <td><strong>SUSE / openSUSE</strong></td>
+          <td>RPM</td>
+          <td><code>rpm</code></td>
+          <td><code>zypper</code></td>
+        </tr>
+        <tr>
+          <td><strong>Alpine Linux</strong></td>
+          <td>APK</td>
+          <td>&mdash;</td>
+          <td><code>apk</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Mencari dan Memasang Paket (DEB &amp; RPM)</h3>
+
+    <p>
+      Misalkan Anda ingin mencoba perintah <code>figlet</code> (program pembuat teks banner ASCII berukuran besar di terminal), lalu muncul pesan berikut:
+    </p>
+
+    <pre><code class="language-bash">$ figlet</code></pre>
+    <pre><code class="language-output">-bash: figlet: command not found</code></pre>
+
+    <p>
+      Pesan itu menandakan paket belum terpasang. Pada distro berbasis DEB, Anda dapat mencari paket di repositori lewat <code>apt-cache search &lt;package-name&gt;</code> atau <code>apt search &lt;package-name&gt;</code>. Perintah <code>apt-cache</code> memeriksa nama maupun deskripsi paket yang cocok dengan kata kunci:
+    </p>
+
+    <pre><code class="language-bash">$ apt-cache search figlet</code></pre>
+    <pre><code class="language-output">figlet - Make large character ASCII banners out of ordinary text</code></pre>
+
+    <p>
+      Pemasangan dan penghapusan paket membutuhkan hak administrator (<code>root</code>). Di sistem desktop, pengguna biasa cukup menambahkan <code>sudo</code> di awal perintah lalu memasukkan kata sandinya. Pada sistem DEB, pemasangan interaktif dijalankan dengan <code>apt install &lt;package-name&gt;</code>:
+    </p>
+
+    <pre><code class="language-bash">$ sudo apt install figlet</code></pre>
+    <pre><code class="language-output">Reading package lists... Done
+Building dependency tree
+Reading state information... Done
+The following NEW packages will be installed:
+  figlet
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 184 kB of archives.
+After this operation, 741 kB of additional disk space will be used.
+Get:1 http://archive.raspbian.org/raspbian stretch/main armhf figlet armhf 2.2.5-2 [184 kB]
+Fetched 184 kB in 0s (213 kB/s)
+Selecting previously unselected package figlet.
+(Reading database ... 115701 files and directories currently installed.)
+Preparing to unpack .../figlet_2.2.5-2_armhf.deb ...
+Unpacking figlet (2.2.5-2) ...
+Setting up figlet (2.2.5-2) ...
+update-alternatives: using /usr/bin/figlet-figlet to provide /usr/bin/figlet (figlet) in auto mode
+Processing triggers for man-db (2.7.6.1-2) ...</code></pre>
+
+    <p>
+      Setelah pengunduhan, penyalinan file, dan konfigurasi selesai, perintah <code>figlet</code> langsung siap digunakan:
+    </p>
+
+    <pre><code class="language-bash">$ figlet LPI</code></pre>
+    <pre><code class="language-output"> _     ____ ___
+| |   |  _ \_ _|
+| |   | |_) | |
+| |___|  __/| |
+|_____|_|  |___|</code></pre>
+
+    <div class="callout info">
+      <p class="callout-title">Catatan Penting: Kapan Memakai <code>apt</code> vs <code>apt-get</code>?</p>
+      <p>
+        Sejak Debian 8 (2014), perintah <code>apt</code> menggantikan <code>apt-get</code> untuk pemakaian interaktif dan menjadi alat yang direkomendasikan resmi oleh proyek Debian di terminal. Perintah <code>apt-get</code> tetap tersedia, tetapi sebaiknya digunakan untuk kebutuhan non-interaktif—seperti <em>shell script</em>, <em>Dockerfile</em>, dan <em>automation pipeline</em>—karena format keluarannya stabil serta dapat diprediksi.
+      </p>
+    </div>
+
+    <p>
+      Pada distribusi berbasis RPM, pencarian paket dilakukan dengan <code>dnf search &lt;term&gt;</code>. Anda bisa memakai kata kunci deskriptif walaupun belum hafal nama paket pastinya. Contohnya, saat mencari pengelola file konsol berbasis teks (<em>visual shell</em>):
+    </p>
+
+    <pre><code class="language-bash">$ dnf search visual shell</code></pre>
+    <pre><code class="language-output">Last metadata expiration check: 0:01:41 ago on Wed Mar 25 16:02:23 2026.
+=== Summary Matched: visual, shell ===
+mc.x86_64 : User-friendly text console file manager and visual shell</code></pre>
+
+    <p>
+      Hasilnya menampilkan paket <code>mc</code> (<strong>Midnight Commander</strong>, manajer file konsol dua panel yang memudahkan navigasi direktori, menyalin, memindahkan, mengganti nama, hingga menghapus file lewat pintasan keyboard). Paket tersebut lalu dipasang dengan <code>dnf install</code>:
+    </p>
+
+    <pre><code class="language-bash">$ sudo dnf install mc</code></pre>
+    <pre><code class="language-output">Last metadata expiration check: 18:31:29 ago on Tue Mar 24 21:33:19 2026.
+Dependencies resolved.
+================================================================================
+ Package  Architecture Version                    Repository     Size
+================================================================================
+Installing:
+ mc       x86_64       1:4.8.28-2.amzn2023.0.3    amazonlinux   1.9 M
+
+Transaction Summary
+================================================================================
+Install  1 Package
+
+Total download size: 1.9 M
+Installed size: 7.0 M
+Is this ok [y/N]: y</code></pre>
+
+    <h3>Menghapus Paket (Package Removal)</h3>
+
+    <p>
+      Untuk menghapus paket yang sudah terpasang, gunakan kata kunci <code>remove</code> dengan <code>sudo</code>: <code>apt remove &lt;package-name&gt;</code> (atau <code>apt-get remove</code>) di sistem DEB, serta <code>dnf remove &lt;package-name&gt;</code> di sistem RPM.
+    </p>
+
+    <pre><code class="language-bash">$ sudo apt remove figlet</code></pre>
+    <pre><code class="language-output">Reading package lists... Done
+Building dependency tree
+Reading state information... Done
+The following packages will be REMOVED:
+  figlet
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 741 kB disk space will be freed.
+Do you want to continue? [Y/n] Y
+(Reading database ... 115775 files and directories currently installed.)
+Removing figlet (2.2.5-2) ...
+Processing triggers for man-db (2.7.6.1-2) ...</code></pre>
+
+    <p>
+      Langkah serupa pada distribusi berbasis RPM untuk menghapus <code>mc</code>:
+    </p>
+
+    <pre><code class="language-bash">$ sudo dnf remove mc</code></pre>
+    <pre><code class="language-output">Dependencies resolved.
+================================================================================
+ Package  Architecture Version                    Repository      Size
+================================================================================
+Removing:
+ mc       x86_64       1:4.8.28-2.amzn2023.0.3    @amazonlinux   7.0 M
+
+Transaction Summary
+================================================================================
+Remove  1 Package
+
+Freed space: 7.0 M
+Is this ok [y/N]: y
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        : 1/1
+  Erasing          : mc-1:4.8.28-2.amzn2023.0.3.x86_64   1/1
+  Running scriptlet: mc-1:4.8.28-2.amzn2023.0.3.x86_64   1/1
+  Verifying        : mc-1:4.8.28-2.amzn2023.0.3.x86_64   1/1
+
+Removed:
+  mc-1:4.8.28-2.amzn2023.0.3.x86_64
+
+Complete!</code></pre>
+
+    <p>
+      Perlu diingat bahwa perintah <code>remove</code> tetap menyimpan file konfigurasi dari paket yang dihapus, agar pengaturannya bisa dipakai kembali apabila kelak Anda memasang paket itu lagi.
+    </p>
+
+    <h2>A.2.2. Aplikasi Desktop, Perkantoran, dan Multimedia</h2>
+
+    <h3>Aplikasi Perkantoran (Office Suite)</h3>
+
+    <p>
+      Aplikasi perkantoran untuk mengolah dokumen teks, lembar sebar, dan presentasi biasanya dikemas dalam satu bundel bernama <em>office suite</em>. Dahulu, pilihan paling populer di Linux adalah <em>OpenOffice.org</em>—versi <em>open source</em> dari <em>StarOffice</em> milik Sun Microsystems. Setelah Oracle mengakuisisi Sun, proyek itu diserahkan ke Apache Software Foundation dan berganti nama menjadi <em>Apache OpenOffice</em>. Di saat bersamaan, The Document Foundation merilis pengembangan dari kode sumber yang sama bernama <strong>LibreOffice</strong>.
+    </p>
+
+    <p>
+      Saat ini, <strong>LibreOffice</strong> menjadi <em>office suite</em> gratis dan <em>open source</em> yang direkomendasikan di Linux. Selain mendukung format dokumen Microsoft Office dengan baik, format bawaan yang dianjurkan adalah <strong>Open Document Format (ODF)</strong>—standar terbuka netral vendor yang dikelola ISO—agar dokumen tetap mudah dibuka dan dipertukarkan lintas sistem operasi dalam jangka panjang tanpa ketergantungan pada satu vendor.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Komponen LibreOffice</th>
+          <th>Fungsi Utama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Writer</strong></td>
+          <td>Pengolah teks / dokumen</td>
+        </tr>
+        <tr>
+          <td><strong>Calc</strong></td>
+          <td>Lembar sebar (<em>spreadsheets</em>)</td>
+        </tr>
+        <tr>
+          <td><strong>Impress</strong></td>
+          <td>Presentasi</td>
+        </tr>
+        <tr>
+          <td><strong>Draw</strong></td>
+          <td>Gambar vektor</td>
+        </tr>
+        <tr>
+          <td><strong>Math</strong></td>
+          <td>Rumus matematika</td>
+        </tr>
+        <tr>
+          <td><strong>Base</strong></td>
+          <td>Basis data</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Web Browser dan Klien E-Mail</h3>
+
+    <p>
+      Karena banyak layanan modern dapat diakses langsung melalui web tanpa instalasi tambahan, <em>web browser</em> menjadi salah satu aplikasi terpenting di sistem operasi apa pun. Dua <em>browser</em> yang paling banyak dipakai di Linux adalah <strong>Mozilla Firefox</strong> dan <strong>Google Chrome</strong>.
+    </p>
+
+    <ul>
+      <li>
+        <strong>Mozilla Firefox:</strong> Pilihan yang dianjurkan bagi pengguna Linux karena bersifat <em>free software</em>, aktif dikembangkan, dan sering hadir sebagai bawaan distro. Firefox dikembangkan oleh Mozilla Foundation—organisasi nirlaba yang berakar dari Netscape dan aktif mendorong standar web terbuka agar internet tetap interoperabel bagi semua orang.
+      </li>
+      <li>
+        <strong>Google Chrome &amp; Chromium:</strong> Google Chrome tersedia untuk Linux, tetapi berstatus <em>proprietary</em>. Jika menginginkan <em>browser</em> berbasis mesin yang sama namun tetap di ekosistem <em>open source</em>, pengguna bisa memilih <strong>Chromium</strong>, proyek komunitas yang menjadi fondasi Chrome.
+      </li>
+      <li>
+        <strong>Thunderbird:</strong> Klien e-mail desktop buatan Mozilla. Walau banyak orang memakai <em>webmail</em>, Thunderbird menawarkan fitur tambahan dan integrasi yang lebih rapat dengan aplikasi desktop lain.
+      </li>
+    </ul>
+
+    <h3>Aplikasi Multimedia</h3>
+
+    <p>
+      Untuk pembuatan konten multimedia seperti penyuntingan gambar, audio, atau rendering video yang memakan banyak sumber daya mesin, aplikasi desktop lokal masih jauh lebih optimal dibandingkan aplikasi web. Berikut daftar aplikasi multimedia populer di Linux:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Aplikasi</th>
+          <th>Kategori</th>
+          <th>Kegunaan Utama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GIMP</strong></td>
+          <td>Editor gambar <em>bitmap</em></td>
+          <td>Membuat, menyunting, dan menyimpan format <em>bitmap</em> (JPEG, PNG, GIF, TIFF, dll.); setara Adobe Photoshop dengan konsep dan alat sendiri.</td>
+        </tr>
+        <tr>
+          <td><strong>Inkscape</strong></td>
+          <td>Editor grafis vektor</td>
+          <td>Serupa Corel Draw atau Adobe Illustrator. Format bawaannya adalah <strong>SVG</strong> (standar vektor terbuka yang dapat dibuka di semua browser dan luwes mengikuti tata letak web).</td>
+        </tr>
+        <tr>
+          <td><strong>Audacity</strong></td>
+          <td>Editor audio</td>
+          <td>Menyaring suara, menambahkan efek, dan mengonversi berbagai format audio (MP3, WAV, OGG, FLAC, dll.).</td>
+        </tr>
+        <tr>
+          <td><strong>ImageMagick</strong></td>
+          <td>Pengolah gambar CLI</td>
+          <td>Alat <em>command-line</em> untuk mengonversi dan mengedit banyak format gambar, serta mengubah gambar menjadi PDF atau sebaliknya.</td>
+        </tr>
+        <tr>
+          <td><strong>Kodi</strong></td>
+          <td><em>Media center</em></td>
+          <td>Mengatur dan memutar video, musik, serta gambar; bisa diperluas dengan <em>add-on</em> untuk <em>streaming</em> daring dan pustaka media jaringan.</td>
+        </tr>
+        <tr>
+          <td><strong>VLC</strong></td>
+          <td>Pemutar multimedia</td>
+          <td>Gratis, <em>open source</em>, lintas platform (Linux, Windows, macOS). Memutar file lokal, DVD, CD audio, <em>network stream</em>, dan media daring tanpa perlu memasang <em>codec</em> terpisah.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>A.2.3. Aplikasi Server, Berbagi Data, dan Private Cloud</h2>
+
+    <h3>HTTP Server dan Database Server</h3>
+
+    <p>
+      Saat <em>web browser</em> membuka sebuah halaman web, komputer pengguna berperan sebagai <strong><em>client</em></strong> yang meminta data ke komputer jarak jauh bernama <strong><em>server</em></strong>. Untuk melayani halaman web, server menjalankan program <strong>HTTP server</strong> (<em>Hyper Text Transfer Protocol</em>). Tiga HTTP server <em>open source</em> paling populer adalah <strong>Apache (Apache HTTPD)</strong>, <strong>NGINX</strong>, dan <strong>lighttpd</strong>.
+    </p>
+
+    <p>
+      Sebuah halaman web bisa terdiri dari <strong><em>static content</em></strong> (file biasa) maupun <strong><em>dynamic content</em></strong> (konten yang dirakit ulang sesuai permintaan pengguna). HTTP server mengumpulkan seluruh data yang diminta lalu mengirimkannya ke <em>browser</em> untuk ditata sesuai dokumen HTML (<em>Hyper Text Markup Language</em>). Pemrosesan skrip di sisi server umumnya memakai bahasa <strong>PHP</strong>, sedangkan di sisi klien (<em>browser</em>) memakai <strong>JavaScript</strong>.
+    </p>
+
+    <p>
+      Untuk konten dinamis—misalnya hasil pencarian atau pendaftaran akun baru—HTTP server biasanya berkomunikasi dengan <strong><em>database server</em></strong>. Basis data menyimpan informasi dalam format terstruktur agar dapat dibaca, ditulis, dan ditautkan secara cepat serta andal. Jenis yang paling umum adalah <em>relational database</em> yang menyusun data dalam tabel-tabel terdefinisi, dengan dua pilihan <em>open source</em> terpopuler yaitu <strong>MariaDB</strong> (yang berawal dari <strong>MySQL</strong>) dan <strong>PostgreSQL</strong>.
+    </p>
+
+    <h3>Berbagi Data di Jaringan Lokal: NFS dan Samba</h3>
+
+    <p>
+      Di jaringan lokal kantor atau rumah, komputer sering bertukar peran sebagai server maupun klien agar file bisa diakses lintas mesin tanpa repot menyalin lewat USB.
+    </p>
+
+    <ul>
+      <li>
+        <strong>NFS (Network File System):</strong> Protokol standar untuk berbagi <em>filesystem</em> di jaringan yang seluruh mesinnya menggunakan Unix/Linux. Satu komputer dapat membagikan direktori tertentu ke mesin lain, bahkan membagikan keseluruhan struktur direktori sistem operasi untuk komputer <strong><em>thin client</em></strong> yang melakukan <em>boot</em> langsung dari jaringan sehingga mengurangi beban perawatan OS di tiap komputer.
+      </li>
+      <li>
+        <strong>Samba:</strong> Jika jaringan berisi berbagai sistem operasi (termasuk Windows), dibutuhkan protokol yang dipahami bersama. Samba mengimplementasikan protokol berbagi file jaringan yang awalnya dibuat untuk Windows, namun kini kompatibel dengan seluruh OS utama—bukan hanya untuk berbagi file, melainkan juga printer. Di jaringan yang memiliki server login terpusat (<strong><em>domain controller</em></strong>, misalnya Microsoft <em>Active Directory</em>), <em>workstation</em> Linux bisa terhubung lewat Samba atau subsistem autentikasi <strong>SSSD</strong>. Sejak versi 4, Samba juga mampu bertindak sebagai <em>domain controller</em> pada jaringan heterogen.
+      </li>
+    </ul>
+
+    <h3>Platform Private Cloud: ownCloud dan Nextcloud</h3>
+
+    <p>
+      <strong>ownCloud</strong> dan <strong>Nextcloud</strong> adalah dua platform <em>open source</em> utama untuk membangun solusi <em>cloud</em> berbagi data berbasis web. Keduanya sangat mirip karena Nextcloud merupakan <em>spin-off</em> dari ownCloud. Fitur dasarnya meliputi berbagi dan sinkronisasi file, ruang kerja kolaboratif, kalender, kontak, dan e-mail lewat antarmuka desktop, <em>mobile</em>, maupun web, serta dapat ditambah melalui plugin. Bedanya, Nextcloud juga menyediakan konferensi audio/video privat, sedangkan ownCloud lebih fokus ke berbagi file dan integrasi dengan perangkat lunak pihak ketiga.
+    </p>
+
+    <p>
+      Meskipun keduanya menawarkan edisi berbayar dengan dukungan tambahan, keunggulan utamanya adalah bisa dipasang gratis di server pribadi (<em>private server</em>) agar data sensitif tidak disimpan di server pihak luar. Karena bekerja melalui HTTP dan ditulis dalam PHP, pemasangannya memerlukan <em>web server</em> seperti Apache—dan wajib mengaktifkan <strong>HTTPS</strong> untuk mengenkripsi seluruh koneksi.
+    </p>
+
+    <h2>A.2.4. Aplikasi Web, Keamanan Data, dan Alat Pengembangan</h2>
+
+    <h3>Aplikasi Web Komunikasi dan Pembelajaran</h3>
+
+    <p>
+      Banyak perangkat kolaborasi modern berjalan di <em>browser</em> sehingga mudah diterapkan di server atau <em>cloud</em> tanpa instalasi klien yang rumit:
+    </p>
+
+    <ul>
+      <li>
+        <strong>Jitsi:</strong> Platform komunikasi <em>open source</em> untuk konferensi video aman, panggilan suara, dan pesan instan langsung lewat <em>browser</em>. Dikenal mudah dipakai, memiliki enkripsi kuat, dan bisa dipakai mengadakan rapat tanpa mewajibkan peserta membuat akun.
+      </li>
+      <li>
+        <strong>BigBlueButton:</strong> Sistem konferensi web <em>open source</em> yang dirancang khusus untuk pembelajaran daring, lengkap dengan video <em>real-time</em>, berbagi layar, papan tulis interaktif, <em>breakout rooms</em>, dan perekaman sesi.
+      </li>
+      <li>
+        <strong>Moodle:</strong> <em>Learning Management System</em> (LMS) <em>open source</em> yang luas dipakai pendidik untuk membuat, mengelola, dan menyampaikan kursus daring—mendukung kuis, tugas, forum, penilaian, serta kustomisasi melalui plugin dan tema.
+      </li>
+    </ul>
+
+    <h3>Keamanan dan Integritas Data: GNU Privacy Guard (GPG)</h3>
+
+    <p>
+      <strong>GNU Privacy Guard (GPG)</strong> adalah implementasi gratis dan <em>open source</em> dari standar OpenPGP untuk enkripsi dan tanda tangan digital (<em>digital signatures</em>). GPG menggunakan <em>public-key infrastructure</em> dengan sepasang kunci: <em>public key</em> yang boleh dibagikan ke orang lain dan <em>private key</em> yang wajib dijaga kerahasiaannya. Di sistem Linux, GPG banyak dipakai untuk menandatangani paket perangkat lunak, memverifikasi keaslian unduhan, serta mengenkripsi file dan komunikasi e-mail.
+    </p>
+
+    <h3>Editor Kode, Kontrol Versi, dan Platform DevOps</h3>
+
+    <ul>
+      <li>
+        <strong>Visual Studio Code (VS Code):</strong> Editor kode sumber ringan dan dapat diperluas buatan Microsoft untuk Linux, Windows, dan macOS. Menyediakan <em>syntax highlighting</em>, pelengkapan kode cerdas, alat <em>debugging</em>, integrasi Git, serta ekosistem ekstensi luas untuk pengembangan web, <em>cloud</em>, hingga pemrograman sistem.
+      </li>
+      <li>
+        <strong>VSCodium:</strong> Distribusi gratis dan <em>open source</em> yang dibangun langsung dari kode sumber publik VS Code, namun telah menghapus komponen <em>proprietary</em> dan telemetri dari biner resmi Microsoft. Fitur intinya sama dan tetap kompatibel dengan sebagian besar ekstensi.
+      </li>
+      <li>
+        <strong>Git:</strong> Sistem kontrol versi terdistribusi (<em>Distributed Version Control System</em> / VCS) untuk melacak riwayat perubahan kode sumber, berkolaborasi dalam tim, dan mengelola banyak cabang pengembangan (<em>branches</em>).
+      </li>
+      <li>
+        <strong>GitLab:</strong> Platform DevOps berbasis web yang dibangun di atas Git. Mencakup manajemen kode sumber, <em>continuous integration and delivery</em> (CI/CD), pelacakan <em>issue</em>, dan kolaborasi proyek dalam satu antarmuka. Tersedia sebagai layanan <em>hosted</em> maupun <em>self-hosted</em> di infrastruktur sendiri.
+      </li>
+      <li>
+        <strong>Forgejo / Gitea:</strong> Platform layanan Git <em>self-hosted</em> yang ringan dengan fungsi <em>code hosting</em>, pelacakan <em>issue</em>, <em>pull requests</em>, dan manajemen pengguna. Keduanya berfokus pada kesederhanaan, performa ringan, dan kemudahan penerapan di lingkungan skala lebih kecil.
+      </li>
+    </ul>
+
+    <h2>A.2.5. Bahasa Pemrograman di Lingkungan Linux</h2>
+
+    <p>
+      Semua program komputer berawal dari teks yang dapat dibaca manusia bernama <strong><em>source code</em></strong>. Karena prosesor tidak bisa langsung mengeksekusi teks tersebut, ada tiga pendekatan utama untuk menjalankannya:
+    </p>
+
+    <ul>
+      <li>
+        <strong><em>Compiled languages</em> (C, C++, Rust, Go):</strong> Program bernama <em>compiler</em> menerjemahkan kode sumber menjadi file biner siap jalan khusus untuk arsitektur prosesor target. Jika ingin berjalan di jenis komputer berbeda, kode sumber perlu dikompilasi ulang.
+      </li>
+      <li>
+        <strong><em>Interpreted / scripting languages</em> (JavaScript, Python, PHP):</strong> Program bernama <em>interpreter</em> membaca lalu menjalankan kode sumber setiap kali program dieksekusi. Pengembangan terasa lebih cepat dan praktis, walau kecepatannya cenderung di bawah bahasa terkompilasi.
+      </li>
+      <li>
+        <strong><em>Hybrid language</em> (Java):</strong> Kode sumber diubah menjadi <em>bytecode</em> terlebih dahulu, lalu dijalankan di lingkungan khusus bernama <em>Java Virtual Machine</em> (JVM) agar tetap portabel lintas sistem operasi.
+      </li>
+    </ul>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Bahasa</th>
+          <th>Tipe Eksekusi</th>
+          <th>Karakteristik &amp; Penggunaan Umum</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>C</strong></td>
+          <td>Compiled</td>
+          <td>Erat kaitannya dengan Unix dan Linux; sangat cepat dan fleksibel. Kode sumbernya portabel, tetapi hasil binernya khusus sistem target.</td>
+        </tr>
+        <tr>
+          <td><strong>C++</strong></td>
+          <td>Compiled</td>
+          <td>Melanjutkan C dengan abstraksi lebih tinggi (OOP dan <em>generics</em>); efisien dengan kendali rinci atas sumber daya. Dipakai di perangkat lunak sistem, gim, dan <em>embedded</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Rust</strong></td>
+          <td>Compiled</td>
+          <td>Bahasa pemrograman sistem modern dengan <em>memory safety</em> tanpa mengorbankan performa lewat model <em>ownership</em> &amp; <em>borrowing</em> (mencegah <em>null pointer dereferencing</em> dan <em>data races</em> saat kompilasi).</td>
+        </tr>
+        <tr>
+          <td><strong>Go (Golang)</strong></td>
+          <td>Compiled</td>
+          <td>Sederhana, cepat dikompilasi, menghasilkan biner mandiri, dan punya dukungan konkurensi bawaan (<em>goroutines</em> &amp; <em>channels</em>). Luas dipakai di <em>cloud computing</em>, sistem terdistribusi, dan <em>backend</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Java</strong></td>
+          <td>Hybrid (JVM)</td>
+          <td>Portabel di berbagai OS berkat <em>bytecode</em> dan JVM. Walau namanya mirip, Java tidak berhubungan dengan JavaScript.</td>
+        </tr>
+        <tr>
+          <td><strong>JavaScript</strong></td>
+          <td>Interpreted</td>
+          <td>Bermula dari validasi formulir web, kini menjadi bahasa utama untuk aplikasi web kompleks, server, hingga perangkat <em>mobile</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Python</strong></td>
+          <td>Interpreted</td>
+          <td>Sangat populer di kalangan pelajar maupun profesional di luar ilmu komputer; mudah dipelajari namun tetap memiliki fitur tingkat lanjut.</td>
+        </tr>
+        <tr>
+          <td><strong>PHP</strong></td>
+          <td>Interpreted</td>
+          <td>Bahasa skrip sisi server untuk membentuk konten web dinamis dari basis data; komponen penting tumpukan <strong>LAMP</strong> (<em>Linux, Apache, MySQL/MariaDB, PHP</em>).</td>
+        </tr>
+        <tr>
+          <td><strong>R</strong></td>
+          <td>Analitik / Statistik</td>
+          <td>Bahasa dan lingkungan khusus komputasi statistik, manipulasi data, visualisasi, dan pemodelan; populer di <em>data science</em> dan riset ilmiah.</td>
+        </tr>
+        <tr>
+          <td><strong>Swift</strong></td>
+          <td>Compiled (Apple)</td>
+          <td>Bahasa modern buatan Apple untuk iOS, iPadOS, macOS, watchOS, dan tvOS; cepat, <em>strong type safety</em>, memakai <em>optionals</em>, terintegrasi dengan UIKit &amp; SwiftUI.</td>
+        </tr>
+        <tr>
+          <td><strong>Kotlin</strong></td>
+          <td>JVM (Statically typed)</td>
+          <td>Bahasa modern resmi untuk pengembangan Android yang berjalan di JVM dan interoperabel penuh dengan Java; ringkas, <em>null safety</em>, <em>data classes</em>, dan <em>coroutines</em>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks Kerja IT Infrastructure</p>
+      <p>
+        Manajemen paket adalah keahlian harian saat menyiapkan server maupun menulis skrip otomasi. Saat membangun <em>Dockerfile</em> atau <em>pipeline</em> CI/CD di Ubuntu/Debian, gunakan <code>apt-get</code> agar keluarannya stabil, sedangkan saat bekerja interaktif di terminal gunakan <code>apt</code>. Di sisi layanan produksi, memahami peran <strong>NGINX/Apache</strong>, <strong>PostgreSQL/MariaDB</strong>, <strong>NFS/Samba</strong>, <strong>GitLab</strong>, serta verifikasi kunci <strong>GPG</strong> repositori akan langsung terpakai sejak hari pertama Anda mengelola server Linux.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+    <div class="summary-box">
+      <ul>
+        <li>Sistem manajemen paket (<code>dpkg</code>, <code>apt</code>, <code>apt-get</code>, <code>rpm</code>, <code>dnf</code>, <code>zypper</code>, <code>apk</code>) yang dipakai pada distribusi-distribusi utama Linux.</li>
+        <li>Beragam aplikasi <em>open source</em> desktop untuk mengolah format file populer (dokumen perkantoran, gambar <em>bitmap</em> dan vektor, audio, hingga multimedia).</li>
+        <li>Program server yang menjadi fondasi layanan internet dan jaringan lokal (HTTP server, basis data, NFS, Samba, <em>private cloud</em>, hingga layanan kolaborasi web dan GPG).</li>
+        <li>Bahasa pemrograman umum beserta perbedaan cara eksekusi (<em>compiled</em>, <em>interpreted</em>, dan <em>hybrid</em>) serta skenario pemakaiannya.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Untuk setiap perintah berikut, tentukan apakah perintah tersebut terkait dengan sistem paket <strong>Debian</strong>, <strong>Red Hat</strong>, atau <strong>Alpine</strong>:
+          <code>dpkg</code>, <code>rpm</code>, <code>apt</code>, <code>apk</code>, <code>dnf</code>.
+        </li>
+        <li>Perintah apa yang dapat digunakan untuk memasang Blender di Ubuntu? Setelah terpasang, bagaimana cara menjalankan program tersebut?</li>
+        <li>Aplikasi mana dalam paket LibreOffice yang digunakan untuk mengolah lembar sebar elektronik (<em>electronic spreadsheets</em>)?</li>
+        <li><em>Web browser open source</em> apa yang menjadi dasar pengembangan Google Chrome?</li>
+        <li>SVG merupakan standar terbuka untuk grafis vektor. Aplikasi apa yang paling populer untuk menyunting file SVG di sistem Linux?</li>
+        <li>
+          Untuk setiap format file berikut, tuliskan nama aplikasi yang mampu membuka sekaligus menyunting file tersebut:
+          <code>png</code>, <code>doc</code>, <code>xls</code>, <code>ppt</code>, <code>wav</code>.
+        </li>
+        <li>Paket perangkat lunak apa yang memungkinkan berbagi file antara mesin Linux dan Windows melalui jaringan lokal?</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Pemetaan perintah ke sistem paket masing-masing:
+            <table>
+              <thead>
+                <tr>
+                  <th>Perintah</th>
+                  <th>Sistem Paket</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>dpkg</code></td><td>Debian</td></tr>
+                <tr><td><code>rpm</code></td><td>Red Hat</td></tr>
+                <tr><td><code>apt</code></td><td>Debian</td></tr>
+                <tr><td><code>apk</code></td><td>Alpine</td></tr>
+                <tr><td><code>dnf</code></td><td>Red Hat</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            Gunakan perintah <code>apt install blender</code> (dengan hak akses <code>sudo</code> jika dijalankan pengguna biasa; nama paket ditulis dalam huruf kecil). Setelah terpasang, program dapat dijalankan langsung dari terminal dengan perintah <code>blender</code> atau dipilih melalui menu aplikasi.
+          </li>
+          <li><strong>Calc</strong> (LibreOffice Calc).</li>
+          <li><strong>Chromium</strong>.</li>
+          <li><strong>Inkscape</strong>.</li>
+          <li>
+            Aplikasi yang dapat membuka dan menyunting tiap format:
+            <table>
+              <thead>
+                <tr>
+                  <th>Format File</th>
+                  <th>Aplikasi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>png</code></td><td>GIMP</td></tr>
+                <tr><td><code>doc</code></td><td>LibreOffice Writer</td></tr>
+                <tr><td><code>xls</code></td><td>LibreOffice Calc</td></tr>
+                <tr><td><code>ppt</code></td><td>LibreOffice Impress</td></tr>
+                <tr><td><code>wav</code></td><td>Audacity</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><strong>Samba</strong>.</li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+    <div class="exercise-box">
+      <ol>
+        <li>File konfigurasi biasanya tetap dipertahankan meskipun paket terkait sudah dihapus dari sistem. Bagaimana cara menghapus paket bernama <code>cups</code> sekaligus seluruh file konfigurasinya secara otomatis pada sistem berbasis DEB?</li>
+        <li>Misalkan Anda memiliki banyak file gambar berformat TIFF dan ingin mengonversinya menjadi JPEG langsung lewat <em>command line</em>. Paket perangkat lunak apa yang bisa dipakai?</li>
+        <li>Perangkat lunak apa di Linux yang bisa digunakan untuk membuka dokumen Microsoft Word kiriman pengguna Windows?</li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>Gunakan perintah <code>apt purge cups</code> (dengan <code>sudo</code> bila dijalankan oleh pengguna biasa). Berbeda dari <code>remove</code>, subperintah <code>purge</code> menghapus paket beserta file konfigurasinya.</li>
+          <li><strong>ImageMagick</strong>.</li>
+          <li>Di Linux, <strong>LibreOffice</strong> (khususnya LibreOffice Writer) merupakan aplikasi yang direkomendasikan untuk membuka dan menyunting dokumen Microsoft Word.</li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

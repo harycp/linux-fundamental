@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.4. Manajemen File, Direktori &amp; Globbing — Fase 01: Linux Essentials</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body data-page="b4">
+  <main class="book-content">
+    <div class="chapter-meta">
+      <span class="meta-pill">Topic 012</span>
+      <span class="meta-pill neutral">Objective 012.4</span>
+      <span class="meta-pill neutral">Weight: 2</span>
+    </div>
+
+    <h1>B.4. Manajemen File, Direktori &amp; Globbing</h1>
+
+    <p>
+      Setelah terbiasa membaca isi direktori dan berpindah lokasi, langkah berikutnya adalah mengelola file serta direktori langsung dari terminal. Pada sistem Linux, <em>command line</em> jauh lebih cepat dan fleksibel dibanding manajer file grafis—terutama saat Anda sudah memadukan perintah dasar seperti <code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>, <code>rm</code>, dan <code>rmdir</code> dengan pencocokan pola (<em>globbing</em>).
+    </p>
+
+    <div class="objectives-box">
+      <h3>Area Pengetahuan Kunci (LPI Objective 012.4)</h3>
+      <ul>
+        <li>Manajemen file dan direktori menggunakan <code>mkdir</code>, <code>rmdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>, dan <code>rm</code></li>
+        <li>Aturan <em>case sensitivity</em> pada nama file dan direktori di Linux</li>
+        <li>Dasar <em>globbing</em> dengan <em>wildcard</em> <code>*</code>, <code>?</code>, kurung siku <code>[]</code>, dan <em>character classes</em> POSIX</li>
+      </ul>
+    </div>
+
+    <h2>B.4.1. Konsep File, Direktori, dan Case Sensitivity</h2>
+
+    <p>
+      Sebuah <strong>file</strong> adalah kumpulan data yang memiliki nama beserta serangkaian atribut—misalnya waktu terakhir diakses atau dimodifikasi. Sementara itu, <strong>direktori</strong> adalah jenis file khusus yang berfungsi mengorganisasi file lain, layaknya map berkas di lemari arsip, tetapi dengan kelebihan bahwa sebuah direktori bisa diletakkan di dalam direktori lain.
+    </p>
+
+    <p>
+      Satu hal mendasar yang membedakan Linux dengan Microsoft Windows adalah sifat <strong><em>case sensitive</em></strong> pada nama file dan direktori. Di Linux, <code>/etc/</code> dan <code>/ETC/</code> adalah dua direktori yang sama sekali berbeda. Perhatikan percobaan berikut dari direktori root (<code>/</code>):
+    </p>
+
+    <pre><code class="language-bash">$ cd /
+$ ls
+$ cd ETC
+$ pwd
+$ cd etc
+$ pwd</code></pre>
+
+    <pre><code class="language-output">bin   dev  home  lib64  mnt  proc  run   srv  tmp  var
+boot  etc  lib   media  opt  root  sbin  sys  usr
+bash: cd: ETC: No such file or directory
+/
+/etc</code></pre>
+
+    <p>
+      Berpindah ke <code>ETC</code> gagal karena tidak ada direktori bernama huruf kapital tersebut, sehingga <code>pwd</code> tetap di <code>/</code>. Begitu memakai huruf kecil <code>etc</code> yang memang ada, perpindahan ke <code>/etc</code> langsung berhasil.
+    </p>
+
+    <h2>B.4.2. Membuat Direktori (<code>mkdir</code>) dan File (<code>touch</code>, <code>echo &gt;</code>)</h2>
+
+    <h3>Membuat Direktori dengan <code>mkdir</code> dan Opsi <code>-p</code></h3>
+
+    <p>
+      Sebagai skenario latihan sepanjang bab ini, anggap Anda masuk sebagai pengguna <code>emma</code>. Mula-mula kita buat direktori kerja <code>linux_essentials-012.4</code> di dalam <em>home directory</em> lalu masuk ke sana:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~
+$ pwd
+$ ls
+$ mkdir linux_essentials-012.4
+$ ls
+$ cd linux_essentials-012.4
+$ pwd</code></pre>
+
+    <pre><code class="language-output">/home/emma
+Desktop  Documents  Downloads
+Desktop  Documents  Downloads  linux_essentials-012.4
+/home/emma/linux_essentials-012.4</code></pre>
+
+    <p>
+      Dari posisi mana pun di filesystem, Anda dapat kembali ke folder latihan ini dengan <code>cd ~/linux_essentials-012.4</code> karena <em>shell</em> menerjemahkan <code>~</code> sebagai <em>home directory</em> Anda.
+    </p>
+
+    <p>
+      Perintah <code>mkdir</code> menerima banyak nama direktori sekaligus yang dipisahkan spasi. Namun, lihat apa yang terjadi bila kita langsung meminta pembuatan subdirektori bertingkat yang induknya belum ada:
+    </p>
+
+    <pre><code class="language-bash">$ mkdir creating moving copying/files copying/directories deleting/directories deleting/files globs
+$ ls</code></pre>
+
+    <pre><code class="language-output">mkdir: cannot create directory 'copying/files': No such file or directory
+mkdir: cannot create directory 'copying/directories': No such file or directory
+mkdir: cannot create directory 'deleting/directories': No such file or directory
+mkdir: cannot create directory 'deleting/files': No such file or directory
+creating  globs  moving</code></pre>
+
+    <p>
+      Hanya <code>creating</code>, <code>globs</code>, dan <code>moving</code> yang berhasil dibuat. Secara bawaan, <code>mkdir</code> menolak membuat direktori di dalam direktori induk yang belum eksis (<code>copying</code> dan <code>deleting</code>). Untuk menyuruh <code>mkdir</code> otomatis membuat direktori induk bila belum ada, tambahkan opsi <code>-p</code> (atau <code>--parents</code>):
+    </p>
+
+    <pre><code class="language-bash">$ mkdir -p creating moving copying/files copying/directories deleting/directories deleting/files globs
+$ find</code></pre>
+
+    <pre><code class="language-output">.
+./creating
+./moving
+./globs
+./copying
+./copying/files
+./copying/directories
+./deleting
+./deleting/directories
+./deleting/files</code></pre>
+
+    <p>
+      Kali ini tidak muncul galat apa pun (termasuk untuk direktori yang sebelumnya sudah ada). Perhatikan pula kegunaan <code>find</code> tanpa argumen: perintah ini otomatis mendaftar seluruh file, direktori, dan subdirektori mulai dari direktori aktif.
+    </p>
+
+    <div class="callout info">
+      <p class="callout-title">Catatan: Urutan Output Filesystem</p>
+      <p>
+        Urutan tampilnya file dan direktori pada sebagian perintah (seperti <code>find</code>) bergantung pada cara filesystem menyimpan dan mengembalikan entri, sehingga urutannya bisa berbeda antar sistem. Bila butuh urutan yang pasti, lakukan pengurutan secara eksplisit.
+      </p>
+    </div>
+
+    <div class="callout tip">
+      <p class="callout-title">Tips: Mengurutkan File Terbaru dengan <code>ls -tr</code></p>
+      <p>
+        Saat melihat isi direktori dengan <code>ls</code>, gabungan opsi <code>-t</code> (urut menurut waktu) dan <code>-r</code> (balik urutan) sangat praktis dipakai bersama karena file paling baru langsung tampil di baris terbawah.
+      </p>
+    </div>
+
+    <h3>Membuat File dengan <code>touch</code> dan Redirection <code>&gt;</code></h3>
+
+    <p>
+      Perintah <code>touch</code> digunakan untuk membuat file kosong baru. Jika dijalankan pada file yang sudah ada, isinya tidak akan berubah—hanya stempel waktu modifikasi (<em>modification timestamp</em>) file tersebut yang diperbarui. Mari buat beberapa file latihan di dalam direktori <code>globs</code>:
+    </p>
+
+    <pre><code class="language-bash">$ touch globs/question1 globs/question2012 globs/question23 globs/question13 globs/question14
+$ touch globs/star10 globs/star1100 globs/star2002 globs/star2013
+$ cd globs
+$ ls
+$ cat question14</code></pre>
+
+    <pre><code class="language-output">question1   question14    question23  star1100  star2013
+question13  question2012  star10      star2002</code></pre>
+
+    <p>
+      Menjalankan <code>cat question14</code> tidak menampilkan teks apa pun karena file buatan <code>touch</code> masih kosong. Untuk membuat file teks berisi data secara cepat, Anda bisa mengalihkan output <code>echo</code> menggunakan operator <code>&gt;</code>:
+    </p>
+
+    <pre><code class="language-bash">$ echo hello &gt; question15
+$ cat question15</code></pre>
+
+    <pre><code class="language-output">hello</code></pre>
+
+    <p>
+      Karakter <code>&gt;</code> memerintahkan <em>shell</em> menulis output perintah ke file tujuan alih-alih menampilkannya ke layar terminal. Operator ini berlaku umum untuk perintah apa saja, bukan hanya <code>echo</code>.
+    </p>
+
+    <div class="callout warning">
+      <p class="callout-title">Peringatan: Risiko Menimpa File dengan <code>&gt;</code></p>
+      <p>
+        Berhati-hatilah saat memakai <code>&gt;</code>! Jika file tujuan sudah ada sebelumnya, seluruh isi lama file tersebut akan langsung ditimpa (<em>overwritten</em>) tanpa peringatan.
+      </p>
+    </div>
+
+    <h2>B.4.3. Mengganti Nama dan Memindahkan dengan <code>mv</code></h2>
+
+    <p>
+      Perintah <code>mv</code> menjalankan dua fungsi sekaligus: mengganti nama (<em>rename</em>) dan memindahkan (<em>move</em>) file maupun direktori.
+    </p>
+
+    <h3>Mengganti Nama File dan Risiko Overwrite</h3>
+
+    <p>
+      Pindah ke direktori <code>moving</code> lalu siapkan beberapa file contoh:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+$ touch file1 file22
+$ echo file3 &gt; file3
+$ echo file4 &gt; file4
+$ ls</code></pre>
+
+    <pre><code class="language-output">file1  file22  file3  file4</code></pre>
+
+    <p>
+      Misalkan <code>file22</code> salah ketik dan seharusnya bernama <code>file2</code>. Argumen pertama adalah nama asal, sedangkan argumen kedua adalah nama baru:
+    </p>
+
+    <pre><code class="language-bash">$ mv file22 file2
+$ ls</code></pre>
+
+    <pre><code class="language-output">file1  file2  file3  file4</code></pre>
+
+    <p>
+      Hati-hati: bila nama tujuan sudah dipakai file lain, <code>mv</code> akan langsung menimpanya. Lihat buktinya saat kita memindahkan <code>file4</code> ke <code>file3</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cat file3
+$ cat file4
+$ mv file4 file3
+$ cat file3
+$ ls</code></pre>
+
+    <pre><code class="language-output">file3
+file4
+file4
+file1  file2  file3</code></pre>
+
+    <p>
+      File <code>file4</code> lenyap dan isi <code>file3</code> berubah menjadi <code>file4</code>. Supaya <code>mv</code> meminta konfirmasi terlebih dahulu sebelum menimpa file yang sudah ada, tambahkan opsi <code>-i</code> (<em>interactive</em>):
+    </p>
+
+    <pre><code class="language-bash">$ touch file4 file5
+$ mv -i file4 file3</code></pre>
+
+    <pre><code class="language-output">mv: overwrite 'file3'? y</code></pre>
+
+    <h3>Memindahkan File dan Mengganti Nama Direktori</h3>
+
+    <p>
+      Jika argumen terakhir pada <code>mv</code> berupa direktori yang sudah ada, seluruh file sebelumnya akan dipindahkan ke dalam direktori tersebut. Anda bisa memindahkan satu maupun beberapa file sekaligus:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+$ mkdir dir1 dir2
+$ mv file1 dir1
+$ ls
+$ ls dir1
+$ mv file2 file3 dir2
+$ ls
+$ ls dir2</code></pre>
+
+    <pre><code class="language-output">dir1  dir2  file2  file3  file5
+file1
+dir1  dir2  file5
+file2  file3</code></pre>
+
+    <p>
+      Direktori pun dapat diganti namanya memakai <code>mv</code>, misalnya mengubah <code>dir1</code> menjadi <code>dir3</code> sambil mempertahankan seluruh isinya:
+    </p>
+
+    <pre><code class="language-bash">$ mv dir1 dir3
+$ ls
+$ ls dir3</code></pre>
+
+    <pre><code class="language-output">dir2  dir3  file5
+file1</code></pre>
+
+    <h2>B.4.4. Menghapus File dan Direktori (<code>rm</code> dan <code>rmdir</code>)</h2>
+
+    <p>
+      Linux menyediakan <code>rm</code> untuk menghapus file (dan direktori dengan opsi rekursif), serta <code>rmdir</code> khusus untuk menghapus <strong>direktori kosong</strong>. Coba lihat perbedaannya saat kita mencoba menghapus <code>file5</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+$ rmdir file5
+$ rm file5
+$ ls</code></pre>
+
+    <pre><code class="language-output">rmdir: failed to remove 'file5': Not a directory
+dir2  dir3</code></pre>
+
+    <p>
+      Karena <code>file5</code> adalah file biasa, <code>rmdir</code> menolak menghapusnya dan kita memakai <code>rm</code>. Sekarang lihat apa yang terjadi bila <code>rmdir</code> diarahkan ke direktori yang masih berisi subdirektori:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/
+$ rmdir deleting
+$ ls -l deleting</code></pre>
+
+    <pre><code class="language-output">rmdir: failed to remove 'deleting': Directory not empty
+total 0
+drwxrwxr-x. 2 emma emma 6 Mar 26 14:58 directories
+drwxrwxr-x. 2 emma emma 6 Mar 26 14:58 files</code></pre>
+
+    <p>
+      Perintah <code>rmdir</code> gagal karena <code>deleting</code> tidak kosong. Namun subdirektori <code>deleting/files</code> hanya berisi <code>.</code> dan <code>..</code> (kosong), sehingga dapat dihapus dengan <code>rmdir</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ls -a deleting/files
+$ rmdir deleting/files
+$ ls deleting</code></pre>
+
+    <pre><code class="language-output">.  ..
+directories</code></pre>
+
+    <p>
+      Bagaimana jika ingin menghapus direktori yang tidak kosong beserta seluruh isi dan subdirektorinya? Secara bawaan, <code>rm</code> hanya bekerja pada file biasa, sehingga perlu ditambahkan opsi rekursif <code>-r</code>:
+    </p>
+
+    <pre><code class="language-bash">$ rm deleting
+$ rm -r deleting
+$ ls</code></pre>
+
+    <pre><code class="language-output">rm: cannot remove 'deleting': Is a directory
+copying  creating  globs  moving</code></pre>
+
+    <div class="callout warning">
+      <p class="callout-title">Peringatan: Hati-Hati Menggunakan <code>rm -r</code></p>
+      <p>
+        Perintah <code>rm -r</code> sangat rawan salah sasaran: sekali dijalankan, seluruh direktori beserta subdirektori dan file di dalamnya langsung terhapus permanen tanpa masuk Recycle Bin. Untuk keamanan tambahan, padukan dengan opsi <code>-i</code> (<code>rm -ri</code>) agar terminal meminta konfirmasi pada setiap langkah penghapusan.
+      </p>
+    </div>
+
+    <p>
+      Berikut contoh penghapusan direktori <code>moving</code> secara interaktif menggunakan <code>rm -ri</code>:
+    </p>
+
+    <pre><code class="language-bash">$ rm -ri moving</code></pre>
+
+    <pre><code class="language-output">rm: descend into directory 'moving'? y
+rm: descend into directory 'moving/dir2'? y
+rm: remove regular empty file 'moving/dir2/file2'? y
+rm: remove regular empty file 'moving/dir2/file3'? y
+rm: remove directory 'moving/dir2'? y
+rm: descend into directory 'moving/dir3'? y
+rm: remove regular empty file 'moving/dir3/file1'? y
+rm: remove directory 'moving/dir3'? y
+rm: remove directory 'moving'? y</code></pre>
+
+    <h2>B.4.5. Menyalin File dan Direktori (<code>cp</code>)</h2>
+
+    <p>
+      Untuk menyalin file atau direktori, gunakan perintah <code>cp</code>. Sama seperti <code>mv</code>, bila argumen terakhir berupa direktori, Anda bisa menyalin satu maupun beberapa file sekaligus ke dalamnya:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
+$ cp /etc/nsswitch.conf files
+$ cp /etc/issue /etc/hostname files</code></pre>
+
+    <p>
+      Jika kedua argumen berupa file yang sudah ada, <code>cp</code> akan menimpa file kedua dengan isi file pertama. Mari lihat buktinya di dalam <code>copying/files</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/files
+$ ls
+$ cat hostname
+$ cat issue
+$ cp hostname issue
+$ cat issue</code></pre>
+
+    <pre><code class="language-output">hostname  issue  nsswitch.conf
+mycomputer
+Debian GNU/Linux 9 \n \l
+mycomputer</code></pre>
+
+    <p>
+      Secara bawaan, <code>cp</code> hanya menyalin file satuan dan melewati direktori. Untuk menyalin direktori beserta seluruh isinya, tambahkan opsi rekursif <code>-r</code>. Di bawah ini kita juga menambahkan <code>-v</code> (<em>verbose</em>) agar terlihat proses salinannya:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
+$ cp files directories
+$ cp -rv files directories</code></pre>
+
+    <pre><code class="language-output">cp: omitting directory 'files'
+'files' -&gt; 'directories/files'
+'files/nsswitch.conf' -&gt; 'directories/files/nsswitch.conf'
+'files/issue' -&gt; 'directories/files/issue'
+'files/hostname' -&gt; 'directories/files/hostname'</code></pre>
+
+    <p>
+      Perhatikan perilaku tujuan pada <code>cp -r</code>:
+    </p>
+
+    <ul>
+      <li>Jika direktori tujuan <strong>sudah ada</strong> (<code>directories</code>), <code>cp -r</code> menyalin direktori sumber ke <em>dalam</em> direktori tujuan (<code>directories/files</code>).</li>
+      <li>Jika direktori tujuan <strong>belum ada</strong> (<code>files2</code>), <code>cp -r files files2</code> membuat direktori <code>files2</code> baru lalu mengisi langsung dengan seluruh isi <code>files</code>.</li>
+    </ul>
+
+    <pre><code class="language-bash">$ cp -r files files2
+$ find</code></pre>
+
+    <pre><code class="language-output">.
+./files
+./files/nsswitch.conf
+./files/issue
+./files/hostname
+./directories
+./directories/files
+./directories/files/nsswitch.conf
+./directories/files/issue
+./directories/files/hostname
+./files2
+./files2/nsswitch.conf
+./files2/issue
+./files2/hostname</code></pre>
+
+    <p>
+      Dua opsi pelengkap pada <code>cp</code> membantu mencegah kesalahan dan membuat proses penyalinan mudah dipantau:
+    </p>
+
+    <ul>
+      <li><strong><code>-i</code> (<em>interactive</em>)</strong> — Meminta konfirmasi sebelum menimpa file yang sudah ada, mencegah kehilangan data tanpa sengaja.</li>
+      <li><strong><code>-v</code> (<em>verbose</em>)</strong> — Menampilkan setiap file yang sedang disalin.</li>
+    </ul>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/
+$ touch file1 file2
+$ cp -i file1 file2
+$ mkdir backup
+$ cp -v file1 backup/
+$ cp -iv file1 backup/file1</code></pre>
+
+    <pre><code class="language-output">cp: overwrite 'file2'?
+'file1' -&gt; 'backup/file1'</code></pre>
+
+    <p>
+      Ketika digabung menjadi <code>cp -iv</code>, <code>cp</code> akan meminta konfirmasi sebelum menimpa sekaligus mencetak aksi yang dilakukan.
+    </p>
+
+    <h2>B.4.6. Globbing: Pencocokan Pola Nama File di Shell</h2>
+
+    <p>
+      Menyebutkan nama file satu per satu jelas melelahkan bila jumlahnya puluhan. Di sinilah <strong><em>globbing</em></strong> berperan: bahasa pencocokan pola sederhana yang dipakai <em>shell</em> Linux untuk memilih sekelompok file sesuai pola namanya. Standar <code>POSIX.1-2017</code> menetapkan tiga karakter pencocokan pola utama:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Simbol</th>
+          <th>Aturan Pencocokan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>*</code></td>
+          <td>Cocok dengan berapa pun jumlah karakter apa saja (termasuk nol karakter).</td>
+        </tr>
+        <tr>
+          <td><code>?</code></td>
+          <td>Cocok dengan tepat satu karakter apa saja.</td>
+        </tr>
+        <tr>
+          <td><code>[]</code></td>
+          <td>Cocok dengan tepat satu karakter yang termasuk dalam himpunan, rentang, atau kelas karakter tertentu.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Wildcard Bintang (<code>*</code>) dan Cara Kerja Ekspansi Shell</h3>
+
+    <p>
+      Masuk ke direktori <code>globs</code> yang sebelumnya sudah kita isi, lalu amati hasil pencocokan beberapa pola <code>*</code> berikut:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
+$ ls
+$ ls star1*
+$ ls star*
+$ ls star2*
+$ ls star2*2
+$ ls star2013*</code></pre>
+
+    <pre><code class="language-output">question1   question14  question2012  star10    star2002
+question13  question15  question23    star1100  star2013
+
+star10  star1100
+star10  star1100  star2002  star2013
+star2002  star2013
+star2002
+star2013</code></pre>
+
+    <p>
+      Hal yang sering disalahpahami pemula: simbol <code>*</code> diperluas oleh <strong><em>shell</em></strong>, bukan oleh program <code>ls</code>. Ketika Anda mengetik <code>ls star*</code>, <em>shell</em> mencari dulu semua file yang cocok di direktori aktif (termasuk yang tidak punya karakter tambahan setelah <code>star</code>), lalu meneruskan daftar namanya ke <code>ls</code>. Jadi, <code>ls star*</code> dieksekusi persis sama seperti:
+    </p>
+
+    <pre><code class="language-bash">$ ls star10 star1100 star2002 star2013</code></pre>
+
+    <p>
+      Buktinya terlihat jelas jika kita menetralkan <code>*</code> menggunakan karakter <em>escape</em> <code>\</code>—perintah <code>ls</code> benar-benar mencari file bernama literal <code>star*</code> dan melapor bahwa file itu tidak ada:
+    </p>
+
+    <pre><code class="language-bash">$ ls star\*</code></pre>
+
+    <pre><code class="language-output">ls: cannot access star*: No such file or directory</code></pre>
+
+    <h3>Wildcard Tanda Tanya (<code>?</code>)</h3>
+
+    <p>
+      Berbeda dengan <code>*</code> yang bisa mewakili nol atau banyak karakter, tanda tanya <code>?</code> selalu mewakili <strong>tepat satu karakter</strong>:
+    </p>
+
+    <pre><code class="language-bash">$ ls question?
+$ ls question1?
+$ ls question?3
+$ ls question13?</code></pre>
+
+    <pre><code class="language-output">question1
+question13  question14  question15
+question13  question23
+ls: cannot access question13?: No such file or directory</code></pre>
+
+    <p>
+      Perhatikan bahwa <code>question13?</code> gagal menemukan <code>question13</code> karena <code>?</code> mewajibkan adanya satu karakter tambahan sesudah angka <code>3</code>.
+    </p>
+
+    <h3>Kurung Siku (<code>[]</code>), Rentang, Negasi, dan Character Classes</h3>
+
+    <p>
+      Pasangan kurung siku <code>[]</code> berfungsi sebagai slot untuk <strong>tepat satu karakter</strong> yang dipilih dari himpunan (<em>set</em>), rentang (<em>range</em>), atau kelas karakter (<em>character class</em>). Untuk negasi (cocok dengan satu karakter <em>selain</em> yang tercantum), standar POSIX menggunakan <code>!</code> di awal kurung siku, sementara beberapa <em>shell</em> seperti Bash juga menerima <code>^</code>.
+    </p>
+
+    <p>
+      Mari buat subdirektori <code>brackets</code> berisi file contoh lalu uji tiap variasinya:
+    </p>
+
+    <pre><code class="language-bash">$ mkdir brackets
+$ cd brackets
+$ touch file1 file2 file3 file4 filea fileb filec file5 file6 file7
+$ ls file[ab]
+$ ls file[24]
+$ ls file[1-2]
+$ ls file[1-3]
+$ ls file[1-25-7]
+$ ls file[1-35-6a-c]
+$ ls file[^a]</code></pre>
+
+    <pre><code class="language-output">filea  fileb
+file2  file4
+file1  file2
+file1  file2  file3
+file1  file2  file5  file6  file7
+file1  file2  file3  file5  file6  filea  fileb  filec
+file1  file2  file3  file4  file5  file6  file7  fileb  filec</code></pre>
+
+    <p>
+      Selain menulis huruf atau rentang manual, Anda bisa memakai <strong><em>character classes</em></strong> dengan sintaks <code>[:&lt;classname&gt;:]</code> di dalam pasangan kurung siku <code>[...]</code>. Contohnya memakai kelas angka <code>[:digit:]</code>:
+    </p>
+
+    <pre><code class="language-bash">$ ls file[[:digit:]]
+$ touch file1a file11
+$ ls file[[:digit:]a]
+$ ls file[[:digit:]]a</code></pre>
+
+    <pre><code class="language-output">file1  file2  file3  file4  file5  file6  file7
+file1  file2  file3  file4  file5  file6  file7  filea
+file1a</code></pre>
+
+    <p>
+      Perhatikan bedanya: <code>file[[:digit:]a]</code> mencocokkan <code>file</code> diikuti <strong>satu</strong> karakter berupa angka <em>atau</em> huruf <code>a</code> (sehingga <code>file1a</code> dan <code>file11</code> tidak ikut). Sebaliknya, <code>file[[:digit:]]a</code> mencocokkan <code>file</code> diikuti satu angka lalu huruf <code>a</code>, sehingga pas dengan <code>file1a</code>.
+    </p>
+
+    <p>
+      Dukungan kelas karakter bergantung pada <em>locale</em> sistem saat ini, tetapi standar POSIX mewajibkan 12 kelas karakter berikut tersedia di semua <em>locale</em>:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Character Class</th>
+          <th>Karakter yang Dicocokkan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>[:alnum:]</code></td><td>Huruf dan angka.</td></tr>
+        <tr><td><code>[:alpha:]</code></td><td>Huruf besar maupun huruf kecil.</td></tr>
+        <tr><td><code>[:blank:]</code></td><td>Spasi dan tab.</td></tr>
+        <tr><td><code>[:cntrl:]</code></td><td>Karakter kontrol (misalnya backspace, bell, NAK, escape).</td></tr>
+        <tr><td><code>[:digit:]</code></td><td>Angka desimal (<code>0123456789</code>).</td></tr>
+        <tr><td><code>[:graph:]</code></td><td>Karakter grafis (semua karakter selain karakter kontrol dan spasi).</td></tr>
+        <tr><td><code>[:lower:]</code></td><td>Huruf kecil (<code>a-z</code>).</td></tr>
+        <tr><td><code>[:print:]</code></td><td>Karakter yang dapat dicetak (<code>alnum</code>, <code>punct</code>, dan spasi).</td></tr>
+        <tr><td><code>[:punct:]</code></td><td>Tanda baca (misalnya <code>!</code>, <code>&amp;</code>, <code>"</code>).</td></tr>
+        <tr><td><code>[:space:]</code></td><td>Karakter <em>whitespace</em> (tab, spasi, baris baru).</td></tr>
+        <tr><td><code>[:upper:]</code></td><td>Huruf besar (<code>A-Z</code>).</td></tr>
+        <tr><td><code>[:xdigit:]</code></td><td>Angka heksadesimal (umumnya <code>0123456789abcdefABCDEF</code>).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Menggabungkan Globbing dengan Perintah Manajemen File</h3>
+
+    <p>
+      Kekuatan utama <em>globbing</em> muncul ketika dipasangkan dengan <code>cp</code>, <code>mv</code>, atau <code>rm</code> untuk memproses banyak file dalam satu perintah. Misalnya, menyalin seluruh file berawalan <code>question</code> ke direktori <code>backup/</code>:
+    </p>
+
+    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
+$ mkdir backup
+$ cp question* backup/
+$ ls backup/</code></pre>
+
+    <pre><code class="language-output">question1  question13  question14  question15  question2012  question23</code></pre>
+
+    <p>
+      Ingat selalu prinsip utamanya: ekspansi <em>globbing</em> selalu dikerjakan <em>shell</em> sebelum perintah dijalankan, sehingga <code>cp</code> menerima daftar nama file yang cocok, bukan teks <code>question*</code>.
+    </p>
+
+    <div class="callout infra">
+      <p class="callout-title">Konteks IT Infrastructure</p>
+      <p>
+        Sebelum menjalankan perintah destruktif berbasis <em>globbing</em> di server—seperti menghapus arsip log lama memakai <code>rm</code>—biasakan menguji polanya lebih dulu dengan <code>ls</code> (misalnya <code>ls old*</code>) untuk memastikan hasil ekspansi <em>shell</em> persis sesuai target. Menambahkan flag <code>-i</code> atau <code>-v</code> saat menyalin dan memindahkan file konfigurasi juga menjadi pagar pengaman agar tidak ada konfigurasi produksi yang tertimpa tanpa sengaja.
+      </p>
+    </div>
+
+    <h2>Rangkuman Bab</h2>
+
+    <div class="summary-box">
+      <ul>
+        <li>File dan direktori di Linux bersifat <em>case sensitive</em> (<code>/etc</code> berbeda dengan <code>/ETC</code>).</li>
+        <li>Gunakan <code>mkdir</code> (dan <code>mkdir -p</code> untuk direktori bertingkat) untuk membuat direktori, serta <code>touch</code> atau redirection <code>&gt;</code> untuk membuat file.</li>
+        <li>Perintah <code>mv</code> mengganti nama sekaligus memindahkan file/direktori; <code>cp</code> menyalin file (dan <code>cp -r</code> untuk direktori). Opsi <code>-i</code> meminta konfirmasi sebelum menimpa, sedangkan <code>-v</code> menampilkan detail proses.</li>
+        <li>Perintah <code>rmdir</code> hanya menghapus direktori kosong, sementara <code>rm</code> menghapus file dan <code>rm -r</code> menghapus direktori beserta isinya secara rekursif.</li>
+        <li><em>Globbing</em> menggunakan <code>*</code>, <code>?</code>, <code>[]</code>, dan <em>character classes</em> POSIX yang diekspansi oleh <em>shell</em> sebelum diteruskan ke perintah manajemen file.</li>
+      </ul>
+    </div>
+
+    <h2>Latihan Praktik</h2>
+
+    <h3>Latihan Terpandu (Guided Exercises)</h3>
+
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Diketahui kondisi direktori saat ini di <code>/tmp</code> adalah sebagai berikut:
+          <pre><code class="language-bash">$ pwd
+/tmp
+$ find
+.
+./outfiles
+./outfiles/text</code></pre>
+          Dari daftar berikut, direktori mana saja yang akan <strong>baru dibuat</strong> oleh perintah <code>mkdir -p /tmp/outfiles/text/today /tmp/infiles/text/today</code>?
+          <ul>
+            <li><code>/tmp</code></li>
+            <li><code>/tmp/outfiles</code></li>
+            <li><code>/tmp/outfiles/text</code></li>
+            <li><code>/tmp/outfiles/text/today</code></li>
+            <li><code>/tmp/infiles</code></li>
+            <li><code>/tmp/infiles/text</code></li>
+            <li><code>/tmp/infiles/text/today</code></li>
+          </ul>
+        </li>
+        <li>
+          Apa fungsi opsi <code>-v</code> pada perintah <code>mkdir</code>, <code>rm</code>, dan <code>cp</code>?
+        </li>
+        <li>
+          Apa yang terjadi jika Anda tidak sengaja mencoba menyalin tiga file sekaligus ke sebuah <em>file</em> yang sudah ada (bukan direktori)?
+        </li>
+        <li>
+          Apa yang terjadi ketika Anda mencoba memindahkan sebuah direktori ke dalam subdirektorinya sendiri menggunakan <code>mv</code>?
+        </li>
+        <li>
+          Bagaimana perintah untuk menghapus semua file di direktori saat ini yang namanya diawali <code>old</code>?
+        </li>
+        <li>
+          Manakah di antara nama file berikut yang cocok dengan pola glob <code>log_[a-z]_201?_*_01.txt</code>?
+          <ul>
+            <li><code>log_3_2017_Jan_01.txt</code></li>
+            <li><code>log_+_2017_Feb_01.txt</code></li>
+            <li><code>log_b_2007_Mar_01.txt</code></li>
+            <li><code>log_f_201A_Wednesday_01.txt</code></li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Direktori yang sudah ada (<code>/tmp</code>, <code>/tmp/outfiles</code>, dan <code>/tmp/outfiles/text</code>) diabaikan oleh <code>mkdir -p</code>, sedangkan empat direktori yang ditandai berikut akan dibuat:
+            <table>
+              <thead>
+                <tr>
+                  <th>Direktori</th>
+                  <th>Dibuat Baru?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>/tmp</code></td><td>Tidak (sudah ada)</td></tr>
+                <tr><td><code>/tmp/outfiles</code></td><td>Tidak (sudah ada)</td></tr>
+                <tr><td><code>/tmp/outfiles/text</code></td><td>Tidak (sudah ada)</td></tr>
+                <tr><td><code>/tmp/outfiles/text/today</code></td><td><strong>Ya (X)</strong></td></tr>
+                <tr><td><code>/tmp/infiles</code></td><td><strong>Ya (X)</strong></td></tr>
+                <tr><td><code>/tmp/infiles/text</code></td><td><strong>Ya (X)</strong></td></tr>
+                <tr><td><code>/tmp/infiles/text/today</code></td><td><strong>Ya (X)</strong></td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li>
+            Opsi <code>-v</code> mengaktifkan mode <em>verbose</em>, sehingga masing-masing program menampilkan keterangan tentang setiap aksi yang sedang dilakukannya.
+          </li>
+          <li>
+            Perintah <code>cp</code> akan menolak melakukan apa pun dan menampilkan pesan galat bahwa target bukan direktori:
+            <pre><code class="language-bash">$ touch f1 f2 f3
+$ echo data &gt; target
+$ cp f1 f2 f3 target</code></pre>
+            <pre><code class="language-output">cp: target 'target' is not a directory</code></pre>
+          </li>
+          <li>
+            Perintah <code>mv</code> akan gagal dan menampilkan pesan galat bahwa direktori tidak dapat dipindahkan ke subdirektorinya sendiri:
+            <pre><code class="language-bash">$ mkdir -p dir
+$ mv dir dir</code></pre>
+            <pre><code class="language-output">mv: cannot move 'dir' to a subdirectory of itself, 'dir/dir'</code></pre>
+          </li>
+          <li>
+            Gunakan pola glob <code>old*</code> bersama <code>rm</code>:
+            <pre><code class="language-bash">$ rm old*</code></pre>
+          </li>
+          <li>
+            Hanya <strong><code>log_f_201A_Wednesday_01.txt</code></strong> yang cocok:
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama File</th>
+                  <th>Cocok?</th>
+                  <th>Alasan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>log_3_2017_Jan_01.txt</code></td><td>Tidak</td><td><code>3</code> bukan huruf kecil <code>[a-z]</code>.</td></tr>
+                <tr><td><code>log_+_2017_Feb_01.txt</code></td><td>Tidak</td><td><code>+</code> bukan huruf kecil <code>[a-z]</code>.</td></tr>
+                <tr><td><code>log_b_2007_Mar_01.txt</code></td><td>Tidak</td><td><code>2007</code> tidak diawali <code>201</code>.</td></tr>
+                <tr><td><code>log_f_201A_Wednesday_01.txt</code></td><td><strong>Ya (X)</strong></td><td><code>f</code> cocok dengan <code>[a-z]</code>, <code>201A</code> cocok dengan <code>201?</code>, dan <code>Wednesday</code> cocok dengan <code>*</code>.</td></tr>
+              </tbody>
+            </table>
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+
+    <div class="exercise-box">
+      <ol>
+        <li>
+          Periksa <em>man page</em> <code>cp</code> untuk menemukan cara menyalin file sambil mempertahankan hak akses (<em>permissions</em>) dan waktu modifikasi (<em>modification time</em>) sesuai file aslinya.
+        </li>
+        <li>
+          Apa yang dilakukan perintah <code>rmdir -p</code>? Jelaskan bedanya dengan <code>rm -r</code>.
+        </li>
+        <li>
+          <strong>JANGAN JALANKAN PERINTAH INI:</strong> Menurut Anda, apa yang akan dilakukan perintah <code>rm -ri /*</code>? (Sungguh, jangan pernah mencobanya!)
+        </li>
+        <li>
+          Selain menggunakan opsi <code>-i</code>, adakah cara lain untuk mencegah <code>mv</code> menimpa file tujuan yang sudah ada?
+        </li>
+        <li>
+          Jelaskan fungsi perintah <code>cp -u</code>.
+        </li>
+      </ol>
+    </div>
+
+    <details class="answer-box">
+      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
+      <div class="answer-content">
+        <ol>
+          <li>
+            Gunakan opsi <code>-p</code> (<em>preserve</em>) pada perintah <code>cp</code> agar <em>permissions</em> dan <em>modification time</em> file salinan tetap sama dengan aslinya.
+          </li>
+          <li>
+            Opsi <code>-p</code> membuat <code>rmdir</code> berperilaku mirip <code>mkdir -p</code> secara terbalik: bila diberikan rangkaian direktori bertingkat yang semuanya kosong, <code>rmdir -p</code> menghapus seluruh rangkaian direktori kosong tersebut. Bedanya dengan <code>rm -r</code>, <code>rmdir -p</code> tetap hanya menghapus direktori kosong dan tidak akan menghapus file ataupun direktori yang masih berisi data.
+          </li>
+          <li>
+            Perintah <code>rm -ri /*</code> akan mencoba menghapus seluruh file dan direktori di seluruh filesystem (termasuk <em>network filesystems</em> yang terpasang) yang memiliki izin tulis (<em>writable</em>) bagi akun pengguna Anda—meskipun meminta konfirmasi satu per satu.
+          </li>
+          <li>
+            Ya, gunakan opsi <code>-n</code> atau <code>--no-clobber</code> agar <code>mv</code> tidak menimpa file tujuan yang sudah ada.
+          </li>
+          <li>
+            Opsi <code>-u</code> (<em>update</em>) membuat <code>cp</code> menyalin file hanya apabila file tujuan belum ada atau waktu modifikasi file tujuan lebih lama dibandingkan file sumber.
+          </li>
+        </ol>
+      </div>
+    </details>
+  </main>
+
+  <script src="assets/js/course-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
