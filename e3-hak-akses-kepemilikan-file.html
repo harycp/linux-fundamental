@@ -17,34 +17,39 @@
     <h1>E.3. Hak Akses &amp; Kepemilikan Filesystem</h1>
 
     <p>
-      Karena Linux adalah sistem <em>multi-user</em>, sistem operasi wajib melacak siapa pemilik setiap file dan tindakan apa saja yang boleh dilakukan tiap pengguna terhadap file tersebut. Mekanisme ini memiliki dua tujuan utama sekaligus: melindungi privasi berkas rahasia milik perorangan, serta memungkinkan kolaborasi aman saat beberapa orang bekerja pada file atau direktori yang sama.
+      Sebagai sistem operasi <em>multi-user</em>, Linux wajib melacak pemilik setiap berkas dan tindakan apa yang boleh dilakukan tiap pengguna. Pengaturan ini menjaga kerahasiaan berkas pribadi sekaligus memungkinkan kolaborasi aman antaranggota tim pada berkas bersama.
     </p>
 
     <p>
-      Linux menerapkannya melalui model hak akses tiga tingkat. Setiap file dan direktori di disk dimiliki oleh satu <em>user</em> dan satu <em>group</em>, serta memiliki tiga himpunan izin terpisah: satu untuk <strong>pemilik</strong> (<em>owner</em>), satu untuk <strong>grup pemilik</strong> (<em>group</em>), dan satu lagi untuk <strong>pengguna lainnya</strong> (<em>others</em> atau "the world").
+      Linux menerapkan model hak akses tiga tingkat pada sistem berkas (<em>filesystem</em>). Setiap berkas dan direktori dimiliki oleh satu pengguna dan satu grup, dengan tiga himpunan izin terpisah: <strong>pemilik</strong> (<em>owner</em>), <strong>grup pemilik</strong> (<em>group</em>), dan <strong>pengguna lainnya</strong> (<em>others</em> atau "<em>the world</em>"). Bab ini membahas cara membaca, mengevaluasi, serta mengubah hak akses dan kepemilikan tersebut.
     </p>
 
-    <div class="callout info">
-      <p class="callout-title">Lapisan Kontrol Akses Tambahan di Sistem Modern</p>
-      <p>
-        Model hak akses tradisional yang dibahas di bab ini merupakan fondasi kontrol akses Linux. Pada sistem modern, administrator dapat menambahkan lapisan keamanan yang lebih terperinci seperti <em>Access Control Lists</em> (ACLs), kerangka keamanan SELinux atau AppArmor, <em>extended attributes</em>, serta <em>capabilities</em>.
-      </p>
-    </div>
-
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 015.3)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 015.3)</h3>
       <ul>
-        <li>Membaca informasi hak akses, kepemilikan, tipe file, ukuran, serta file tersembunyi menggunakan <code>ls -l</code>, <code>ls -lh</code>, <code>ls -ld</code>, <code>ls -la</code>, dan <code>ls -lA</code>.</li>
-        <li>Mengenali tipe file di Linux (<code>-</code>, <code>d</code>, <code>l</code>, <code>b</code>, <code>c</code>, <code>s</code>) dan memahami perbedaan efek izin <code>r</code>, <code>w</code>, <code>x</code> pada file biasa versus direktori.</li>
-        <li>Mengubah hak akses file dan direktori memakai <code>chmod</code> dalam mode simbolik maupun mode numerik (oktal).</li>
-        <li>Mengubah kepemilikan user dan grup memakai <code>chown</code> dan <code>chgrp</code>, serta menambahkan grup sekunder memakai <code>usermod</code>.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Membaca metadata, ukuran, direktori, berkas tersembunyi, dan enam simbol tipe berkas dari keluaran <code>ls -l</code>, <code>ls -lh</code>, <code>ls --si</code>, <code>ls -ld</code>, <code>ls -la</code>, serta <code>ls -lA</code>.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Memprediksi akses yang diizinkan atau ditolak berdasarkan perbedaan makna <code>r</code>, <code>w</code>, <code>x</code> pada berkas vs direktori dan urutan evaluasi eksklusif.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengubah hak akses berkas dan direktori secara tepat menggunakan <code>chmod</code> dalam mode simbolik maupun mode numerik (oktal).</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengalihkan kepemilikan pengguna dan grup pada berkas menggunakan <code>chown</code>, <code>chgrp</code>, serta menambahkan grup sekunder memakai <code>usermod</code>.</li>
       </ul>
     </div>
 
-    <h2>E.3.1. Membaca Informasi File dan Direktori dengan <code>ls</code></h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Bagaimana <code>ls</code> menampilkan kolom detail, satuan ukuran, atribut direktori, dan berkas tersembunyi.</li>
+        <li>Mengapa karakter paling kiri pada <code>ls -l</code> membedakan enam tipe berkas Linux.</li>
+        <li>Bagaimana Linux mengevaluasi izin <code>r</code>, <code>w</code>, <code>x</code> secara berurutan dan eksklusif untuk <em>owner</em>, <em>group</em>, dan <em>others</em>.</li>
+        <li>Bagaimana mengubah hak akses dengan <code>chmod</code> memakai mode simbolik maupun mode numerik (oktal).</li>
+        <li>Bagaimana mengalihkan kepemilikan berkas menggunakan <code>chown</code> dan <code>chgrp</code>.</li>
+        <li>Rangkuman poin kunci serta latihan terpandu dan latihan eksplorasi LPI.</li>
+      </ol>
+    </div>
+
+    <h2>E.3.1. Bagaimana <code>ls</code> Menampilkan Metadata, Ukuran, Direktori, dan Berkas Tersembunyi</h2>
 
     <p>
-      Untuk mempraktikkan seluruh contoh pada bab ini, kita mulai dengan membuat folder latihan milik user <code>carol</code> beserta beberapa file dan subdirektori di dalamnya (perintah <code>dd</code> di sini hanya dipakai untuk membuat dua file uji berukuran besar):
+      Saat kita mengetik <code>ls</code> tanpa opsi, terminal hanya menampilkan daftar nama berkas dan folder. Daftar ringkas itu tidak menjawab pertanyaan mendasar seperti siapa pemilik berkas, berapa ukurannya, atau apakah ada berkas tersembunyi. Mari siapkan folder latihan milik <code>carol</code> berikut untuk mengamati keluaran <code>ls</code> secara nyata (perintah <code>dd</code> dipakai hanya untuk membuat berkas uji berukuran besar):
     </p>
 
     <pre><code class="language-bash">$ mkdir ~/linux_essentials-015.3
@@ -57,17 +62,13 @@ $ dd if=/dev/zero of=bigfile2 bs=1 count=2048
 $ echo "Hello World" &gt; ./Another_Directory/another_file.txt</code></pre>
 
     <p>
-      Jika Anda menjalankan <code>ls</code> tanpa opsi, keluaran yang tampil hanyalah nama file dan direktori biasa:
+      Bandingkan keluaran <code>ls</code> biasa dengan <code>ls -l</code> (<em>long listing format</em>) pada direktori latihan tersebut.
     </p>
 
     <pre><code class="language-output">$ ls
-Another_Directory  bigfile  bigfile2  text.txt</code></pre>
+Another_Directory  bigfile  bigfile2  text.txt
 
-    <p>
-      Untuk melihat detail lengkap mulai dari tipe file, izin, kepemilikan, hingga ukuran, tambahkan opsi <code>-l</code> (<em>long listing format</em>):
-    </p>
-
-    <pre><code class="language-output">$ ls -l
+$ ls -l
 total 12
 drwxr-xr-x. 2 carol carol   32 May  2 16:01 Another_Directory
 -rw-r--r--. 1 carol carol 1001 May  2 16:01 bigfile
@@ -75,7 +76,7 @@ drwxr-xr-x. 2 carol carol   32 May  2 16:01 Another_Directory
 -rw-r--r--. 1 carol carol    6 May  2 16:01 text.txt</code></pre>
 
     <p>
-      Mari bedah arti masing-masing kolom pada keluaran <code>ls -l</code>:
+      Setiap baris keluaran <code>ls -l</code> tersusun atas tujuh kolom informasi yang tetap urutannya. Tabel berikut merinci arti setiap kolom dari kiri ke kanan.
     </p>
 
     <table>
@@ -90,38 +91,44 @@ drwxr-xr-x. 2 carol carol   32 May  2 16:01 Another_Directory
         <tr>
           <td>1</td>
           <td><code>drwxr-xr-x</code></td>
-          <td><strong>Tipe file &amp; hak akses:</strong> karakter pertama (<code>d</code>) menandakan tipe file (direktori), disusul tiga kelompok masing-masing tiga karakter untuk <em>owner</em> (<code>rwx</code>), <em>group</em> (<code>r-x</code>), dan <em>others</em> (<code>r-x</code>).</td>
+          <td><strong>Tipe berkas &amp; izin:</strong> 1 karakter tipe (<code>d</code>), diikuti tiga kelompok 3 karakter untuk <em>owner</em> (<code>u</code>), <em>group</em> (<code>g</code>), dan <em>others</em> (<code>o</code>).</td>
         </tr>
         <tr>
           <td>2</td>
           <td><code>2</code> atau <code>1</code></td>
-          <td><strong>Jumlah <em>hard link</em>:</strong> untuk file biasa umumnya <code>1</code>; untuk direktori berkaitan dengan entri direktori itu sendiri, direktori induknya, dan subdirektori di dalamnya (dapat berbeda bergantung filesystem).</td>
+          <td><strong>Jumlah <em>hard link</em>:</strong> berkas biasa umumnya <code>1</code>; pada direktori berkaitan dengan dirinya sendiri, direktori induk, dan subdirektori di dalamnya.</td>
         </tr>
         <tr>
           <td>3 &amp; 4</td>
           <td><code>carol carol</code></td>
-          <td><strong>Kepemilikan:</strong> kolom ke-3 adalah <em>user</em> pemilik, sedangkan kolom ke-4 adalah <em>group</em> pemilik.</td>
+          <td><strong>Kepemilikan:</strong> kolom ke-3 menunjukkan pengguna pemilik, sedangkan kolom ke-4 menunjukkan grup pemilik.</td>
         </tr>
         <tr>
           <td>5</td>
           <td><code>1001</code>, <code>32</code></td>
-          <td><strong>Ukuran (dalam byte):</strong> pada file biasa menunjukkan ukuran isi file sebenarnya; pada direktori menunjukkan ukuran metadata filesystem, bukan total ukuran file di dalamnya.</td>
+          <td><strong>Ukuran (byte):</strong> ukuran isi sebenarnya untuk berkas biasa, atau ukuran metadata sistem berkas untuk direktori (bukan total isi folder).</td>
         </tr>
         <tr>
           <td>6</td>
           <td><code>May 2 16:01</code></td>
-          <td><strong>Waktu modifikasi terakhir</strong> (<em>timestamp</em>), terdiri atas tiga bagian yang dipisah spasi.</td>
+          <td><strong>Waktu modifikasi terakhir</strong> (<em>timestamp</em>), tersusun atas tiga bidang berpemisah spasi.</td>
         </tr>
         <tr>
           <td>7</td>
           <td><code>bigfile</code></td>
-          <td><strong>Nama</strong> file atau direktori.</td>
+          <td><strong>Nama</strong> berkas atau direktori.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Agar ukuran file tampil dalam satuan yang lebih mudah dibaca manusia (<em>human-readable</em>), tambahkan opsi <code>-h</code>. Opsi ini memakai satuan biner (kelipatan 1024), yaitu <code>K</code>, <code>M</code>, dan <code>G</code>. Opsi perintah di Linux juga dapat digabung langsung, misalnya <code>ls -l -h</code> cukup ditulis <code>ls -lh</code>:
+      <span class="verify-tag">[PERLU VERIFIKASI: pada penjelasan kolom pertama di sumber asli LPI, contoh string ditulis drwxrwxr-x namun deskripsi kelompok grup tertulis r-x yang sebenarnya cocok dengan drwxr-xr-x pada keluaran ls -l sebelumnya]</span>
+    </p>
+
+    <h3>Membaca Satuan Ukuran (<code>-h</code> dan <code>--si</code>), Atribut Direktori (<code>-d</code>), dan Berkas Tersembunyi (<code>-a</code> / <code>-A</code>)</h3>
+
+    <p>
+      Opsi <code>-h</code> (<em>human-readable</em>) menampilkan ukuran dalam satuan biner kelipatan 1024 (<code>K</code>, <code>M</code>, <code>G</code>), dan opsi dapat digabung menjadi <code>ls -lh</code>. Baris <code>total 12K</code> menyatakan total ruang blok disk yang dialokasikan, bukan jumlah ukuran isi berkas. Untuk satuan desimal berbasis kelipatan 1.000, gunakan opsi <code>--si</code>.
     </p>
 
     <pre><code class="language-output">$ ls -lh
@@ -129,30 +136,17 @@ total 12K
 drwxr-xr-x. 2 carol carol   32 May  2 16:01 Another_Directory
 -rw-r--r--. 1 carol carol 1001 May  2 16:01 bigfile
 -rw-r--r--. 1 carol carol 2.0K May  2 16:09 bigfile2
--rw-r--r--. 1 carol carol    6 May  2 16:01 text.txt</code></pre>
-
-    <p>
-      Perhatikan dua detail menarik di atas. Pertama, baris <code>total 12K</code> menunjukkan total blok disk yang dialokasikan untuk file-file tersebut, bukan penjumlahan ukuran isi file. Kedua, <code>bigfile</code> berukuran 1001 byte masih ditampilkan dalam byte karena belum mencapai 1024 byte (1 KiB). Jika Anda ingin menampilkan satuan desimal berbasis kelipatan 1.000, gunakan opsi <code>--si</code>:
-    </p>
-
-    <pre><code class="language-output">$ ls -lh bigfile
--rw-r--r-- 1 carol carol 1001 May  2 16:01 bigfile
+-rw-r--r--. 1 carol carol    6 May  2 16:01 text.txt
 
 $ ls -l --si bigfile
--rw-r--r-- 1 carol carol 1.1k May  2 16:01 bigfile</code></pre>
+-rw-r--r-- 1 carol carol 1.1k May  2 16:01 bigfile
 
-    <p>
-      Anda juga bisa menyebutkan beberapa nama file spesifik (atau pola <em>globbing</em>) agar hanya berkas tertentu yang ditampilkan:
-    </p>
-
-    <pre><code class="language-output">$ ls -lh bigfile2 text.txt
+$ ls -lh bigfile2 text.txt
 -rw-r--r--. 1 carol carol 2.0K May  2 16:09 bigfile2
 -rw-r--r--. 1 carol carol    6 May  2 16:01 text.txt</code></pre>
 
-    <h3>Melihat Info Direktori Itu Sendiri (<code>-d</code>) dan File Tersembunyi (<code>-a</code> / <code>-A</code>)</h3>
-
     <p>
-      Jika Anda menjalankan <code>ls -l Another_Directory/</code>, Linux akan menampilkan <strong>isi</strong> direktori tersebut, bukan atribut direktori itu sendiri. Untuk memeriksa izin dan kepemilikan direktori itu sendiri, tambahkan opsi <code>-d</code>:
+      Anda juga dapat meneruskan nama berkas tertentu atau pola <em>globbing</em> ke <code>ls</code> untuk menyaring hasil. Apabila targetnya berupa direktori, <code>ls -l Another_Directory/</code> menampilkan <strong>isi</strong> direktori, sedangkan <code>ls -ld</code> menampilkan atribut <strong>direktori itu sendiri</strong>.
     </p>
 
     <pre><code class="language-output">$ ls -l Another_Directory/
@@ -163,7 +157,7 @@ $ ls -ld Another_Directory/
 drwxr-xr-x. 2 carol carol 32 May  2 16:13 Another_Directory/</code></pre>
 
     <p>
-      Di Linux, file yang namanya diawali tanda titik (<code>.</code>) otomatis disembunyikan oleh <code>ls</code> standar. Gunakan <code>ls -la</code> untuk menampilkan semuanya termasuk dua direktori khusus: <code>.</code> (penunjuk direktori saat ini) dan <code>..</code> (penunjuk direktori induk). Jika Anda ingin menampilkan file tersembunyi tanpa memunculkan <code>.</code> dan <code>..</code>, pakai huruf besar <code>-A</code>:
+      Berkas yang namanya diawali tanda titik (<code>.</code>) otomatis disembunyikan oleh <code>ls</code> standar. Opsi <code>-a</code> menampilkan semua berkas termasuk dua direktori khusus <code>.</code> (direktori saat ini) dan <code>..</code> (direktori induk). Jika ingin melihat berkas tersembunyi tanpa memunculkan <code>.</code> dan <code>..</code>, gunakan huruf besar <code>-A</code>.
     </p>
 
     <pre><code class="language-output">$ ls -la
@@ -184,17 +178,45 @@ drwxr-xr-x. 2 carol carol   32 May  2 16:13 Another_Directory
 -rw-r--r--. 1 carol carol    6 May  2 16:01 .hiddenfile
 -rw-r--r--. 1 carol carol    6 May  2 16:01 text.txt</code></pre>
 
-    <h2>E.3.2. Mengenal Tipe File (<em>Filetypes</em>) di Linux</h2>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <p>
+        Model hak akses tradisional tiga tingkat merupakan mekanisme kontrol akses dasar di Linux. Sistem modern dapat menambahkan lapisan kendali lebih rinci, seperti <em>Access Control Lists</em> (ACLs), kerangka keamanan SELinux atau AppArmor, <em>extended attributes</em>, serta <em>capabilities</em>.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.3.1</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa <code>ls -l Another_Directory/</code> dan <code>ls -ld Another_Directory/</code> menghasilkan keluaran yang berbeda?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Opsi <code>ls</code> manakah yang menampilkan format panjang beserta berkas tersembunyi tanpa menyertakan entri <code>.</code> dan <code>..</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Tanpa <code>-d</code>, <code>ls -l</code> mendaftar isi di dalam direktori, sedangkan opsi <code>-d</code> menampilkan metadata direktori itu sendiri.</li>
+            <li>Perintah <code>ls -lA</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah menguasai pembacaan seluruh kolom keluaran <code>ls -l</code>, mari perhatikan karakter pertama pada kolom paling kiri yang menandai tipe objek sistem berkas.
+    </p>
+
+    <h2>E.3.2. Mengapa Karakter Pertama <code>ls -l</code> Membedakan Enam Tipe Berkas Linux</h2>
 
     <p>
-      Huruf paling kiri pada kolom pertama <code>ls -l</code> menandakan jenis file tersebut. Ada tiga tipe yang paling sering Anda jumpai setiap hari, ditambah tiga tipe perangkat/sistem lain yang tetap perlu Anda kenali:
+      Di Linux, dokumen teks, folder, pintasan, hingga perangkat keras disk dan terminal semuanya muncul sebagai objek berkas. Sistem menandai kategori setiap objek melalui satu huruf pada karakter pertama kolom <code>ls -l</code>. Tiga simbol pertama akan sering Anda temui setiap hari, sedangkan tiga simbol berikutnya mewakili objek perangkat dan komunikasi sistem.
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Simbol</th>
-          <th>Tipe File</th>
+          <th>Tipe Berkas</th>
           <th>Keterangan</th>
         </tr>
       </thead>
@@ -202,103 +224,212 @@ drwxr-xr-x. 2 carol carol   32 May  2 16:13 Another_Directory
         <tr>
           <td><code>-</code></td>
           <td><strong>Normal / regular file</strong></td>
-          <td>File biasa yang berisi data jenis apa pun; dapat diubah, dipindah, disalin, dan dihapus.</td>
+          <td>Berkas biasa berisi data jenis apa pun; dapat diubah, dipindah, disalin, dan dihapus.</td>
         </tr>
         <tr>
           <td><code>d</code></td>
           <td><strong>Directory</strong></td>
-          <td>Wadah yang menyimpan file dan subdirektori lain untuk menata filesystem (secara teknis juga merupakan jenis file khusus).</td>
+          <td>Wadah penyimpanan berkas dan subdirektori untuk menata sistem berkas (secara teknis juga jenis berkas khusus).</td>
         </tr>
         <tr>
           <td><code>l</code></td>
           <td><strong>Symbolic / soft link</strong></td>
-          <td>Penunjuk (<em>pointer</em>) yang mengarah ke file atau direktori lain di lokasi berbeda pada filesystem.</td>
+          <td>Penunjuk (<em>pointer</em>) yang mengarah ke berkas atau direktori di lokasi lain pada sistem berkas.</td>
         </tr>
         <tr>
           <td><code>b</code></td>
           <td><strong>Block device</strong></td>
-          <td>Representasi perangkat penyimpanan fisik atau virtual, seperti hard disk pertama pada <code>/dev/sda</code>.</td>
+          <td>Representasi perangkat penyimpanan fisik atau virtual, misalnya disk pertama <code>/dev/sda</code>.</td>
         </tr>
         <tr>
           <td><code>c</code></td>
           <td><strong>Character device</strong></td>
-          <td>Representasi perangkat yang mengalirkan data per karakter, seperti terminal (<code>/dev/tty</code>) atau port serial (<code>/dev/ttyS0</code>).</td>
+          <td>Representasi perangkat aliran karakter, seperti terminal (<code>/dev/tty</code>) atau port serial (<code>/dev/ttyS0</code>).</td>
         </tr>
         <tr>
           <td><code>s</code></td>
           <td><strong>Socket</strong></td>
-          <td>Saluran komunikasi (<em>conduit</em>) yang meneruskan pertukaran informasi di antara dua program.</td>
+          <td>Saluran komunikasi (<em>conduit</em>) yang meneruskan pertukaran informasi antarprogram.</td>
         </tr>
       </tbody>
     </table>
 
     <div class="callout warning">
-      <p class="callout-title">Hati-Hati dengan Perangkat Sistem dan Socket</p>
+      <p class="callout-title">Jangan Ubah Izin Block Device, Character Device, atau Socket</p>
       <p>
-        Jangan pernah mengubah hak akses pada <em>block device</em> (<code>b</code>), <em>character device</em> (<code>c</code>), atau <em>socket</em> (<code>s</code>) kecuali Anda benar-benar tahu konsekuensinya. Kesalahan izin pada objek-objek ini dapat membuat sistem berhenti bekerja sebagaimana mestinya.
+        Jangan pernah mengubah hak akses pada objek bertipe <code>b</code>, <code>c</code>, atau <code>s</code> kecuali Anda benar-benar memahami dampaknya. Kesalahan izin pada perangkat atau <em>socket</em> dapat menyebabkan sistem operasi berhenti bekerja normal.
       </p>
     </div>
 
-    <h2>E.3.3. Memahami Hak Akses (<code>r</code>, <code>w</code>, <code>x</code>) dan Urutan Evaluasinya</h2>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <p>
+        Tiga tipe berkas tambahan—<em>block device</em> (<code>b</code>), <em>character device</em> (<code>c</code>), dan <em>socket</em> (<code>s</code>)—berada di luar cakupan praktik mendalam pelajaran ini, namun penting dikenali agar tidak salah dimodifikasi saat melihat daftar sistem.
+      </p>
+    </div>
 
-    <p>
-      Setelah 1 karakter tipe file, 9 karakter berikutnya pada keluaran <code>ls -l</code> terbagi persis menjadi tiga blok yang masing-masing berurutan <code>r</code> (<em>read</em>), <code>w</code> (<em>write</em>), dan <code>x</code> (<em>execute</em>). Tanda hubung (<code>-</code>) menandakan izin di posisi tersebut tidak diberikan.
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.3.2</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Apa arti simbol karakter pertama <code>-</code>, <code>d</code>, dan <code>l</code> pada keluaran <code>ls -l</code>?</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa perangkat seperti <code>/dev/sda</code> bertipe <code>b</code> sedangkan terminal <code>/dev/tty</code> bertipe <code>c</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Simbol <code>-</code> adalah berkas biasa (<em>normal file</em>), <code>d</code> adalah direktori, dan <code>l</code> adalah <em>symbolic link</em> (tautan lunak).</li>
+            <li>Perangkat disk <code>/dev/sda</code> merupakan <em>block device</em> (penyimpanan blok), sedangkan <code>/dev/tty</code> adalah <em>character device</em> yang mengalirkan data per karakter.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah mengenali karakter tipe berkas di posisi pertama, mari bedah sembilan karakter di sebelahnya yang menentukan siapa boleh membaca, mengubah, dan menjalankan objek tersebut.
     </p>
 
+    <h2>E.3.3. Bagaimana Linux Mengevaluasi Hak Akses Owner, Group, dan Others</h2>
+
     <p>
-      Mari kita bedah contoh string hak akses <code>-rwxr-xr--</code> agar cara membacanya melekat di kepala:
+      Perhatikan kasus mengejutkan berikut pada berkas <code>file.txt</code> milik pengguna <code>carol</code> dan grup <code>developers</code>. String izinnya adalah <code>-r--rwxrwx</code>: grup dan semua orang lain memiliki izin penuh <code>rwx</code>, sedangkan pemilik hanya memiliki <code>r--</code>. Ketika <code>carol</code> mencoba menulis ke berkas miliknya sendiri, sistem tetap menolaknya.
+    </p>
+
+    <pre><code class="language-output">$ ls -l file.txt
+-r--rwxrwx 1 carol developers 3 May  2 16:29 file.txt
+
+$ whoami
+carol
+$ echo "Hi there" &gt; file.txt
+-bash: file.txt: Permission denied</code></pre>
+
+    <p>
+      Mengapa hal itu terjadi? Linux menyusun dan mengevaluasi sembilan karakter izin secara <strong>berurutan dan eksklusif</strong>. Sembilan karakter setelah tipe berkas terbagi menjadi tiga kelompok: <strong><em>owner</em> (<code>u</code>)</strong>, <strong><em>group</em> (<code>g</code>)</strong>, dan <strong><em>others</em> (<code>o</code>)</strong>. Setiap kelompok berurutan <code>r</code> (<em>read</em>), <code>w</code> (<em>write</em>), dan <code>x</code> (<em>execute</em>), dengan tanda hubung (<code>-</code>) jika izin tidak aktif.
+    </p>
+
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi Konseptual — Tiga Loket Pemeriksaan Kartu Berurutan</p>
+      <p>
+        Bayangkan sistem keamanan gedung yang memiliki tiga loket pemeriksaan berurutan: Loket Pemilik (<code>u</code>), Loket Anggota Tim (<code>g</code>), dan Loket Tamu Umum (<code>o</code>). Begitu petugas mengenali Anda sebagai Pemilik di loket pertama, petugas langsung menerapkan aturan Loket Pemilik dan berhenti memeriksa loket lain, meskipun Loket Tamu Umum sedang lebih longgar.
+      </p>
+      <div class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika akun superuser (<code>root</code>) mengakses berkas, karena <code>root</code> memegang kendali penuh atas sistem. Selain itu, hak menghapus berkas ditentukan oleh izin tulis dan masuk pada direktori penampungnya, bukan izin tulis pada berkas tersebut.
+      </div>
+    </div>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 312" role="img" aria-label="Anatomi 10 karakter izin -rwxr-xr--, bobot konversi oktal 4+2+1 menjadi 754, dan urutan evaluasi eksklusif owner, group, others">
+        <defs>
+          <marker id="e3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="312" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="25" fill="var(--text-heading)" font-size="13" font-weight="600">ANATOMI 10 KARAKTER IZIN (-rwxr-xr--) &amp; KONVERSI OKTAL (754)</text>
+
+        <!-- Group Labels -->
+        <text x="99" y="50" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-weight="600">TIPE</text>
+        <text x="221" y="50" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">OWNER / USER (u)</text>
+        <text x="395" y="50" text-anchor="middle" fill="var(--col-green)" font-size="11" font-weight="600">GROUP (g)</text>
+        <text x="569" y="50" text-anchor="middle" fill="var(--col-yellow)" font-size="11" font-weight="600">OTHERS (o)</text>
+
+        <!-- Char 1: Type -->
+        <rect x="75" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="99" y="84" text-anchor="middle" fill="var(--text-heading)" font-size="18" font-weight="600">-</text>
+        <text x="99" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="10">berkas</text>
+        <text x="99" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="10">biasa</text>
+
+        <!-- Owner boxes: r w x -->
+        <rect x="145" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="169" y="84" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="600">r</text>
+        <text x="169" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">4</text>
+
+        <rect x="197" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="221" y="84" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="600">w</text>
+        <text x="221" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">2</text>
+
+        <rect x="249" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="273" y="84" text-anchor="middle" fill="var(--accent)" font-size="18" font-weight="600">x</text>
+        <text x="273" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">1</text>
+
+        <rect x="145" y="126" width="152" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" />
+        <text x="221" y="146" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">4 + 2 + 1 = 7</text>
+
+        <!-- Group boxes: r - x -->
+        <rect x="319" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="343" y="84" text-anchor="middle" fill="var(--col-green)" font-size="18" font-weight="600">r</text>
+        <text x="343" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">4</text>
+
+        <rect x="371" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="395" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="18" font-weight="600">-</text>
+        <text x="395" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="11">0</text>
+
+        <rect x="423" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="447" y="84" text-anchor="middle" fill="var(--col-green)" font-size="18" font-weight="600">x</text>
+        <text x="447" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">1</text>
+
+        <rect x="319" y="126" width="152" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" />
+        <text x="395" y="146" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">4 + 0 + 1 = 5</text>
+
+        <!-- Others boxes: r - - -->
+        <rect x="493" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="517" y="84" text-anchor="middle" fill="var(--col-yellow)" font-size="18" font-weight="600">r</text>
+        <text x="517" y="114" text-anchor="middle" fill="var(--text-primary)" font-size="11">4</text>
+
+        <rect x="545" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="569" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="18" font-weight="600">-</text>
+        <text x="569" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="11">0</text>
+
+        <rect x="597" y="58" width="48" height="40" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="621" y="84" text-anchor="middle" fill="var(--text-muted)" font-size="18" font-weight="600">-</text>
+        <text x="621" y="114" text-anchor="middle" fill="var(--text-muted)" font-size="11">0</text>
+
+        <rect x="493" y="126" width="152" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--col-yellow)" />
+        <text x="569" y="146" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">4 + 0 + 0 = 4</text>
+
+        <!-- Divider -->
+        <line x1="20" y1="180" x2="700" y2="180" stroke="var(--border-strong)" stroke-dasharray="4 3" />
+        <text x="20" y="202" fill="var(--text-heading)" font-size="12" font-weight="600">URUTAN EVALUASI EKSKLUSIF (HANYA SATU SET YANG BERLAKU)</text>
+
+        <!-- Evaluation flow -->
+        <rect x="20" y="216" width="204" height="76" rx="5" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="32" y="236" fill="var(--accent)" font-size="11" font-weight="600">1. Cek Pemilik (u)</text>
+        <text x="32" y="254" fill="var(--text-primary)" font-size="10">User == Owner berkas?</text>
+        <text x="32" y="270" fill="var(--text-muted)" font-size="9.5">Ya: pakai set u -&gt; BERHENTI</text>
+        <text x="32" y="284" fill="var(--text-muted)" font-size="9.5">Tidak: lanjut ke langkah 2</text>
+
+        <line x1="224" y1="254" x2="254" y2="254" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e3-arr)" />
+
+        <rect x="258" y="216" width="204" height="76" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="270" y="236" fill="var(--col-green)" font-size="11" font-weight="600">2. Cek Grup (g)</text>
+        <text x="270" y="254" fill="var(--text-primary)" font-size="10">User anggota Group berkas?</text>
+        <text x="270" y="270" fill="var(--text-muted)" font-size="9.5">Ya: pakai set g -&gt; BERHENTI</text>
+        <text x="270" y="284" fill="var(--text-muted)" font-size="9.5">Tidak: lanjut ke langkah 3</text>
+
+        <line x1="462" y1="254" x2="492" y2="254" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e3-arr)" />
+
+        <rect x="496" y="216" width="204" height="76" rx="5" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="508" y="236" fill="var(--col-yellow)" font-size="11" font-weight="600">3. Selain Itu (o)</text>
+        <text x="508" y="254" fill="var(--text-primary)" font-size="10">Bukan Owner &amp; bukan Group</text>
+        <text x="508" y="270" fill="var(--text-muted)" font-size="9.5">Terapkan set others (o)</text>
+        <text x="508" y="284" fill="var(--text-muted)" font-size="9.5">sebagai aturan terakhir</text>
+      </svg>
+      <figcaption><strong>Gambar E.3.1.</strong> Struktur 10 karakter hak akses (<code>-rwxr-xr--</code>), perhitungan digit oktal (<code>754</code>), serta urutan evaluasi eksklusif oleh Linux.</figcaption>
+    </figure>
+
+    <h3>Perbedaan Makna <code>r</code>, <code>w</code>, dan <code>x</code> pada Berkas vs Direktori</h3>
+
+    <p>
+      Ketiga huruf izin <code>r</code>, <code>w</code>, dan <code>x</code> memiliki efek berbeda ketika diterapkan pada berkas biasa dibandingkan dengan direktori. Tabel berikut merangkum perbedaannya secara berdampingan.
     </p>
 
     <table>
       <thead>
         <tr>
-          <th>Posisi Karakter</th>
-          <th>Cuplikan</th>
-          <th>Berlaku Untuk</th>
-          <th>Arti</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Karakter 1</td>
-          <td><code>-</code></td>
-          <td>Tipe file</td>
-          <td>File biasa (bukan direktori <code>d</code> maupun symlink <code>l</code>).</td>
-        </tr>
-        <tr>
-          <td>Karakter 2–4</td>
-          <td><code>rwx</code></td>
-          <td><strong>User / Owner (<code>u</code>)</strong></td>
-          <td>Pemilik boleh membaca (<code>r</code>), menulis/mengubah (<code>w</code>), dan mengeksekusi (<code>x</code>).</td>
-        </tr>
-        <tr>
-          <td>Karakter 5–7</td>
-          <td><code>r-x</code></td>
-          <td><strong>Group (<code>g</code>)</strong></td>
-          <td>Anggota grup pemilik boleh membaca (<code>r</code>) dan mengeksekusi (<code>x</code>), tetapi tidak boleh menulis (<code>-</code>).</td>
-        </tr>
-        <tr>
-          <td>Karakter 8–10</td>
-          <td><code>r--</code></td>
-          <td><strong>Others (<code>o</code>)</strong></td>
-          <td>Pengguna lainnya hanya boleh membaca (<code>r</code>); tidak boleh menulis maupun mengeksekusi.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h3>Perbedaan Makna <code>r</code>, <code>w</code>, <code>x</code> pada File vs Direktori</h3>
-
-    <p>
-      Ketiga huruf izin tersebut memiliki arti yang sedikit berbeda ketika diterapkan pada file biasa dibandingkan dengan direktori. Tabel berikut merangkum perbedaannya:
-    </p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Permission</th>
+          <th>Izin</th>
           <th>Simbol</th>
-          <th>Nilai Oktal</th>
-          <th>Efek pada File</th>
+          <th>Nilai</th>
+          <th>Efek pada Berkas</th>
           <th>Efek pada Direktori</th>
         </tr>
       </thead>
@@ -307,28 +438,28 @@ drwxr-xr-x. 2 carol carol   32 May  2 16:13 Another_Directory
           <td><strong>Read</strong></td>
           <td><code>r</code></td>
           <td><code>4</code></td>
-          <td>Mengizinkan membuka dan membaca isi file.</td>
-          <td>Mengizinkan melihat daftar nama isi direktori (misalnya lewat <code>ls</code>), tetapi <em>tidak</em> otomatis memberi izin baca atas isi file di dalamnya.</td>
+          <td>Membuka dan membaca isi berkas.</td>
+          <td>Melihat daftar nama isi direktori (<code>ls</code>), tetapi tidak otomatis memberi izin baca atas isi berkas di dalamnya.</td>
         </tr>
         <tr>
           <td><strong>Write</strong></td>
           <td><code>w</code></td>
           <td><code>2</code></td>
-          <td>Mengizinkan mengubah atau menimpa isi file. <em>Catatan: menghapus file tidak ditentukan di sini, melainkan oleh izin <code>w</code> pada direktori penampungnya.</em></td>
-          <td>Mengizinkan membuat, menghapus, dan mengganti nama file di dalam direktori (dengan syarat izin <code>x</code> juga aktif).</td>
+          <td>Mengubah atau menimpa isi berkas (bukan menghapus berkas).</td>
+          <td>Membuat, menghapus, dan mengganti nama berkas di dalam direktori apabila izin <code>x</code> juga aktif.</td>
         </tr>
         <tr>
           <td><strong>Execute</strong></td>
           <td><code>x</code></td>
           <td><code>1</code></td>
-          <td>Mengizinkan menjalankan file sebagai program atau skrip.</td>
-          <td>Mengizinkan masuk ke dalam direktori (<code>cd</code>) dan melintasi/mengakses file di dalamnya jika mengetahui nama lengkapnya.</td>
+          <td>Menjalankan berkas sebagai program atau skrip.</td>
+          <td>Masuk ke direktori (<code>cd</code>) dan mengakses berkas di dalamnya jika mengetahui nama lengkapnya.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Poin tentang izin <code>x</code> pada direktori sering membingungkan pemula, jadi mari kita lihat studi kasus singkat. Misalkan terdapat direktori <code>Special</code> dengan izin <code>d--xr-xr-x</code> dan di dalamnya ada skrip <code>hello.sh</code> berizin <code>-rwxr-xr-x</code>:
+      Amati studi kasus direktori <code>Special/</code> berizin <code>d--xr-xr-x</code> yang berisi skrip <code>hello.sh</code> berizin <code>-rwxr-xr-x</code>. Pengguna <code>carol</code> ditolak saat melihat daftar isi <code>Special/</code> karena tidak memiliki izin <code>r</code> pada direktori. Namun, karena memiliki izin <code>x</code> pada direktori dan <code>rwx</code> pada berkasnya, <code>carol</code> tetap dapat menjalankan <code>./Special/hello.sh</code> dengan menyebut nama lengkapnya.
     </p>
 
     <pre><code class="language-output">$ ls -ld Special/
@@ -340,38 +471,49 @@ ls: cannot open directory 'Special/': Permission denied
 $ ./Special/hello.sh
 Hello LPI World!</code></pre>
 
-    <p>
-      User <code>carol</code> ditolak saat mencoba melihat daftar isi direktori <code>Special/</code> karena tidak memiliki izin <code>r</code> pada direktori tersebut. Namun, karena <code>carol</code> memiliki izin <code>x</code> pada direktori sekaligus izin <code>rwx</code> pada file <code>hello.sh</code>, ia tetap bisa mengeksekusi <code>./Special/hello.sh</code> asalkan menuliskan nama lengkap file-nya!
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi 1 — Izin Menghapus Berkas</p>
+      <p>
+        Banyak orang mengira izin tulis (<code>w</code>) pada sebuah berkas menentukan boleh tidaknya berkas itu dihapus. Padahal penghapusan berkas dikendalikan oleh izin tulis (<code>w</code>) bersama izin <code>x</code> pada direktori penampungnya, karena menghapus berkas berarti mengubah daftar entri direktori tersebut.
+      </p>
+    </div>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi 2 — Evaluasi Pemilik vs Grup/Others</p>
+      <p>
+        Banyak orang mengira pemilik berkas otomatis boleh menulis jika izin grup atau <em>others</em> bernilai <code>rwx</code>. Padahal pemilik tetap ditolak apabila izin pemilik hanya <code>r--</code>, karena Linux mengevaluasi himpunan izin secara eksklusif dan langsung berhenti begitu identitas pemilik cocok.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.3.3</p>
+      <ol>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Sebuah berkas dimiliki <code>carol</code> dan grup <code>developers</code> dengan izin <code>----rw-rw-</code>. Dapatkah <code>carol</code> membaca berkas tersebut? Jelaskan alasannya.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa pengguna dengan izin <code>--x</code> pada sebuah direktori tidak bisa menjalankan <code>ls</code> di dalamnya, tetapi tetap dapat menjalankan skrip jika tahu nama lengkapnya?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><strong>Tidak bisa.</strong> Karena <code>carol</code> adalah pemilik berkas, Linux hanya menerapkan set pertama (<code>---</code>) dan berhenti mengecek set grup maupun <em>others</em>.</li>
+            <li>Mendaftar isi direktori memerlukan izin baca (<code>r</code>), sedangkan izin eksekusi (<code>x</code>) cukup untuk masuk dan mengakses berkas bernama spesifik di dalamnya asalkan berkas target mengizinkan.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah memahami arti dan urutan evaluasi hak akses, langkah berikutnya adalah mempelajari perintah <code>chmod</code> untuk mengubahnya secara presisi.
     </p>
 
-    <h3>Urutan Evaluasi Hak Akses oleh Sistem</h3>
+    <h2>E.3.4. Bagaimana Mengubah Hak Akses dengan <code>chmod</code> Mode Simbolik dan Mode Oktal</h2>
 
     <p>
-      Saat seseorang mengakses sebuah file, Linux mengecek tiga himpunan izin secara <strong>berurutan dan eksklusif</strong> (hanya satu set yang berlaku):
+      Dalam praktik administrasi, muncul dua kebutuhan perubahan izin yang berbeda. Terkadang Anda hanya ingin menambah atau mencabut satu izin tanpa menyentuh izin lain, sementara di saat lain Anda ingin menetapkan seluruh set izin sekaligus. Perintah <strong><code>chmod</code></strong> mendukung kedua kebutuhan itu lewat <strong>mode simbolik</strong> (<em>symbolic mode</em>) dan <strong>mode numerik</strong> (<em>numeric mode</em>).
     </p>
 
-    <ol>
-      <li>Pertama, apakah pengguna saat ini adalah <strong>pemilik file</strong> (<em>owner</em>)? Jika ya, sistem <strong>hanya memakai set pertama</strong> dan berhenti mengecek set lain.</li>
-      <li>Jika bukan pemilik, apakah pengguna tergabung dalam <strong>grup pemilik</strong> (<em>group</em>)? Jika ya, sistem <strong>hanya memakai set kedua</strong>.</li>
-      <li>Jika bukan pemilik maupun anggota grup pemilik, barulah sistem memakai set ketiga (<em>others</em>).</li>
-    </ol>
-
     <p>
-      Konsekuensinya sangat menarik: apabila pemilik file hanya diberi izin <code>r--</code> sedangkan grup dan <em>others</em> diberi <code>rwx</code>, pemilik file tetap <strong>tidak bisa</strong> menulis ke file miliknya sendiri!
-    </p>
-
-    <pre><code class="language-output">$ ls -l file.txt
--r--rwxrwx 1 carol developers 3 May  2 16:29 file.txt
-
-$ whoami
-carol
-$ echo "Hi there" &gt; file.txt
--bash: file.txt: Permission denied</code></pre>
-
-    <h2>E.3.4. Mengubah Hak Akses dengan <code>chmod</code></h2>
-
-    <p>
-      Perintah <code>chmod</code> mengubah hak akses file maupun direktori dengan dua argumen utama: spesifikasi izin baru dan nama file/direktori sasaran. Ada dua cara penulisan izin, yaitu <strong>mode simbolik</strong> (<em>symbolic mode</em>) dan <strong>mode numerik/oktal</strong> (<em>numeric mode</em>). Keduanya menghasilkan efek yang persis sama—misalnya dua perintah berikut sama-sama mengubah <code>text.txt</code> menjadi <code>-rw-rw----</code>:
+      Kedua mode selalu menghasilkan efek yang persis sama. Contohnya, dua perintah berikut sama-sama mengubah <code>text.txt</code> menjadi <code>-rw-rw----</code>:
     </p>
 
     <pre><code class="language-bash">$ chmod ug=rw,o-rwx text.txt
@@ -380,149 +522,174 @@ $ chmod 660 text.txt</code></pre>
     <h3>Mode Simbolik (<em>Symbolic Mode</em>)</h3>
 
     <p>
-      Setiap pernyataan pada mode simbolik tersusun dari tiga bagian:
+      Setiap pernyataan pada mode simbolik tersusun dari tiga bagian berurutan:
     </p>
 
     <ol>
-      <li><strong>Siapa yang diubah:</strong> <code>u</code> (<em>user/owner</em>), <code>g</code> (<em>group</em>), <code>o</code> (<em>others</em>), atau <code>a</code> (<em>all</em> — ketiganya sekaligus).</li>
-      <li><strong>Jenis operasi:</strong> <code>+</code> (menambah izin), <code>-</code> (mencabut izin), atau <code>=</code> (menetapkan izin persis seperti yang ditulis).</li>
-      <li><strong>Izin yang dituju:</strong> <code>r</code>, <code>w</code>, atau <code>x</code>.</li>
+      <li><strong>Target kategori:</strong> <code>u</code> (<em>user/owner</em>), <code>g</code> (<em>group</em>), <code>o</code> (<em>others</em>), atau <code>a</code> (<em>all</em> — ketiganya sekaligus).</li>
+      <li><strong>Jenis operasi:</strong> <code>+</code> (memberi izin), <code>-</code> (mencabut izin), atau <code>=</code> (menetapkan izin persis sesuai yang ditulis).</li>
+      <li><strong>Izin sasaran:</strong> <code>r</code> (<em>read</em>), <code>w</code> (<em>write</em>), atau <code>x</code> (<em>execute</em>).</li>
     </ol>
 
     <p>
-      Misalkan <code>text.txt</code> awalnya memiliki izin <code>-rw-r--r--</code>. Perhatikan perubahan bertahapnya berikut ini:
+      Misalkan <code>text.txt</code> awalnya berizin <code>-rw-r--r--</code>. Amati perubahan bertahapnya beserta penggabungan beberapa aturan dengan tanda koma (<code>,</code>) berikut ini.
     </p>
 
-    <pre><code class="language-output"># 1. Tambahkan izin tulis (w) untuk grup (g)
+    <pre><code class="language-output"># 1. Tambah izin tulis (w) untuk grup (g)
 $ chmod g+w text.txt
 $ ls -l text.txt
 -rw-rw-r-- 1 carol carol 6 May  2 16:01 text.txt
 
-# 2. Cabut izin baca (r) untuk pemilik (u)
+# 2. Cabut izin baca (r) dari pemilik (u)
 $ chmod u-r text.txt
 $ ls -l text.txt
 --w-rw-r-- 1 carol carol 6 May  2 16:01 text.txt
 
-# 3. Setel izin persis rw- untuk semua (a)
+# 3. Setel izin persis rw- untuk semua kategori (a)
 $ chmod a=rw- text.txt
 $ ls -l text.txt
 -rw-rw-rw- 1 carol carol 6 May  2 16:01 text.txt
 
-# 4. Gabungkan beberapa aturan sekaligus dipisah koma (,)
+# 4. Gabungkan beberapa aturan dipisah koma
 $ chmod u+rwx,g-x text.txt
 $ ls -lh text.txt
 -rwxrw-rw- 1 carol carol 6 May  2 16:01 text.txt</code></pre>
 
     <p>
-      Jika dijalankan pada direktori, <code>chmod</code> hanya mengubah izin direktori tersebut. Untuk menerapkan perubahan ke seluruh file dan subdirektori di dalamnya secara rekursif, tambahkan opsi <code>-R</code>:
+      <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI menuliskan chmod a=rw- text.txt dan menjelaskan tanda - sebagai "no execute (-)"; pada sintaks simbolik chmod, tanda - sebenarnya adalah operator pencabut izin, bukan karakter kosong, sehingga penulisan kanonisnya adalah chmod a=rw]</span>
+    </p>
+
+    <p>
+      Saat dijalankan pada direktori, <code>chmod</code> hanya mengubah izin direktori tersebut. Untuk menerapkan perubahan ke seluruh berkas dan subdirektori di dalamnya secara rekursif, tambahkan opsi <code>-R</code> sebelum spesifikasi izin.
     </p>
 
     <pre><code class="language-bash">$ chmod -R u+rwx Another_Directory/</code></pre>
 
     <div class="callout warning">
-      <p class="callout-title">Pikir Dua Kali Sebelum Memakai chmod -R</p>
+      <p class="callout-title">Berhati-hati Memakai chmod -R</p>
       <p>
-        Berhati-hatilah menggunakan opsi <code>-R</code> pada direktori yang berisi banyak file dan subdirektori. Satu perintah yang keliru bisa langsung mengubah izin berkas-berkas penting yang seharusnya tidak disentuh.
+        Pikirkan dua kali sebelum menjalankan opsi <code>-R</code> pada direktori yang berisi banyak berkas dan subdirektori. Satu perintah yang keliru dapat langsung mengubah hak akses berkas penting yang tidak ingin disentuh.
       </p>
     </div>
 
     <h3>Mode Numerik / Oktal (<em>Numeric Mode</em>)</h3>
 
     <p>
-      Pada mode numerik, ketiga himpunan izin dinyatakan sebagai tiga digit angka oktal (basis 8, bernilai <code>0</code> sampai <code>7</code>) dalam urutan <strong>user – group – others</strong>. Setiap digit diperoleh dengan menjumlahkan bobot <code>r = 4</code>, <code>w = 2</code>, <code>x = 1</code>, dan <code>0</code> untuk izin yang tidak aktif:
+      Pada mode numerik, ketiga himpunan izin ditulis sebagai tiga digit oktal dalam urutan <strong>user – group – others</strong>. Setiap digit merupakan penjumlahan bobot <code>r = 4</code>, <code>w = 2</code>, <code>x = 1</code>, dan <code>0</code> untuk izin tidak aktif.
     </p>
 
     <table>
       <thead>
         <tr>
-          <th>Angka Oktal</th>
+          <th>Digit Oktal</th>
           <th>Penjumlahan (<code>r + w + x</code>)</th>
           <th>Notasi Simbolik</th>
-          <th>Makna</th>
+          <th>Arti</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td><code>0</code></td>
-          <td><code>0 + 0 + 0</code></td>
-          <td><code>---</code></td>
-          <td>Tidak ada izin sama sekali</td>
-        </tr>
-        <tr>
-          <td><code>1</code></td>
-          <td><code>0 + 0 + 1</code></td>
-          <td><code>--x</code></td>
-          <td>Hanya <em>execute</em></td>
-        </tr>
-        <tr>
-          <td><code>2</code></td>
-          <td><code>0 + 2 + 0</code></td>
-          <td><code>-w-</code></td>
-          <td>Hanya <em>write</em></td>
-        </tr>
-        <tr>
-          <td><code>3</code></td>
-          <td><code>0 + 2 + 1</code></td>
-          <td><code>-wx</code></td>
-          <td><em>Write</em> dan <em>execute</em></td>
-        </tr>
-        <tr>
-          <td><code>4</code></td>
-          <td><code>4 + 0 + 0</code></td>
-          <td><code>r--</code></td>
-          <td>Hanya <em>read</em></td>
-        </tr>
-        <tr>
-          <td><code>5</code></td>
-          <td><code>4 + 0 + 1</code></td>
-          <td><code>r-x</code></td>
-          <td><em>Read</em> dan <em>execute</em></td>
-        </tr>
-        <tr>
-          <td><code>6</code></td>
-          <td><code>4 + 2 + 0</code></td>
-          <td><code>rw-</code></td>
-          <td><em>Read</em> dan <em>write</em></td>
-        </tr>
-        <tr>
-          <td><code>7</code></td>
-          <td><code>4 + 2 + 1</code></td>
-          <td><code>rwx</code></td>
-          <td>Penuh: <em>read</em>, <em>write</em>, dan <em>execute</em></td>
-        </tr>
+        <tr><td><code>0</code></td><td><code>0 + 0 + 0</code></td><td><code>---</code></td><td>Tidak ada izin</td></tr>
+        <tr><td><code>1</code></td><td><code>0 + 0 + 1</code></td><td><code>--x</code></td><td>Hanya <em>execute</em></td></tr>
+        <tr><td><code>2</code></td><td><code>0 + 2 + 0</code></td><td><code>-w-</code></td><td>Hanya <em>write</em></td></tr>
+        <tr><td><code>3</code></td><td><code>0 + 2 + 1</code></td><td><code>-wx</code></td><td><em>Write</em> dan <em>execute</em></td></tr>
+        <tr><td><code>4</code></td><td><code>4 + 0 + 0</code></td><td><code>r--</code></td><td>Hanya <em>read</em></td></tr>
+        <tr><td><code>5</code></td><td><code>4 + 0 + 1</code></td><td><code>r-x</code></td><td><em>Read</em> dan <em>execute</em></td></tr>
+        <tr><td><code>6</code></td><td><code>4 + 2 + 0</code></td><td><code>rw-</code></td><td><em>Read</em> dan <em>write</em></td></tr>
+        <tr><td><code>7</code></td><td><code>4 + 2 + 1</code></td><td><code>rwx</code></td><td>Penuh: <em>read</em>, <em>write</em>, dan <em>execute</em></td></tr>
       </tbody>
     </table>
-
-    <p>
-      Mari coba hitung dua contoh nyata:
-    </p>
-
-    <ul>
-      <li><strong><code>660</code>:</strong> digit pertama <code>6</code> (<code>4+2+0 = rw-</code>), digit kedua <code>6</code> (<code>rw-</code>), digit ketiga <code>0</code> (<code>---</code>) &rarr; menghasilkan <code>-rw-rw----</code>.</li>
-      <li><strong><code>754</code>:</strong> digit pertama <code>7</code> (<code>4+2+1 = rwx</code>), digit kedua <code>5</code> (<code>4+0+1 = r-x</code>), digit ketiga <code>4</code> (<code>4+0+0 = r--</code>) &rarr; menghasilkan <code>-rwxr-xr--</code>.</li>
-    </ul>
 
     <pre><code class="language-output">$ chmod 660 text.txt
 $ ls -l text.txt
 -rw-rw---- 1 carol carol 6 May  2 16:01 text.txt</code></pre>
 
     <div class="callout tip">
-      <p class="callout-title">Trik Cepat Membaca Angka Oktal &amp; Kapan Memilih Mode</p>
+      <p class="callout-title">Trik Digit Ganjil dan Kapan Memilih Mode</p>
       <p>
-        Jika sebuah digit bernilai <strong>ganjil</strong> (<code>1</code>, <code>3</code>, <code>5</code>, atau <code>7</code>), izin <em>execute</em> (<code>x</code>) pasti aktif karena hanya <code>x</code> yang bernilai ganjil (<code>1</code>). Gunakan <strong>mode numerik</strong> saat Anda ingin menetapkan seluruh set izin secara pasti sekaligus (misalnya <code>chmod 640</code> untuk <code>rw-r-----</code>), dan gunakan <strong>mode simbolik</strong> saat Anda hanya ingin membalik satu izin tertentu (misalnya <code>chmod u+x</code>) tanpa menyentuh izin grup maupun <em>others</em>.
+        Jika sebuah digit bernilai ganjil (<code>1</code>, <code>3</code>, <code>5</code>, <code>7</code>), izin <em>execute</em> (<code>x</code>) pasti aktif. Pilih <strong>mode numerik</strong> saat menetapkan seluruh nilai izin sekaligus (seperti <code>640</code> untuk <code>rw-r-----</code>), dan pilih <strong>mode simbolik</strong> saat mengubah satu izin saja (seperti <code>chmod u+x</code>) tanpa menyentuh kategori lain.
       </p>
     </div>
 
-    <h2>E.3.5. Mengubah Kepemilikan dengan <code>chown</code> dan <code>chgrp</code></h2>
+    <div class="worked-example">
+      <div class="we-header">Worked Example — Menerjemahkan dan Menerapkan chmod Bertahap</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Dengan Alasan Tiap Langkah)</span>
+        <p>
+          <strong>Tugas:</strong> Ubah berkas <code>text.txt</code> agar pemilik mendapat <code>rwx</code>, grup mendapat <code>r-x</code>, dan <em>others</em> mendapat <code>r--</code> memakai mode numerik.
+        </p>
+        <ol>
+          <li><strong>Hitung digit <em>owner</em> (<code>rwx</code>):</strong> <code>4 + 2 + 1 = 7</code>. <em>Alasan:</em> Ketiga izin <code>r</code>, <code>w</code>, dan <code>x</code> aktif seluruhnya.</li>
+          <li><strong>Hitung digit <em>group</em> (<code>r-x</code>):</strong> <code>4 + 0 + 1 = 5</code>. <em>Alasan:</em> Hanya izin baca (<code>4</code>) dan eksekusi (<code>1</code>) yang aktif.</li>
+          <li><strong>Hitung digit <em>others</em> (<code>r--</code>):</strong> <code>4 + 0 + 0 = 4</code>. <em>Alasan:</em> Hanya izin baca (<code>4</code>) yang aktif.</li>
+          <li><strong>Jalankan perintah:</strong> <code>chmod 754 text.txt</code> menghasilkan string <code>-rwxr-xr--</code>.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded Example)</span>
+        <p>
+          <strong>Tugas (contoh ilustratif):</strong> Skrip <code>deploy.sh</code> saat ini berizin <code>-rw-r--r--</code>. Kita ingin mengubahnya menjadi <code>-rwxr-x---</code>. Lengkapi digit oktal dan perintah simbolik berikut:
+        </p>
+        <ol>
+          <li>Digit <em>owner</em> <code>rwx</code> = <code>7</code>; digit <em>group</em> <code>r-x</code> = <code>___</code>; digit <em>others</em> <code>---</code> = <code>___</code>.</li>
+          <li>Perintah mode numerik: <code>chmod ___ deploy.sh</code>.</li>
+          <li>Perintah mode simbolik dari kondisi awal <code>-rw-r--r--</code>: <code>chmod ug+x,o___ deploy.sh</code>.</li>
+        </ol>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 2</summary>
+          <div class="answer-content">
+            <p>1. <code>5</code> (<code>4+0+1</code>) dan <code>0</code> (<code>0+0+0</code>). 2. <code>chmod 750 deploy.sh</code>. 3. <code>chmod ug+x,o-r deploy.sh</code> (atau <code>chmod ug+x,o= deploy.sh</code>).</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Tugas (contoh ilustratif):</strong> Berkas <code>catatan.txt</code> saat ini berizin <code>-rwxrwxrwx</code>. Tuliskan (a) satu perintah <code>chmod</code> mode numerik dan (b) satu perintah <code>chmod</code> mode simbolik untuk mengubah izinnya menjadi <code>-rw-r-----</code>!
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 3</summary>
+          <div class="answer-content">
+            <p>(a) Mode numerik: <code>chmod 640 catatan.txt</code> (<code>6=rw-</code>, <code>4=r--</code>, <code>0=---</code>).</p>
+            <p>(b) Mode simbolik: <code>chmod u=rw,g=r,o= catatan.txt</code> (atau <code>chmod u-x,g-wx,o-rwx catatan.txt</code>).</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.3.4</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Ubah string izin <code>-rw-r-----</code> menjadi tiga digit angka oktal.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Kapan mode simbolik <code>chmod u+x</code> lebih aman dipakai daripada mode numerik tiga digit?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>640</code> (<code>rw-</code> = <code>4+2=6</code>, <code>r--</code> = <code>4</code>, <code>---</code> = <code>0</code>).</li>
+            <li>Saat Anda hanya ingin menambah izin eksekusi bagi pemilik tanpa mengubah atau menimpa izin grup dan <em>others</em> yang sudah ada.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Mengatur izin <code>rwx</code> bagi grup baru bermanfaat apabila grup pemilik berkas memang sesuai dengan kelompok pengguna yang perlu berkolaborasi.
+    </p>
+
+    <h2>E.3.5. Bagaimana Mengalihkan Kepemilikan Berkas dengan <code>chown</code> dan <code>chgrp</code></h2>
 
     <p>
-      Perintah <code>chown</code> (<em>change owner</em>) digunakan untuk mengubah pemilik (user) maupun grup pemilik suatu file atau direktori dengan sintaks:
+      Misalkan berkas <code>text.txt</code> sudah memiliki izin <code>-rw-rw----</code>, tetapi pemilik dan grup pemiliknya sama-sama <code>carol</code>. Anggota grup lain belum bisa mengaksesnya sebelum kepemilikan grup berkas dipindahkan ke grup bersama, misalnya <code>students</code>. Perintah <strong><code>chown</code></strong> (<em>change owner</em>) mengubah pengguna pemilik dan/atau grup pemilik suatu berkas atau direktori.
     </p>
 
     <pre><code class="language-bash">$ chown &lt;username&gt;:&lt;groupname&gt; &lt;filename&gt;</code></pre>
 
     <p>
-      Sebagai contoh, misalkan <code>text.txt</code> awalnya dimiliki oleh user <code>carol</code> dan grup <code>carol</code>, lalu kita ingin memindahkan kepemilikan grupnya ke grup baru bernama <code>students</code>. Pertama, buat grupnya dan masukkan <code>carol</code> ke dalam grup tersebut sebagai <em>secondary group</em> memakai <code>usermod</code>:
+      Untuk memindahkan kepemilikan grup <code>text.txt</code> ke grup baru <code>students</code>, buat dulu grup tersebut dan tambahkan <code>carol</code> sebagai anggota sekunder memakai <code>usermod</code>, lalu jalankan <code>chown</code>:
     </p>
 
     <pre><code class="language-output">$ sudo groupadd students
@@ -531,48 +698,55 @@ $ chown carol:students text.txt
 $ ls -l text.txt
 -rw-rw---- 1 carol students 6 May  2 16:01 text.txt</code></pre>
 
-    <div class="callout info">
-      <p class="callout-title">Catatan tentang usermod dan Aturan Kepemilikan Grup</p>
-      <p>
-        Perintah <code>usermod -a -G &lt;group&gt; &lt;user&gt;</code> dipakai untuk menambahkan user ke grup tambahan (<em>supplementary group</em>). Perlu diketahui bahwa pemilik sebuah file sebenarnya tidak wajib menjadi anggota grup pemilik file tersebut; namun, <strong>pengguna biasa harus menjadi anggota grup tujuan</strong> jika ingin memindahkan kepemilikan grup file miliknya ke grup itu.
-      </p>
-    </div>
-
     <p>
-      Jika Anda hanya ingin mengubah salah satu (user saja atau group saja), bagian lain dapat dikosongkan. Untuk mengubah grup saja, Linux juga menyediakan perintah khusus bernama <code>chgrp</code>:
+      Perintah <code>usermod -a -G &lt;group&gt; &lt;user&gt;</code> menambahkan pengguna ke grup tambahan (<em>supplementary group</em>). Pemilik berkas sebenarnya tidak wajib menjadi anggota grup pemilik berkas tersebut. Namun, pengguna biasa <strong>wajib menjadi anggota grup tujuan</strong> apabila ingin memindahkan kepemilikan grup berkas miliknya sendiri ke grup itu.
     </p>
 
-    <pre><code class="language-bash"># Mengubah grup pemilik saja dengan chown (diawali titik dua)
+    <p>
+      Anda dapat mengosongkan nama pengguna atau nama grup pada <code>chown</code> jika hanya ingin mengubah salah satunya. Untuk mengganti grup pemilik saja, Linux juga menyediakan perintah khusus bernama <strong><code>chgrp</code></strong>.
+    </p>
+
+    <pre><code class="language-bash"># Mengubah grup pemilik saja dengan chown
 $ chown :students text.txt
 
-# Mengubah user pemilik saja dengan chown
+# Mengubah pengguna pemilik saja dengan chown
 $ chown carol text.txt
 
 # Mengubah grup pemilik saja dengan chgrp
 $ chgrp students text.txt</code></pre>
 
     <p>
-      Kecuali Anda adalah administrator sistem (<code>root</code>), Anda tidak dapat mengubah kepemilikan file milik pengguna lain atau memindahkannya ke grup yang tidak Anda ikuti. Jika dicoba, sistem akan menolaknya dengan pesan <code>Operation not permitted</code>.
+      Kecuali Anda adalah <code>root</code>, Anda tidak diizinkan mengubah kepemilikan berkas milik pengguna lain atau memindahkannya ke grup yang tidak Anda ikuti. Sistem akan langsung menolak percobaan tersebut dengan pesan galat <code>Operation not permitted</code>.
     </p>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure: Menjaga Izin File di Server Produksi</p>
-      <p>
-        Di server operasional, kesalahan izin file merupakan sumber insiden yang paling sering ditemui—mulai dari skrip backup yang gagal berjalan karena lupa diberi <code>+x</code>, layanan web yang gagal membaca konfigurasi karena kepemilikan <code>chown</code> tertinggal di <code>root:root</code>, hingga celah kebocoran kredensial akibat kebiasaan pintas <code>chmod 777</code>. Biasakan selalu menetapkan izin seminimal mungkin sesuai kebutuhan, misalnya <code>600</code> untuk kunci privat SSH atau <code>640</code> agar hanya pemilik dan grup layanan terkait yang bisa membaca file konfigurasi rahasia.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.3.5</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa pengguna biasa menerima pesan <code>Operation not permitted</code> saat mencoba menjalankan <code>chown dave text.txt</code>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Tuliskan dua cara perintah berbeda (satu memakai <code>chown</code> dan satu memakai <code>chgrp</code>) untuk mengubah grup pemilik <code>text.txt</code> menjadi <code>students</code> saja.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Hanya administrator sistem (<code>root</code>) yang dapat mengalihkan kepemilikan berkas ke pengguna lain.</li>
+            <li><code>chown :students text.txt</code> dan <code>chgrp students text.txt</code>.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li>Setiap file dan direktori di Linux dimiliki oleh satu user dan satu group, dengan tiga set izin terpisah untuk <em>owner</em> (<code>u</code>), <em>group</em> (<code>g</code>), dan <em>others</em> (<code>o</code>).</li>
-        <li>Perintah <code>ls -l</code>, <code>ls -lh</code>, <code>ls -ld</code>, <code>ls -la</code>, dan <code>ls -lA</code> menampilkan detail tipe file, izin, kepemilikan, ukuran, serta file tersembunyi.</li>
-        <li>String izin terdiri atas 1 karakter tipe file (<code>-</code>, <code>d</code>, <code>l</code>, <code>b</code>, <code>c</code>, <code>s</code>) dan 9 karakter izin <code>rwx</code> untuk <code>u</code>, <code>g</code>, dan <code>o</code>.</li>
-        <li>Makna <code>r</code>, <code>w</code>, dan <code>x</code> berbeda antara file dan direktori; penghapusan file ditentukan oleh izin <code>w</code> (+ <code>x</code>) pada direktori penampungnya.</li>
-        <li>Sistem mengevaluasi hak akses secara berurutan dan eksklusif: cek <em>owner</em> lebih dulu, lalu <em>group</em>, barulah <em>others</em>.</li>
-        <li>Hak akses diubah menggunakan <code>chmod</code> dalam mode simbolik (<code>u/g/o/a</code>, <code>+/-/=</code>) maupun mode numerik oktal (<code>r=4</code>, <code>w=2</code>, <code>x=1</code>).</li>
-        <li>Kepemilikan user dan group diubah memakai <code>chown</code> serta <code>chgrp</code>; hanya <code>root</code> yang dapat mengalihkan kepemilikan file milik user lain.</li>
+        <li>Setiap berkas dan direktori dimiliki satu pengguna dan satu grup, dengan tiga himpunan izin untuk <em>owner</em> (<code>u</code>), <em>group</em> (<code>g</code>), dan <em>others</em> (<code>o</code>).</li>
+        <li>Perintah <code>ls -l</code>, <code>ls -lh</code>, <code>ls --si</code>, <code>ls -ld</code>, <code>ls -la</code>, dan <code>ls -lA</code> menampilkan metadata, ukuran, atribut direktori, dan berkas tersembunyi.</li>
+        <li>Karakter pertama kolom <code>ls -l</code> menandakan tipe berkas (<code>-</code>, <code>d</code>, <code>l</code>, <code>b</code>, <code>c</code>, <code>s</code>), diikuti sembilan karakter izin <code>rwx</code>.</li>
+        <li>Makna <code>r</code>, <code>w</code>, dan <code>x</code> berbeda pada berkas biasa vs direktori; penghapusan berkas dikendalikan oleh izin <code>w</code> dan <code>x</code> pada direktori penampungnya.</li>
+        <li>Linux mengevaluasi hak akses secara berurutan dan eksklusif: cek <em>owner</em> dahulu, lalu <em>group</em>, dan terakhir <em>others</em>.</li>
+        <li>Perintah <code>chmod</code> mengubah izin memakai mode simbolik maupun mode numerik oktal (<code>r=4</code>, <code>w=2</code>, <code>x=1</code>).</li>
+        <li>Perintah <code>chown</code> dan <code>chgrp</code> mengubah kepemilikan pengguna serta grup; hanya <code>root</code> yang boleh memindahkan kepemilikan ke pengguna lain.</li>
       </ul>
     </div>
 
@@ -582,16 +756,16 @@ $ chgrp students text.txt</code></pre>
 
     <div class="exercise-box">
       <ol>
-        <li>Perintah apa yang digunakan untuk menampilkan hak akses direktori <code>Documents/</code> itu sendiri di direktori kerja saat ini?</li>
-        <li>Sebagai pemilik file <code>script.sh</code> di direktori kerja saat ini, tambahkan izin <em>execute</em> untuk pemilik sekaligus hapus izin <em>write</em> dan <em>execute</em> bagi selain pemilik (<em>group</em> dan <em>others</em>). Kerjakan hanya dalam <strong>satu</strong> perintah <code>chmod</code> memakai notasi simbolik.</li>
-        <li>Seperti apa string hak akses file <code>text.txt</code> setelah Anda menjalankan perintah <code>chmod 754 text.txt</code>?</li>
-        <li>Sebuah skrip bernama <code>backup.sh</code> saat ini memiliki hak akses <code>-rwxrwxrwx</code>. Ubahlah hak aksesnya dengan satu perintah <code>chmod</code> mode simbolik agar:
+        <li>Perintah apa yang menampilkan hak akses direktori <code>Documents/</code> itu sendiri di direktori kerja saat ini?</li>
+        <li>Sebagai pemilik berkas <code>script.sh</code> di direktori kerja saat ini, tambahkan izin <em>execute</em> untuk pemilik dan hapus izin <em>write</em> serta <em>execute</em> bagi selain pemilik. Lakukan hanya dalam <strong>satu</strong> perintah <code>chmod</code> memakai notasi simbolik.</li>
+        <li>Seperti apa hak akses berkas <code>text.txt</code> setelah Anda menjalankan perintah <code>chmod 754 text.txt</code>?</li>
+        <li>Skrip bernama <code>backup.sh</code> saat ini memiliki hak akses <code>-rwxrwxrwx</code>. Tuliskan perintah <code>chmod</code> mode simbolik agar:
           <ul>
             <li><em>group</em> hanya memiliki izin <em>read</em> dan <em>execute</em>,</li>
             <li><em>others</em> tidak memiliki izin apa pun.</li>
           </ul>
         </li>
-        <li>File <code>project.txt</code> saat ini dimiliki oleh user <code>carol</code> dan grup <code>carol</code>. Ubah kepemilikannya agar dimiliki oleh user <code>dave</code> dan grup <code>developers</code>.</li>
+        <li>Berkas <code>project.txt</code> saat ini dimiliki oleh pengguna <code>carol</code> dan grup <code>carol</code>. Ubah kepemilikannya agar dimiliki oleh pengguna <code>dave</code> dan grup <code>developers</code>.</li>
       </ol>
     </div>
 
@@ -600,22 +774,22 @@ $ chgrp students text.txt</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Gunakan opsi <code>-d</code> bersama <code>-l</code> agar <code>ls</code> menampilkan info direktori itu sendiri, bukan isinya:
+            Gunakan opsi <code>-d</code> bersama <code>-l</code> agar <code>ls</code> menampilkan atribut direktori itu sendiri:
             <pre><code class="language-bash">$ ls -ld Documents</code></pre>
           </li>
           <li>
-            Gabungkan dua pernyataan simbolik dengan tanda koma:
+            Gabungkan dua aturan simbolik dengan koma:
             <pre><code class="language-bash">$ chmod u+x,go-wx script.sh</code></pre>
           </li>
           <li>
-            <code>-rwxr-xr--</code> — rinciannya: <code>7</code> = <code>4+2+1</code> (<code>rwx</code> untuk <em>owner</em>), <code>5</code> = <code>4+0+1</code> (<code>r-x</code> untuk <em>group</em>), dan <code>4</code> = <code>4+0+0</code> (<code>r--</code> untuk <em>others</em>).
+            <code>-rwxr-xr--</code> — rinciannya: <code>7</code> = <code>4+2+1</code> (<code>rwx</code>), <code>5</code> = <code>4+0+1</code> (<code>r-x</code>), dan <code>4</code> = <code>4+0+0</code> (<code>r--</code>).
           </li>
           <li>
-            Gunakan operator <code>=</code> agar izin <em>group</em> disetel persis ke <code>rx</code> dan izin <em>others</em> dikosongkan sepenuhnya:
+            Gunakan operator <code>=</code> untuk menyetel izin grup persis ke <code>rx</code> dan mengosongkan izin <em>others</em>:
             <pre><code class="language-bash">$ chmod g=rx,o= backup.sh</code></pre>
           </li>
           <li>
-            Gunakan <code>chown</code> dengan format <code>user:group</code> (dijalankan dengan hak <code>root</code>/<code>sudo</code> bila bukan milik sendiri):
+            Gunakan <code>chown</code> dengan format <code>user:group</code> (memerlukan hak <code>root</code>/<code>sudo</code>):
             <pre><code class="language-bash">$ chown dave:developers project.txt</code></pre>
           </li>
         </ol>
@@ -626,12 +800,12 @@ $ chgrp students text.txt</code></pre>
 
     <div class="exercise-box">
       <ol>
-        <li>Misalkan ada file <code>text.txt</code> tanpa izin sama sekali (setelah <code>chmod 000 text.txt</code>). Apa yang terjadi jika Anda hanya memberikan <strong>satu digit</strong> angka pada mode numerik, misalnya <code>chmod 4 text.txt</code>? Bagaimana jika memberikan <strong>dua digit</strong> seperti <code>chmod 44 text.txt</code>? Apa kesimpulan yang bisa diambil mengenai cara <code>chmod</code> membaca angka oktal?</li>
-        <li>Apakah Anda dapat menjalankan sebuah file apabila Anda memiliki izin <em>execute</em> tetapi tidak memiliki izin <em>read</em> (<code>--x</code>)? Mengapa demikian?</li>
+        <li>Misalkan ada berkas <code>text.txt</code> tanpa izin sama sekali (gunakan <code>chmod 000 text.txt</code>). Apa yang terjadi jika Anda memberi hanya <strong>satu</strong> digit angka seperti <code>chmod 4 text.txt</code>, atau <strong>dua</strong> digit seperti <code>chmod 44 text.txt</code>? Apa kesimpulan mengenai cara <code>chmod</code> membaca angka numerik?</li>
+        <li>Dapatkah Anda mengeksekusi berkas yang hanya memiliki izin <em>execute</em> tanpa izin <em>read</em> (<code>--x</code>)? Mengapa demikian?</li>
         <li>Perhatikan hak akses direktori sementara <code>/tmp</code> berikut:
           <pre><code class="language-output">$ ls -ld /tmp
 drwxrwxrwt  19 root root  16K May  2 16:01 tmp</code></pre>
-          Terlihat bahwa <em>user</em>, <em>group</em>, dan <em>others</em> punya izin penuh. Namun, apakah pengguna biasa bisa menghapus <em>sembarang</em> file di dalam <code>/tmp</code>? Mengapa?
+          Terlihat bahwa <em>user</em>, <em>group</em>, dan <em>others</em> memiliki izin penuh. Dapatkah pengguna biasa menghapus <em>sembarang</em> berkas di dalam direktori tersebut? Mengapa?
         </li>
       </ol>
     </div>
@@ -641,7 +815,7 @@ drwxrwxrwt  19 root root  16K May  2 16:01 tmp</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Dari kondisi awal <code>----------</code>, perhatikan hasil kedua perintah berikut:
+            Dari kondisi awal <code>----------</code>, amati hasil kedua perintah berikut:
             <pre><code class="language-output">$ chmod 4 text.txt
 $ ls -l text.txt
 -------r-- 1 carol carol 0 May  2 16:01 text.txt
@@ -649,13 +823,13 @@ $ ls -l text.txt
 $ chmod 44 text.txt
 $ ls -l text.txt
 ----r--r-- 1 carol carol 0 May  2 16:01 text.txt</code></pre>
-            Saat diberi 1 digit (<code>4</code>), hanya izin <strong><em>others</em></strong> yang berubah (sama seperti <code>004</code>). Saat diberi 2 digit (<code>44</code>), izin <strong><em>group</em> dan <em>others</em></strong> yang berubah (sama seperti <code>044</code>). Kesimpulannya: dalam notasi numerik, <code>chmod</code> membaca angka dari kanan ke kiri—mulai dari digit paling tidak signifikan (<em>others</em>) menuju digit paling signifikan (<em>user</em>).
+            Dengan 1 digit (<code>4</code>), hanya izin <em>others</em> yang berubah. Dengan 2 digit (<code>44</code>), izin <em>group</em> dan <em>others</em> yang berubah. Kesimpulannya, <code>chmod</code> membaca notasi numerik dari kanan ke kiri, yakni dari digit paling tidak signifikan (<em>others</em>) menuju digit paling signifikan (<em>user</em>).
           </li>
           <li>
-            Jawabannya bergantung pada jenis programnya. Untuk <strong>program biner</strong> terkompilasi yang dieksekusi langsung oleh kernel, izin <code>--x</code> saja sudah cukup untuk menjalankannya. Sebaliknya, untuk <strong>skrip</strong> (seperti <em>shell script</em>), interpreter (misalnya Bash) harus terlebih dahulu membaca teks di dalam file tersebut sebelum menafsirkannya, sehingga izin baca (<code>r</code>) juga wajib aktif.
+            Hasilnya bergantung pada jenis berkasnya. Untuk <strong>program biner</strong> yang dijalankan langsung oleh kernel, izin <code>--x</code> sudah cukup. Sebaliknya, untuk <strong>skrip</strong> (seperti <em>shell script</em>), interpreter harus membaca isi berkas terlebih dahulu sehingga izin baca (<code>r</code>) wajib aktif.
           </li>
           <li>
-            <strong>Tidak bisa.</strong> Meskipun <code>/tmp</code> bersifat <em>world-writable</em> agar semua pengguna bisa menulis file sementara di sana, direktori tersebut memiliki izin khusus bernama <strong><em>sticky bit</em></strong> (ditandai oleh huruf <code>t</code> pada posisi izin <em>others</em>). Berkat <em>sticky bit</em>, pengguna biasa hanya boleh menghapus atau mengganti nama file yang ia miliki sendiri di dalam <code>/tmp</code> (pembahasan mendalam mengenai <em>sticky bit</em> ada pada Bab E.4).
+            <strong>Tidak bisa.</strong> Meskipun <code>/tmp</code> bersifat <em>world-writable</em> sehingga semua pengguna bisa menulis di sana, direktori tersebut mengaktifkan <strong><em>sticky bit</em></strong> (tanda <code>t</code> pada posisi <em>others</em>). Berkat <em>sticky bit</em>, pengguna biasa hanya dapat menghapus berkas yang ia miliki sendiri di dalam <code>/tmp</code>.
           </li>
         </ol>
       </div>

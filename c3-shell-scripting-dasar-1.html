@@ -17,40 +17,44 @@
     <h1>C.3. Dasar Shell Scripting — Bagian 1</h1>
 
     <p>
-      Sejauh ini kita selalu mengetikkan perintah satu per satu secara langsung di terminal. Padahal, perintah-perintah tersebut bisa disimpan ke dalam sebuah file agar dapat dijalankan otomatis secara berurutan. File yang bisa dieksekusi seperti ini disebut <strong><em>script</em></strong>. Dengan kemampuan ini, Bash bukan sekadar penerjemah perintah interaktif, melainkan juga sebuah bahasa pemrograman yang menjadi pegangan utama setiap administrator sistem Linux.
+      Mengetikkan rangkaian perintah yang sama berulang kali di terminal memboroskan waktu dan rentan salah ketik. Anda dapat menyimpan perintah tersebut ke dalam berkas (<em>file</em>) yang dapat dieksekusi otomatis secara berurutan, yang disebut <strong>skrip</strong> (<em>script</em>). Kemampuan ini menjadikan Bash sekaligus sebagai bahasa pemrograman yang mendukung administrasi sistem Linux.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 013.3 — Bagian 1)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 013.3 — Bagian 1)</h3>
       <ul>
-        <li>Dasar pembuatan <em>shell script</em> menggunakan penanda <em>shebang</em> (<code>#!</code>) dan <code>/bin/bash</code>.</li>
-        <li>Mekanisme pencarian perintah lewat <code>PATH</code> serta pemberian izin eksekusi (<code>chmod +x</code>).</li>
-        <li>Pendefinisian variabel, aturan <em>quoting</em>, dan penampilan output dengan <code>echo</code>.</li>
-        <li>Membaca input interaktif pengguna menggunakan <code>read</code>.</li>
-        <li>Mengakses argumen baris perintah (<code>$1</code>, <code>$2</code>, <code>$#</code>, <code>$0</code>).</li>
-        <li>Menerapkan percabangan <code>if</code> / <code>else</code> untuk perbandingan angka, string, dan keberadaan file.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membuat, memberi izin eksekusi (<code>chmod +x</code>), dan menjalankan skrip Bash lengkap dengan <em>shebang</em> (<code>#!/bin/bash</code>) dan komentar.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan peran variabel <code>PATH</code> dan awalan <code>./</code> saat shell mencari serta menjalankan skrip.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mendefinisikan variabel, memakai substitusi (<code>$var</code> dan <code>${var}</code>), memilih tanda kutip tepat, dan membaca masukan pengguna dengan <code>read</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Memanfaatkan argumen posisional (<code>$1</code>–<code>$9</code>), penghitung argumen (<code>$#</code>), dan nama pemanggilan skrip (<code>$0</code>).</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Merancang dan menelusuri percabangan <code>if</code> / <code>else</code> / <code>fi</code> untuk perbandingan bilangan maupun string.</li>
       </ul>
     </div>
 
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li><strong>C.3.1</strong> — Mengubah berkas teks biasa menjadi skrip Bash yang siap dijalankan.</li>
+        <li><strong>C.3.2</strong> — Menyimpan data di dalam variabel dan mengatur tanda kutip ganda vs tunggal.</li>
+        <li><strong>C.3.3</strong> — Menerima masukan interaktif dari papan ketik menggunakan <code>read</code>.</li>
+        <li><strong>C.3.4</strong> — Meneruskan data saat pemanggilan melalui argumen posisional (<code>$0</code>, <code>$1</code>–<code>$9</code>, <code>$#</code>).</li>
+        <li><strong>C.3.5</strong> — Membangun pengambilan keputusan memakai percabangan <code>if</code> / <code>else</code> / <code>fi</code>.</li>
+      </ol>
+    </div>
+
     <p>
-      Objektif 013.3 pada kurikulum LPI terbagi menjadi dua pelajaran. Pada <strong>Bagian 1</strong> ini kita membangun fondasi skrip hingga percabangan <code>if</code>, sementara <em>exit code</em>, argumen jamak (<code>$@</code>), dan perulangan <code>for</code> akan dilanjutkan pada <strong>Bab C.4</strong>.
+      Objektif 013.3 pada kurikulum LPI terbagi menjadi dua bagian. Bab ini membangun fondasi skrip hingga logika <code>if</code>, sedangkan kode keluar (<em>exit code</em>), argumen jamak (<code>$@</code>), dan perulangan <code>for</code> dilanjutkan pada Bab C.4.
     </p>
 
-    <h2>C.3.1. Menulis dan Menjalankan Skrip Pertama</h2>
+    <h2>C.3.1. Bagaimana Berkas Teks Berubah Menjadi Skrip Bash yang Dapat Dieksekusi?</h2>
 
     <p>
-      Mari kita mulai dari perintah paling sederhana, yaitu <code>echo</code> yang mencetak argumennya ke <em>standard output</em>:
+      Kita mulai dari perintah sederhana <code>echo</code> yang mencetak argumennya ke <em>standard output</em>. Buat direktori latihan baru, lalu simpan perintah itu ke berkas <code>new_script</code> memakai pengalihan keluaran.
     </p>
 
     <pre><code class="language-bash">$ echo "Hello World!"</code></pre>
 
     <pre><code class="language-output">Hello World!</code></pre>
-
-    <h3>Membuat File Skrip Sederhana</h3>
-
-    <p>
-      Buat direktori kerja baru untuk latihan bab ini, lalu simpan perintah <code>echo</code> tadi ke dalam file bernama <code>new_script</code> menggunakan <em>redirection</em>:
-    </p>
 
     <pre><code class="language-bash">$ mkdir ~/linux_essentials-013.3
 $ cd ~/linux_essentials-013.3
@@ -59,14 +63,10 @@ $ cat new_script</code></pre>
 
     <pre><code class="language-output">echo "Hello World!"</code></pre>
 
-    <p>
-      Sekarang file <code>new_script</code> berisi perintah yang persis sama dengan yang kita ketikkan di terminal sebelumnya.
-    </p>
-
-    <h3>Perintah, Variabel PATH, dan Pemanggilan dengan ./</h3>
+    <h3>Mengatasi Galat PATH dan Memberi Izin Eksekusi (chmod +x)</h3>
 
     <p>
-      Jika kita langsung mengetikkan nama file tersebut seperti perintah Linux biasa, Bash akan menolaknya:
+      Jika Anda langsung mengetik nama <code>new_script</code> di terminal, Bash menolaknya dengan pesan <code>command not found</code>. Pesan itu menandakan shell tidak menemukan <em>perintah</em> bernama <code>new_script</code>, bukan karena berkasnya hilang.
     </p>
 
     <pre><code class="language-bash">$ new_script</code></pre>
@@ -74,11 +74,7 @@ $ cat new_script</code></pre>
     <pre><code class="language-output">/bin/bash: new_script: command not found</code></pre>
 
     <p>
-      Perhatikan bunyi pesannya: Bash tidak mengatakan <em>file</em> tidak ada, melainkan <em>command</em> tidak ditemukan. Mengapa bisa begitu?
-    </p>
-
-    <p>
-      Ketika kita mengetik nama perintah seperti <code>touch</code>, shell mencarinya di daftar direktori yang tersimpan pada variabel lingkungan <code>PATH</code>. Kita dapat mengecek lokasi file program tersebut dengan perintah <code>type</code> dan memeriksa isi <code>PATH</code> dengan <code>echo</code>:
+      Saat Anda menjalankan perintah seperti <code>touch</code>, shell mencari programnya hanya pada daftar direktori berpemisah titik dua (<code>:</code>) di variabel lingkungan <strong><code>PATH</code></strong>. Anda dapat memeriksanya memakai perintah <code>type</code> dan <code>echo $PATH</code>.
     </p>
 
     <pre><code class="language-bash">$ type touch</code></pre>
@@ -90,17 +86,7 @@ $ cat new_script</code></pre>
     <pre><code class="language-output">/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin</code></pre>
 
     <p>
-      Setiap direktori di dalam <code>PATH</code> dipisahkan oleh tanda titik dua (<code>:</code>). Karena direktori kerja kita saat ini tidak terdaftar di sana, shell tidak menemukan <code>new_script</code>. Ada tiga cara untuk mengatasinya:
-    </p>
-
-    <ol>
-      <li>Memindahkan <code>new_script</code> ke salah satu direktori yang ada di dalam <code>PATH</code>.</li>
-      <li>Menambahkan direktori kerja saat ini ke variabel <code>PATH</code>.</li>
-      <li>Menyebutkan lokasi direktori saat ini secara eksplisit saat memanggil skrip memakai awalan titik-garis miring (<code>./</code>).</li>
-    </ol>
-
-    <p>
-      Cara ketiga adalah yang paling praktis. Mari kita coba:
+      Karena direktori kerja Anda tidak terdaftar di <code>PATH</code>, ada tiga solusi yang dapat dipilih. Anda bisa memindahkan skrip ke direktori <code>PATH</code>, menambahkan direktori saat ini ke <code>PATH</code>, atau memanggilnya memakai awalan <code>./</code>. Cara ketiga paling praktis.
     </p>
 
     <pre><code class="language-bash">$ ./new_script</code></pre>
@@ -108,22 +94,12 @@ $ cat new_script</code></pre>
     <pre><code class="language-output">/bin/bash: ./new_script: Permission denied</code></pre>
 
     <p>
-      Pesan errornya berubah—artinya ada kemajuan! Shell kini berhasil menemukan filenya, tetapi file tersebut belum punya izin untuk dieksekusi.
-    </p>
-
-    <h3>Memberikan Izin Eksekusi dengan chmod +x</h3>
-
-    <p>
-      Mari kita periksa hak akses file <code>new_script</code> menggunakan <code>ls -l</code>:
+      Perubahan pesan galat menjadi <code>Permission denied</code> menandakan shell berhasil menemukan berkasnya, tetapi berkas belum memiliki <strong>izin eksekusi</strong> (<em>execute permission</em>). Periksa hak aksesnya lewat <code>ls -l</code>, lalu tambahkan izin eksekusi memakai <code>chmod +x</code>.
     </p>
 
     <pre><code class="language-bash">$ ls -l new_script</code></pre>
 
     <pre><code class="language-output">-rw-rw-r-- 1 user user 20 Apr 30 12:12 new_script</code></pre>
-
-    <p>
-      Secara bawaan, file baru hanya memiliki izin baca (<code>r</code>) dan tulis (<code>w</code>) bagi pemilik dan grupnya, serta izin baca bagi pengguna lain. Kita perlu menambahkan izin eksekusi (<em>execute permissions</em>) menggunakan <code>chmod +x</code>:
-    </p>
 
     <pre><code class="language-bash">$ chmod +x new_script
 $ ls -l new_script</code></pre>
@@ -131,45 +107,81 @@ $ ls -l new_script</code></pre>
     <pre><code class="language-output">-rwxrwxr-x 1 user user 20 Apr 30 12:12 new_script</code></pre>
 
     <p>
-      Perlu diingat bahwa <code>chmod +x</code> memberikan izin eksekusi kepada <em>semua</em> pengguna di sistem; di lingkungan produksi hal ini perlu dipertimbangkan dari sisi keamanan, tetapi untuk latihan dasar langkah ini sudah memadai. Sekarang skrip dapat dijalankan:
+      Perintah <code>chmod +x</code> memberi izin eksekusi kepada semua pengguna sistem, sehingga perlu kehati-hatian keamanan pada sistem produksi. Untuk latihan dasar, izin ini sudah memadai dan skrip kini dapat berjalan.
     </p>
 
     <pre><code class="language-bash">$ ./new_script</code></pre>
 
     <pre><code class="language-output">Hello World!</code></pre>
 
-    <h3>Menentukan Interpreter (Shebang), Komentar, dan Akhiran .sh</h3>
+    <h3>Menentukan Interpreter dengan Shebang (#!) dan Komentar (#)</h3>
 
     <p>
-      Tadi skrip kita kebetulan berhasil dijalankan oleh Bash, tetapi bagaimana jika suatu file skrip sebenarnya ditulis dalam Python atau Perl? Praktik yang baik adalah mencantumkan jenis <em>interpreter</em> pada baris paling pertama file skrip. Baris khusus ini disebut <em>bang line</em> atau lebih dikenal dengan <strong><em>shebang</em></strong>.
+      Berkas teks di atas kebetulan dieksekusi oleh Bash, tetapi sistem perlu kepastian jika suatu skrip ditulis dalam Python atau Perl. Praktik terbaik adalah menuliskan <strong><em>shebang</em></strong> (atau <em>bang line</em>) pada baris paling pertama, diawali <code>#!</code> diikuti jalur absolut (<em>absolute path</em>) menuju program <em>interpreter</em>.
     </p>
 
     <p>
-      <em>Shebang</em> selalu diawali karakter <code>#!</code> diikuti <em>absolute path</em> menuju program interpreter. Untuk Bash, path tradisional yang umum dipakai adalah <code>/bin/bash</code>. Pada banyak distribusi Linux modern, penyatuan direktori bernama <em>usr merge</em> menjadikan <code>/bin</code> sebagai <em>symbolic link</em> menuju <code>/usr/bin</code>, sehingga Bash tampak ada di kedua lokasi tersebut meski merujuk ke file program yang sama.
-    </p>
-
-    <p>
-      Buka skrip di editor teks, tambahkan baris <em>shebang</em> serta sebuah komentar (diawali <code>#</code>, diabaikan oleh interpreter, dan berguna bagi pembaca lain), lalu simpan dengan nama <code>new_script.sh</code>:
+      Buka skrip di editor teks, tambahkan <code>#!/bin/bash</code> serta baris <strong>komentar</strong> (diawali <code>#</code> yang diabaikan oleh <em>interpreter</em> untuk dokumentasi pembaca), lalu simpan sebagai <code>new_script.sh</code>.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
 # This is our first comment. It is also good practice to document all scripts.
 echo "Hello World!"</code></pre>
 
-    <p>
-      Akhiran <code>.sh</code> (atau <code>.bash</code>) tidak mengubah cara eksekusi file sama sekali di Linux. Penamaan ini hanyalah konvensi agar skrip shell mudah dikenali sekilas—sama seperti akhiran <code>.py</code> yang lazim dipakai pada skrip Python.
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi: Daftar Rak Resmi, Stiker Izin, dan Label Bahasa</p>
+      <p>
+        Bayangkan variabel <code>PATH</code> seperti daftar rak buku resmi yang selalu diperiksa pustakawan. Jika catatan Anda berada di meja sendiri, Anda harus menunjuk langsung dengan <code>./</code>. Stiker <code>chmod +x</code> menandai catatan itu boleh dijalankan, sedangkan <code>#!/bin/bash</code> menjadi label di halaman pertama yang memilih penerjemahnya.
+      </p>
+      <p class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika kita melihat aturan ketat kernel Linux. <em>Shebang</em> wajib berada tepat di karakter paling awal baris pertama tanpa spasi pendahulu. Selain itu, <code>chmod +x</code> membuka hak eksekusi bagi semua akun pengguna di sistem.
+      </p>
+    </div>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Waspadai Miskonsepsi: Akhiran .sh Membuat Berkas Bisa Dieksekusi</p>
+      <p>
+        Banyak orang mengira memberi akhiran <code>.sh</code> otomatis membuat berkas dapat dijalankan sebagai skrip Bash. Padahal sistem Linux tidak menentukan kemampuan eksekusi dari akhiran nama berkas, karena eksekusi ditentukan oleh izin <code>x</code> (<code>chmod +x</code>) serta penanda <code>#!/bin/bash</code> pada baris pertama.
+      </p>
+    </div>
+
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Usr Merge dan Konvensi Akhiran .sh</p>
+      <p>
+        Secara tradisional, biner Bash berada di <code>/bin/bash</code>. Pada banyak distribusi Linux modern, penyatuan sistem berkas bernama <em>usr merge</em> menjadikan <code>/bin</code> sebagai <em>symbolic link</em> menuju <code>/usr/bin</code> sehingga keduanya merujuk ke program yang sama.
+      </p>
+      <p>
+        Akhiran <code>.sh</code> atau <code>.bash</code> tidak mengubah eksekusi berkas sedikit pun. Konvensi ini semata membantu pengguna mengenali skrip shell dengan cepat, serupa dengan akhiran <code>.py</code> pada skrip Python.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian C.3.1</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Jelaskan perbedaan penyebab galat <code>new_script: command not found</code> dengan <code>./new_script: Permission denied</code>.</li>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Sebutkan tiga cara agar skrip yang tersimpan di direktori kerja saat ini dapat ditemukan oleh shell.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa setiap skrip Bash sebaiknya diawali dengan baris <code>#!/bin/bash</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>command not found</code> muncul karena direktori skrip tidak ada di <code>PATH</code>; <code>Permission denied</code> muncul karena berkas sudah ditemukan, tetapi belum punya izin eksekusi (<code>x</code>).</li>
+            <li>Memindahkan skrip ke direktori di dalam <code>PATH</code>, menambahkan direktori saat ini ke <code>PATH</code>, atau memanggilnya memakai awalan <code>./</code>.</li>
+            <li>Untuk memberi tahu sistem secara eksplisit bahwa skrip tersebut harus dijalankan oleh <em>interpreter</em> Bash di <code>/bin/bash</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Kini Anda telah berhasil menjalankan skrip pertama yang mencetak teks tetap. Agar skrip mampu menyimpan dan memproses data yang berubah-ubah, kita mempelajari variabel dan aturan tanda kutip.
     </p>
 
-    <h2>C.3.2. Variabel dan Aturan Quoting di Bash</h2>
+    <h2>C.3.2. Mengapa Variabel Bash Memerlukan Aturan Substitusi dan Tanda Kutip Khusus?</h2>
 
     <p>
-      Seperti bahasa pemrograman lain, Bash memakai <strong>variabel</strong> untuk menyimpan data. Saat sesi shell dimulai, beberapa <em>shell variables</em> bawaan seperti <code>PATH</code> sudah tersedia untuk mengatur perilaku lingkungan shell. Sebagian variabel shell dapat diekspor (<em>exported</em>) agar diwariskan ke proses lain, tetapi tidak semua variabel otomatis diekspor. Di sini kita berfokus pada pembuatan dan penggunaan variabel di dalam skrip.
-    </p>
-
-    <h3>Mendefinisikan Variabel dan Substitusi</h3>
-
-    <p>
-      Ubah isi <code>new_script.sh</code> untuk menyimpan nama pengguna di dalam variabel <code>username</code>:
+      Menulis nama pengguna secara tetap di dalam banyak perintah <code>echo</code> menyulitkan saat nama berubah. Dengan <strong>variabel</strong> (<em>variable</em>), Anda menyimpan nilai sekali lalu memanggilnya kembali di seluruh skrip. Saat memanggil nilai variabel, awali namanya dengan tanda <code>$</code> agar Bash menjalankan <strong>substitusi</strong> (<em>substitution</em>).
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -181,23 +193,11 @@ echo "Hello $username!"</code></pre>
 
     <pre><code class="language-output">Hello Carol!</code></pre>
 
-    <p>
-      Dua hal penting pada potongan kode di atas:
-    </p>
-
-    <ul>
-      <li>Saat memberi nilai (<code>username=Carol</code>), <strong>jangan beri spasi di sekitar tanda <code>=</code></strong>.</li>
-      <li>Saat membaca nilainya (<code>$username</code>), awali nama variabel dengan tanda <code>$</code> agar shell melakukan <strong><em>substitution</em></strong>—mengganti nama variabel dengan nilai yang tersimpan di dalamnya.</li>
-    </ul>
+    <h3>Aturan Penamaan Variabel dan Pembatas Kurung Kurawal ${...}</h3>
 
     <p>
-      Perhatikan juga aturan penamaan dan ekspansi variabel di Bash:
+      Penamaan variabel di Bash mengikuti dua aturan baku. Nama variabel boleh berisi huruf, angka, dan garis bawah (<code>_</code>), tetapi dilarang mengandung spasi atau simbol khusus seperti <code>-</code>, <code>!</code>, atau <code>@</code>. Selain itu, nama variabel peka terhadap huruf besar dan kecil (<em>case sensitive</em>).
     </p>
-
-    <ul>
-      <li>Nama variabel boleh terdiri dari huruf, angka, dan garis bawah (<code>_</code>), tetapi tidak boleh mengandung spasi atau karakter khusus seperti <code>-</code>, <code>!</code>, atau <code>@</code>.</li>
-      <li>Nama variabel bersifat <strong><em>case sensitive</em></strong>: <code>Username</code>, <code>username</code>, dan <code>USERNAME</code> adalah tiga variabel berbeda.</li>
-    </ul>
 
     <pre><code class="language-bash">$ username="carol"
 $ Username="dave"
@@ -210,7 +210,7 @@ $ echo "$username"</code></pre>
     <pre><code class="language-output">dave</code></pre>
 
     <p>
-      Selain bentuk <code>$variable</code>, kita dapat menggunakan kurung kurawal <code>${variable}</code>. Bentuk kurung kurawal ini sangat membantu ketika nama variabel langsung bersambung dengan teks lain. Tanpa kurung kurawal, <code>$name_file</code> membuat shell mencari variabel bernama <code>name_file</code> (yang tidak ada sehingga hasilnya kosong):
+      Selain bentuk <code>$variable</code>, Anda dapat menulis <code>${variable}</code> saat nama variabel menempel langsung dengan teks lain. Tanpa kurung kurawal, <code>$name_file</code> membuat shell mencari variabel <code>name_file</code> yang kosong, sedangkan <code>${name}_file</code> memisahkan nama variabel secara tegas.
     </p>
 
     <pre><code class="language-bash">$ name="carol"
@@ -219,10 +219,10 @@ $ echo "${name}_file"</code></pre>
 
     <pre><code class="language-output">carol_file</code></pre>
 
-    <h3>Tanda Kutip Ganda vs. Tanda Kutip Tunggal</h3>
+    <h3>Perbedaan Tanda Kutip Ganda ("...") dan Tanda Kutip Tunggal ('...')</h3>
 
     <p>
-      Apa yang terjadi jika nilai variabel mengandung spasi tetapi tidak kita apit tanda kutip? Coba lihat contoh berikut:
+      Jika nilai variabel mengandung spasi tanpa tanda kutip, eksekusi skrip langsung gagal. Bash membaca skrip baris demi baris sehingga menafsirkan spasi sebagai akhir penugasan dan menganggap kata <code>Smith</code> sebagai nama perintah.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -236,25 +236,12 @@ echo "Hello $username!"</code></pre>
 Hello !</code></pre>
 
     <p>
-      Karena Bash menafsirkan skrip baris demi baris, ia menganggap <code>username=Carol</code> berakhir di tanda spasi, lalu mengira <code>Smith</code> adalah nama perintah yang harus dijalankan. Alhasil, variabel <code>username</code> batal tersimpan. Perbaikannya adalah mengapit nilai tersebut dengan tanda kutip ganda:
-    </p>
-
-    <pre><code class="language-bash">#!/bin/bash
-# This is our first comment. It is also good practice to comment all scripts.
-username="Carol Smith"
-echo "Hello $username!"</code></pre>
-
-    <pre><code class="language-bash">$ ./new_script.sh</code></pre>
-
-    <pre><code class="language-output">Hello Carol Smith!</code></pre>
-
-    <p>
-      Ingat perbedaan sifat kedua jenis tanda kutip di Bash:
+      Untuk menyertakan spasi di dalam nilai variabel, apit nilainya memakai tanda kutip ganda. Ingat perbedaan sifat kedua tanda kutip di Bash berikut:
     </p>
 
     <ul>
-      <li><strong>Tanda kutip ganda (<code>"..."</code>)</strong> bersifat "lemah" (<em>weak</em>): shell tetap melakukan substitusi variabel di dalamnya.</li>
-      <li><strong>Tanda kutip tunggal (<code>'...'</code>)</strong> bersifat "kuat" (<em>strong</em>): mencegah seluruh substitusi sehingga semua karakter dicetak persis apa adanya (literal).</li>
+      <li><strong>Tanda kutip ganda (<code>"..."</code>):</strong> Bersifat lemah (<em>weak</em>) karena tetap mengizinkan substitusi variabel di dalamnya.</li>
+      <li><strong>Tanda kutip tunggal (<code>'...'</code>):</strong> Bersifat kuat (<em>strong</em>) karena mencegah semua substitusi dan mencetak teks apa adanya secara literal.</li>
     </ul>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -268,16 +255,51 @@ echo 'Hello $username!'</code></pre>
     <pre><code class="language-output">Hello Carol Smith!
 Hello $username!</code></pre>
 
-    <h2>C.3.3. Membaca Input Pengguna dengan read</h2>
+    <div class="misconception-box">
+      <p class="misconception-title">Waspadai Miskonsepsi: Spasi di Sekitar Tanda Sama Dengan (=)</p>
+      <p>
+        Banyak orang mengira penulisan <code>username = Carol</code> memakai spasi di sekitar tanda <code>=</code> sama sahnya seperti di bahasa pemrograman lain. Padahal Bash menolak baris itu sebagai galat perintah, karena spasi membuat shell menafsirkan kata pertama (<code>username</code>) sebagai nama perintah alih-alih penugasan variabel.
+      </p>
+    </div>
 
-    <p>
-      Skrip sering kali perlu berinteraksi dengan pengguna—misalnya meminta nilai konfigurasi, pilihan konfirmasi, atau nama file. Perintah <code>read</code> menerima ketikan dari keyboard dan menyimpannya ke dalam sebuah variabel dengan sintaks umum:
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Variabel Shell Bawaan dan Variabel yang Diekspor</p>
+      <p>
+        Saat sesi shell dimulai, beberapa <em>shell variables</em> seperti <code>PATH</code> sudah tersedia untuk mengatur cara kerja perintah. Sebagian variabel dapat diekspor (<em>exported</em>) agar diwariskan ke lingkungan proses lain, sementara variabel lokal biasa tidak diekspor secara bawaan.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian C.3.2</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Perbaiki baris berikut agar sah di Bash: <code>kota = Bandung Barat</code>.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Jika <code>user="alice"</code>, apa perbedaan keluaran <code>echo "$user_log"</code> dengan <code>echo "${user}_log"</code>?</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa <code>echo 'Hello $username!'</code> tidak menampilkan isi variabel <code>username</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>kota="Bandung Barat"</code> (tanpa spasi di sekitar <code>=</code>, dan diapit tanda kutip ganda).</li>
+            <li><code>echo "$user_log"</code> mencetak baris kosong karena variabel <code>user_log</code> tidak ada, sedangkan <code>echo "${user}_log"</code> mencetak <code>alice_log</code>.</li>
+            <li>Karena tanda kutip tunggal bersifat kuat (<em>strong</em>) dan mematikan seluruh substitusi variabel.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Sejauh ini, nilai variabel selalu ditulis langsung di dalam skrip. Dua subbagian berikutnya mengajarkan cara menerima masukan dinamis dari pengguna saat skrip dijalankan.
     </p>
 
-    <pre><code class="language-bash">read &lt;variable&gt;</code></pre>
+    <h2>C.3.3. Mengambil Masukan Interaktif Pengguna dengan Perintah read</h2>
 
     <p>
-      Berikut contoh skrip <code>hello.sh</code> yang menampilkan pertanyaan (<code>echo -n</code> agar kursor tidak pindah baris) lalu membaca nama dari keyboard:
+      Skrip administrasi sering perlu meminta nilai konfigurasi, pilihan konfirmasi, atau nama berkas langsung dari pengguna. Perintah <strong><code>read</code></strong> membaca teks yang diketik melalui papan ketik lalu menyimpannya ke dalam variabel dengan bentuk umum <code>read &lt;variable&gt;</code>.
+    </p>
+
+    <p>
+      Contoh skrip <code>hello.sh</code> berikut menggunakan <code>echo -n</code> (agar kursor tetap di baris yang sama) lalu memanggil <code>read name</code> untuk menangkap jawaban pengguna.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -292,7 +314,7 @@ echo "Hello $name"</code></pre>
 Hello Carol</code></pre>
 
     <p>
-      Kita bisa meringkas dua baris tersebut dengan opsi <code>-p</code> pada <code>read</code> untuk menampilkan teks <em>prompt</em> secara langsung (contoh <code>age.sh</code>):
+      Anda dapat meringkas dua baris tersebut memakai opsi <code>-p</code> pada <code>read</code> untuk menampilkan teks pertanyaan (<em>prompt</em>) sekaligus membaca jawabannya, seperti pada skrip <code>age.sh</code> berikut.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -305,42 +327,47 @@ echo "You are $age years old."</code></pre>
     <pre><code class="language-output">Enter your age: 25
 You are 25 years old.</code></pre>
 
-    <p>
-      Jika Anda memanggil <code>read</code> tanpa menyebutkan nama variabel, masukan pengguna otomatis disimpan ke dalam variabel bawaan bernama <code>REPLY</code> (contoh <code>answer.sh</code>):
-    </p>
-
-    <pre><code class="language-bash">#!/bin/bash
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Variabel Bawaan REPLY pada read</p>
+      <p>
+        Jika Anda menjalankan <code>read</code> tanpa menyebutkan nama variabel tujuan, Bash menyimpan masukan pengguna ke dalam variabel khusus bernama <code>REPLY</code>.
+      </p>
+      <pre><code class="language-bash">#!/bin/bash
 read -p "Continue? "
 echo "Your answer was: $REPLY"</code></pre>
-
-    <pre><code class="language-bash">$ ./answer.sh</code></pre>
-
-    <pre><code class="language-output">Continue? yes
+      <pre><code class="language-output">Continue? yes
 Your answer was: yes</code></pre>
+    </div>
 
-    <h2>C.3.4. Argumen Posisional ($1, $2, $#, dan $0)</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian C.3.3</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Ringkas dua baris berikut menjadi satu baris perintah <code>read</code>: <code>echo -n "Kota asal: "</code> dan <code>read kota</code>.</li>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Di variabel manakah masukan pengguna disimpan ketika kita menjalankan <code>read -p "Lanjut? "</code> tanpa menulis nama variabel?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>read -p "Kota asal: " kota</code></li>
+            <li>Di dalam variabel bawaan <code>REPLY</code> (diakses memakai <code>$REPLY</code>).</li>
+          </ol>
+        </div>
+      </details>
+    </div>
 
-    <p>
-      Sama seperti perintah Linux pada umumnya (misalnya <code>rm testfile</code> yang terdiri dari perintah <code>rm</code> dan argumen <code>testfile</code>), skrip kita juga dapat menerima argumen saat dipanggil agar perilakunya lebih fleksibel tanpa interaksi keyboard.
+    <p class="transition-note">
+      Perintah <code>read</code> cocok untuk interaksi langsung, tetapi banyak skrip perlu berjalan otomatis tanpa jeda papan ketik. Bagian berikutnya memperkenalkan argumen baris perintah.
     </p>
 
-    <h3>Mengirim Argumen ke Dalam Skrip ($1 hingga $9)</h3>
+    <h2>C.3.4. Mengirim Data Saat Eksekusi melalui Argumen Posisional ($0, $1–$9, dan $#)</h2>
 
     <p>
-      Variabel khusus <code>$1</code> menyimpan nilai argumen pertama, <code>$2</code> argumen kedua, dan seterusnya hingga argumen kesembilan (<code>$9</code>). Contoh berikut mengambil argumen pertama ke variabel <code>username</code>:
+      Pada utilitas inti Linux seperti <code>rm testfile</code>, kata <code>testfile</code> dikirim sebagai <strong>argumen</strong> (<em>argument</em>) tepat saat perintah dipanggil. Skrip Bash juga mampu menerima argumen langsung dari baris perintah melalui variabel khusus bernomor posisi (<em>positional parameters</em>).
     </p>
 
-    <pre><code class="language-bash">#!/bin/bash
-# This is our first comment. It is also good practice to comment all scripts.
-username="$1"
-echo "Hello $username!"</code></pre>
-
-    <pre><code class="language-bash">$ ./new_script.sh Carol</code></pre>
-
-    <pre><code class="language-output">Hello Carol!</code></pre>
-
     <p>
-      Sekarang kita perluas untuk menerima dua argumen sekaligus:
+      Variabel <code>$1</code> menampung argumen pertama, <code>$2</code> argumen kedua, dan seterusnya hingga <code>$9</code> (penanganan lebih dari sembilan argumen berada di luar cakupan bab ini). Perhatikan contoh satu dan dua argumen berikut.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -354,21 +381,20 @@ echo "Hello $username1 and $username2!"</code></pre>
     <pre><code class="language-output">Hello Carol and Dave!</code></pre>
 
     <p>
-      Hal yang perlu diperhatikan: jika pengguna lupa memberikan argumen kedua, Bash tidak mengeluarkan error—nilai <code>$2</code> sekadar menjadi kosong (<em>null</em>):
+      Jika pengguna melewatkan argumen kedua, Bash tidak memunculkan galat. Nilai <code>$2</code> menjadi kosong (<em>null</em>) sehingga teks tercetak terputus.
     </p>
 
     <pre><code class="language-bash">$ ./new_script.sh Carol</code></pre>
 
     <pre><code class="language-output">Hello Carol and !</code></pre>
 
-    <h3>Menghitung Jumlah Argumen ($#) dan Mengakses Nama Skrip ($0)</h3>
+    <h3>Menghitung Jumlah Argumen ($#) dan Membaca Nama Skrip ($0)</h3>
 
     <p>
-      Untuk mengetahui berapa banyak argumen yang dikirimkan ke skrip, gunakan variabel khusus <code>$#</code>:
+      Untuk mengetahui jumlah argumen yang dikirim pengguna, gunakan variabel khusus <code>$#</code>. Sementara itu, variabel <code>$0</code> menyimpan nama yang dipakai untuk memanggil skrip sehingga sangat berguna untuk menampilkan petunjuk pemakaian.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
-# This is our first comment. It is also good practice to comment all scripts.
 username="$1"
 echo "Hello $username!"
 echo "Number of arguments: $#."</code></pre>
@@ -379,15 +405,11 @@ echo "Number of arguments: $#."</code></pre>
 Number of arguments: 2.</code></pre>
 
     <p>
-      Sementara itu, variabel khusus <code>$0</code> menyimpan nama yang digunakan untuk memanggil skrip tersebut. Variabel ini lazim dimanfaatkan untuk menampilkan pesan bantuan (<em>usage</em>) atau log:
+      Nilai <code>$0</code> berubah mengikuti cara Anda memanggil skrip tersebut. Perhatikan perbedaan pemanggilan <code>./hello.sh</code> dengan <code>bash hello.sh</code> berikut.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
 echo "This script is: $0"</code></pre>
-
-    <p>
-      Perhatikan bahwa nilai <code>$0</code> menyesuaikan cara kita menjalankan skrip:
-    </p>
 
     <pre><code class="language-bash">$ ./hello.sh</code></pre>
 
@@ -397,16 +419,115 @@ echo "This script is: $0"</code></pre>
 
     <pre><code class="language-output">This script is: hello.sh</code></pre>
 
-    <h2>C.3.5. Logika Kondisional (if / else / fi)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Variabel Khusus</th>
+          <th>Isi yang Disimpan</th>
+          <th>Contoh pada <code>./skrip.sh Carol Dave</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>$0</code></td>
+          <td>Nama yang dipakai untuk memanggil skrip</td>
+          <td><code>./skrip.sh</code></td>
+        </tr>
+        <tr>
+          <td><code>$1</code>, <code>$2</code>, ..., <code>$9</code></td>
+          <td>Nilai argumen posisional ke-1 hingga ke-9</td>
+          <td><code>$1</code> = <code>Carol</code>, <code>$2</code> = <code>Dave</code></td>
+        </tr>
+        <tr>
+          <td><code>$#</code></td>
+          <td>Jumlah total argumen yang diteruskan ke skrip</td>
+          <td><code>2</code></td>
+        </tr>
+      </tbody>
+    </table>
 
-    <p>
-      Agar skrip mampu mengambil keputusan berdasarkan kondisi tertentu, kita memakai percabangan <code>if</code>. Secara konsep logikanya sama seperti di bahasa pemrograman lain, tetapi sintaks Bash memiliki aturan penulisan tersendiri yang perlu diperhatikan baik-baik.
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 350" role="img" aria-label="Diagram anatomi skrip Bash menunjukkan shebang, komentar, pemetaan $0 $1 $2 $#, dan struktur percabangan if else fi">
+        <rect x="1" y="1" width="718" height="348" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="20" y="26" fill="var(--text-heading)" font-size="12" font-weight="600">ANATOMI SKRIP BASH &amp; PEMETAAN ARGUMEN POSISIONAL</text>
+
+        <!-- Invocation Bar -->
+        <rect x="20" y="42" width="680" height="72" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+        <text x="34" y="61" fill="var(--text-muted)" font-size="10.5">Pemanggilan di terminal:</text>
+
+        <rect x="34" y="70" width="136" height="28" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="50" y="88" fill="var(--accent)" font-size="11" font-weight="600">./skrip.sh</text>
+
+        <rect x="184" y="70" width="96" height="28" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.5" />
+        <text x="212" y="88" fill="var(--col-green)" font-size="11" font-weight="600">Carol</text>
+
+        <rect x="294" y="70" width="96" height="28" rx="3" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.5" />
+        <text x="326" y="88" fill="var(--col-yellow)" font-size="11" font-weight="600">Dave</text>
+
+        <rect x="424" y="54" width="260" height="48" rx="4" fill="var(--bg-editor)" stroke="var(--col-purple)" />
+        <text x="438" y="73" fill="var(--col-purple)" font-size="10.5" font-weight="600">$0 = "./skrip.sh" | $# = 2</text>
+        <text x="438" y="91" fill="var(--text-primary)" font-size="10.5">$1 = "Carol"      | $2 = "Dave"</text>
+
+        <!-- Code Panel Left -->
+        <rect x="20" y="130" width="386" height="202" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" />
+        <text x="34" y="158" fill="var(--col-purple)" font-size="11.5" font-weight="600">#!/bin/bash</text>
+        <text x="34" y="184" fill="var(--text-muted)" font-size="11"># Memeriksa argumen pertama</text>
+        <text x="34" y="212" fill="var(--accent)" font-size="11.5" font-weight="600">if [ "$1" = "Carol" ]; then</text>
+        <text x="34" y="240" fill="var(--col-green)" font-size="11.5">  echo "Halo $1 ($# argumen)"</text>
+        <text x="34" y="266" fill="var(--accent)" font-size="11.5" font-weight="600">else</text>
+        <text x="34" y="292" fill="var(--col-yellow)" font-size="11.5">  echo "Penggunaan: $0 Carol"</text>
+        <text x="34" y="318" fill="var(--accent)" font-size="11.5" font-weight="600">fi</text>
+
+        <!-- Pointer Lines -->
+        <line x1="406" y1="154" x2="432" y2="154" stroke="var(--col-purple)" stroke-width="1.2" />
+        <line x1="406" y1="180" x2="432" y2="180" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="406" y1="208" x2="432" y2="208" stroke="var(--accent)" stroke-width="1.2" />
+        <line x1="406" y1="236" x2="432" y2="236" stroke="var(--col-green)" stroke-width="1.2" />
+        <line x1="406" y1="278" x2="432" y2="278" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <line x1="406" y1="314" x2="432" y2="314" stroke="var(--accent)" stroke-width="1.2" />
+
+        <!-- Right Annotations -->
+        <text x="440" y="158" fill="var(--col-purple)" font-size="10.5" font-weight="600">1. Shebang: tentukan interpreter</text>
+        <text x="440" y="184" fill="var(--text-muted)" font-size="10.5">2. Komentar: catatan, diabaikan</text>
+        <text x="440" y="212" fill="var(--accent)" font-size="10.5" font-weight="600">3. Uji kondisi: wajib spasi di [ ]</text>
+        <text x="440" y="240" fill="var(--col-green)" font-size="10.5" font-weight="600">4. Blok then: jalan bila benar</text>
+        <text x="440" y="282" fill="var(--col-yellow)" font-size="10.5" font-weight="600">5. Blok else: jalan bila salah</text>
+        <text x="440" y="318" fill="var(--accent)" font-size="10.5" font-weight="600">6. Penutup fi: akhiri blok if</text>
+      </svg>
+      <figcaption><strong>Gambar C.3.1.</strong> Anatomi lengkap skrip Bash yang memetakan <em>shebang</em>, argumen posisional (<code>$0</code>, <code>$1</code>, <code>$2</code>, <code>$#</code>), dan struktur blok kondisional <code>if / else / fi</code>.</figcaption>
+    </figure>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian C.3.4</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa yang terjadi jika sebuah skrip mencetak <code>$2</code>, tetapi pengguna hanya mengirim satu argumen saat memanggilnya?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Tentukan nilai <code>$0</code>, <code>$1</code>, dan <code>$#</code> saat Anda menjalankan perintah <code>bash cek.sh satu dua tiga</code>.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Shell tidak menampilkan galat; nilai <code>$2</code> diekspansi menjadi teks kosong (<em>null</em>).</li>
+            <li><code>$0</code> bernilai <code>cek.sh</code>, <code>$1</code> bernilai <code>satu</code>, dan <code>$#</code> bernilai <code>3</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Mengetahui isi <code>$1</code> dan jumlah <code>$#</code> baru bermanfaat penuh jika skrip mampu mengambil keputusan berbeda berdasarkan nilainya. Bagian terakhir membahas percabangan <code>if / else / fi</code>.
     </p>
 
-    <h3>Perbandingan Numerik</h3>
+    <h2>C.3.5. Mengambil Keputusan dengan Percabangan if, else, dan fi</h2>
 
     <p>
-      Perhatikan skrip <code>integer_script.sh</code> yang membandingkan apakah dua bilangan pada argumen <code>$1</code> dan <code>$2</code> bernilai sama:
+      Sering kali skrip harus menjalankan aksi berbeda tergantung data yang masuk, misalnya membandingkan dua angka dari argumen. Di Bash, <strong>logika kondisional</strong> (<em>conditional logic</em>) ditulis menggunakan blok yang dibuka dengan <code>if</code> dan ditutup dengan <code>fi</code> (kebalikan huruf dari <code>if</code>).
+    </p>
+
+    <h3>Perbandingan Numerik di Dalam Kurung Siku [ ]</h3>
+
+    <p>
+      Perhatikan skrip <code>integer_script.sh</code> berikut yang menguji apakah <code>$1</code> sama dengan <code>$2</code> memakai operator numerik <code>-eq</code>. Aksi saat syarat terpenuhi ditulis setelah <code>then</code>, sedangkan aksi alternatif ditulis setelah <code>else</code>.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -418,10 +539,6 @@ else
   echo "Those are different numbers."
 fi</code></pre>
 
-    <p>
-      Mari kita jalankan dengan dua pasang angka berbeda:
-    </p>
-
     <pre><code class="language-bash">$ ./integer_script.sh 347 347</code></pre>
 
     <pre><code class="language-output">Those are the same numbers.</code></pre>
@@ -430,25 +547,19 @@ fi</code></pre>
 
     <pre><code class="language-output">Those are different numbers.</code></pre>
 
-    <p>
-      Struktur percabangan Bash selalu dibuka dengan <code>if</code> dan ditutup dengan <code>fi</code> (kebalikan huruf dari <code>if</code>). Kondisi pengujian diletakkan di dalam kurung siku <code>[ ]</code>, aksi saat kondisi benar berada setelah <code>then</code>, dan aksi alternatif saat kondisi salah berada setelah <code>else</code>.
-    </p>
-
     <div class="callout warning">
       <p class="callout-title">Aturan Spasi Wajib di Dalam Kurung Siku [ ]</p>
       <p>
-        Pastikan selalu ada spasi setelah tanda <code>[</code> dan sebelum tanda <code>]</code> (misalnya <code>[ "$1" -eq "$2" ]</code>). Menghilangkan spasi di sekitar kurung siku akan langsung memicu syntax error saat skrip dijalankan.
+        Sertakan selalu spasi setelah tanda <code>[</code> dan sebelum tanda <code>]</code> (misalnya <code>[ "$1" -eq "$2" ]</code>). Menghilangkan spasi di sekitar kurung siku langsung menimbulkan galat sintaks saat skrip berjalan.
       </p>
     </div>
-
-    <p>
-      Operator <code>-eq</code> pada contoh tadi dipakai khusus untuk membandingkan angka. Berikut daftar lengkap operator perbandingan numerik di Bash:
-    </p>
 
     <table>
       <thead>
         <tr>
           <th>Operator Numerik</th>
+          <th>Arti Perbandingan</th>
+          <th>Operator String</th>
           <th>Arti Perbandingan</th>
         </tr>
       </thead>
@@ -456,43 +567,46 @@ fi</code></pre>
         <tr>
           <td><code>-eq</code></td>
           <td>Sama dengan (<em>equal to</em>)</td>
+          <td><code>=</code></td>
+          <td>String sama dengan</td>
         </tr>
         <tr>
           <td><code>-ne</code></td>
           <td>Tidak sama dengan (<em>not equal to</em>)</td>
+          <td><code>!=</code></td>
+          <td>String tidak sama dengan</td>
         </tr>
         <tr>
           <td><code>-gt</code></td>
           <td>Lebih besar dari (<em>greater than</em>)</td>
+          <td>—</td>
+          <td>Khusus bilangan bulat</td>
         </tr>
         <tr>
           <td><code>-ge</code></td>
-          <td>Lebih besar atau sama dengan (<em>greater than or equal to</em>)</td>
+          <td>Lebih besar atau sama dengan</td>
+          <td>—</td>
+          <td>Khusus bilangan bulat</td>
         </tr>
         <tr>
           <td><code>-lt</code></td>
           <td>Lebih kecil dari (<em>less than</em>)</td>
+          <td>—</td>
+          <td>Khusus bilangan bulat</td>
         </tr>
         <tr>
           <td><code>-le</code></td>
-          <td>Lebih kecil atau sama dengan (<em>less than or equal to</em>)</td>
+          <td>Lebih kecil atau sama dengan</td>
+          <td>—</td>
+          <td>Khusus bilangan bulat</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>Perbandingan String</h3>
+    <h3>Perbandingan String dan Penulisan Satu Baris dengan Titik Koma</h3>
 
     <p>
-      Untuk membandingkan teks (<em>string</em>), Bash menggunakan operator simbolik:
-    </p>
-
-    <ul>
-      <li><code>=</code> — sama dengan (<em>equal to</em>).</li>
-      <li><code>!=</code> — tidak sama dengan (<em>not equal to</em>).</li>
-    </ul>
-
-    <p>
-      Perhatikan contoh <code>string_script.sh</code> berikut. Anda juga bisa menuliskan <code>then</code> di baris yang sama dengan <code>if</code> asalkan dipisahkan tanda titik koma (<code>;</code>):
+      Untuk membandingkan teks (<em>string</em>), Bash memakai operator simbolik <code>=</code> dan <code>!=</code>. Anda juga dapat menulis <code>then</code> di baris yang sama dengan <code>if</code> asalkan dipisahkan tanda titik koma (<code>;</code>), seperti pada <code>string_script.sh</code>.
     </p>
 
     <pre><code class="language-bash">#!/bin/bash
@@ -511,21 +625,109 @@ fi</code></pre>
 
     <pre><code class="language-output">Hi Peter, it's good to see you.</code></pre>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure: Menulis Skrip Operasional yang Aman</p>
+    <div class="misconception-box">
+      <p class="misconception-title">Waspadai Miskonsepsi: Menukar Operator = dan -eq</p>
       <p>
-        Dalam pekerjaan infrastruktur sehari-hari—misalnya menulis skrip pengecekan layanan atau persiapan lingkungan server—tiga kebiasaan kecil dari bab ini mencegah banyak bug fatal: selalu sertakan <code>#!/bin/bash</code> di baris pertama, validasi jumlah argumen memakai <code>$#</code> dan tampilkan petunjuk pemakaian dengan <code>$0</code>, serta selalu apit variabel menggunakan tanda kutip ganda (<code>"$1"</code>) di dalam <code>[ ]</code> agar skrip tidak gagal ketika menerima argumen kosong atau path yang mengandung spasi.
+        Banyak orang mengira operator <code>=</code> dan <code>-eq</code> bebas dipertukarkan di dalam kurung siku <code>[ ]</code>. Padahal <code>=</code> membandingkan teks karakter demi karakter sedangkan <code>-eq</code> membandingkan nilai bilangan bulat, karena Bash memisahkan uji string dari uji numerik secara tegas.
       </p>
+    </div>
+
+    <div class="worked-example">
+      <div class="we-header">Worked Example Bertahap: Menyusun Percabangan if / else / fi</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap &amp; Alasan Langkah</span>
+        <p>
+          <strong>Kasus:</strong> Memeriksa apakah argumen pertama adalah nama <code>Carol</code> pada <code>string_script.sh</code>.
+        </p>
+        <pre><code class="language-bash">#!/bin/bash
+if [ "$1" = "Carol" ]; then
+  echo "Sweet Caroline, good times never seemed so good."
+else
+  echo "Hi $1, it's good to see you."
+fi</code></pre>
+        <ol>
+          <li><strong><code>#!/bin/bash</code>:</strong> Memastikan sistem mengeksekusi berkas memakai Bash.</li>
+          <li><strong><code>[ "$1" = "Carol" ]</code>:</strong> Mengapit <code>"$1"</code> dengan tanda kutip ganda agar aman bila argumen kosong atau berspasi, menyisipkan spasi di dalam kurung siku, dan memakai <code>=</code> untuk perbandingan teks.</li>
+          <li><strong><code>; then ... else ... fi</code>:</strong> Tanda <code>;</code> memisahkan uji kondisi dari <code>then</code> di baris sama, lalu <code>fi</code> menutup seluruh blok percabangan.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Contoh Ilustratif)</span>
+        <p>
+          Lengkapi bagian <code>____</code> agar skrip memeriksa apakah angka pada argumen pertama lebih besar dari <code>50</code>.
+        </p>
+        <pre><code class="language-bash">#!/bin/bash
+if [ "$1" ____ 50 ]; ____
+  echo "Lulus batas"
+else
+  echo "Di bawah batas"
+____</code></pre>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 2</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">#!/bin/bash
+if [ "$1" -gt 50 ]; then
+  echo "Lulus batas"
+else
+  echo "Di bawah batas"
+fi</code></pre>
+            <p>
+              Operator <code>-gt</code> menguji bilangan lebih besar dari 50, <code>then</code> membuka blok benar, dan <code>fi</code> menutup blok <code>if</code>.
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri (Contoh Ilustratif)</span>
+        <p>
+          Tulis skrip lengkap <code>cek_peran.sh</code> yang memeriksa apakah argumen pertama tidak sama dengan <code>"admin"</code>. Jika tidak sama, cetak <code>"Akses biasa"</code>; jika sama, cetak <code>"Akses admin"</code>.
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 3</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">#!/bin/bash
+if [ "$1" != "admin" ]; then
+  echo "Akses biasa"
+else
+  echo "Akses admin"
+fi</code></pre>
+            <p>
+              Operator <code>!=</code> dipakai karena yang dibandingkan adalah string (<code>"admin"</code>).
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian C.3.5</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa baris <code>if ["$1" -eq 10]; then</code> memicu galat sintaks di Bash?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Operator manakah yang tepat untuk menguji apakah bilangan <code>$1</code> lebih kecil atau sama dengan <code>100</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Apa keluaran <code>./string_script.sh carol</code> (huruf kecil semua)? Jelaskan alasannya.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Karena tidak ada spasi setelah tanda <code>[</code> dan sebelum tanda <code>]</code>.</li>
+            <li>Operator <code>-le</code> (<em>less than or equal to</em>), yaitu <code>[ "$1" -le 100 ]</code>.</li>
+            <li><code>Hi carol, it's good to see you.</code>, karena perbandingan string bersifat peka huruf besar-kecil sehingga <code>carol</code> tidak sama dengan <code>Carol</code>.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
     <div class="summary-box">
       <ul>
-        <li>Menulis <em>shell script</em> dasar dengan penanda <em>shebang</em> (<code>#!</code>) dan interpreter <code>/bin/bash</code>, serta memberikan izin eksekusi.</li>
-        <li>Mendefinisikan, menamai, dan memanggil variabel di dalam skrip beserta aturan tanda kutip ganda dan tunggal.</li>
-        <li>Mengirim dan mengakses argumen baris perintah (<code>$1</code>, <code>$2</code>, <code>$#</code>, <code>$0</code>) serta menerima masukan interaktif dengan <code>read</code>.</li>
-        <li>Menggunakan perintah <code>echo</code> untuk menampilkan teks maupun isi variabel.</li>
-        <li>Menerapkan percabangan <code>if</code> / <code>else</code> / <code>fi</code> untuk membandingkan nilai angka dan string.</li>
+        <li><strong>Fondasi skrip Bash:</strong> Sertakan <em>shebang</em> <code>#!/bin/bash</code> di baris pertama, beri izin eksekusi lewat <code>chmod +x</code>, lalu jalankan dengan <code>./nama_skrip</code> jika tidak berada di <code>PATH</code>.</li>
+        <li><strong>Variabel &amp; <em>quoting</em>:</strong> Tulis penugasan tanpa spasi di sekitar <code>=</code>, pakai <code>$var</code> atau <code>${var}</code> untuk substitusi, pilih kutip ganda agar substitusi aktif, atau kutip tunggal untuk teks literal.</li>
+        <li><strong>Masukan &amp; argumen:</strong> Gunakan <code>read -p</code> untuk masukan papan ketik, serta <code>$1</code>–<code>$9</code>, <code>$#</code>, dan <code>$0</code> untuk membaca argumen baris perintah.</li>
+        <li><strong>Logika kondisional:</strong> Gunakan <code>if [ ... ]; then ... else ... fi</code> dengan spasi wajib di dalam kurung siku, operator <code>-eq</code>–<code>-le</code> untuk angka, dan <code>=</code> / <code>!=</code> untuk string.</li>
       </ul>
     </div>
 
@@ -535,12 +737,12 @@ fi</code></pre>
     <div class="exercise-box">
       <ol>
         <li>
-          Apa penyebab umum munculnya pesan error berikut saat menjalankan sebuah skrip Bash (misalnya bernama <code>script_name</code>)? Sebutkan dua cara untuk mengatasinya.
+          Apa penyebab umum munculnya pesan galat berikut saat menjalankan skrip Bash bernama <code>script_name</code>? Sebutkan dua cara mengatasinya.
           <pre><code class="language-output">/bin/bash: script_name: command not found</code></pre>
         </li>
-        <li>Baris perintah manakah di dalam skrip Bash yang membuat variabel baru bernama <code>hometown</code> dan mengisinya dengan nilai <code>San Francisco</code>?</li>
+        <li>Baris manakah dalam skrip Bash yang membuat variabel baru bernama <code>hometown</code> dan mengisinya dengan nilai <code>San Francisco</code>?</li>
         <li>
-          Perhatikan file teks <code>myscript.sh</code> berikut:
+          Perhatikan berkas teks <code>myscript.sh</code> berikut:
           <pre><code class="language-bash">#!/bin/bash
 number=$1
 if [ "$number" -ge 10 ]; then
@@ -548,7 +750,7 @@ if [ "$number" -ge 10 ]; then
 else
   echo "The number is less than 10."
 fi</code></pre>
-          <p>Perintah apa yang digunakan untuk membuat file tersebut dapat dieksekusi? Lalu, apa output dari kedua perintah berikut?</p>
+          <p>Perintah apa yang membuat berkas tersebut dapat dieksekusi? Lalu, apa keluaran kedua perintah berikut?</p>
           <pre><code class="language-bash">$ ./myscript.sh 7
 $ ./myscript.sh 10</code></pre>
         </li>
@@ -561,18 +763,17 @@ $ ./myscript.sh 10</code></pre>
         <ol>
           <li>
             <p>
-              Direktori tempat file <code>script_name</code> berada tidak terdaftar di dalam variabel lingkungan <code>PATH</code>. Dua cara mengatasinya adalah menambahkan direktori tersebut ke variabel <code>PATH</code>, atau menjalankan skrip dari direktorinya dengan awalan <code>./</code>:
+              Direktori tempat <code>script_name</code> berada tidak terdaftar dalam variabel lingkungan <code>PATH</code>. Anda dapat menambahkan direktori tersebut ke <code>PATH</code> atau menjalankannya dengan awalan <code>./</code>:
             </p>
             <pre><code class="language-bash">$ ./script_name</code></pre>
           </li>
           <li>
             <pre><code class="language-bash">hometown="San Francisco"</code></pre>
-            <p>Karena nilainya mengandung spasi, tanda kutip ganda wajib digunakan dan tidak boleh ada spasi di sekitar tanda <code>=</code>.</p>
           </li>
           <li>
-            <p>Buat file dapat dieksekusi dengan:</p>
+            <p>Ubah berkas menjadi dapat dieksekusi dengan:</p>
             <pre><code class="language-bash">$ chmod +x myscript.sh</code></pre>
-            <p>Output untuk masing-masing perintah:</p>
+            <p>Keluaran untuk masing-masing perintah:</p>
             <pre><code class="language-bash">$ ./myscript.sh 7</code></pre>
             <pre><code class="language-output">The number is less than 10.</code></pre>
             <pre><code class="language-bash">$ ./myscript.sh 10</code></pre>
@@ -585,9 +786,9 @@ $ ./myscript.sh 10</code></pre>
     <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
     <div class="exercise-box">
       <ol>
-        <li>Buat skrip bernama <code>reverse.sh</code> yang memeriksa apakah tepat dua argumen diberikan. Jika ya, cetak argumen kedua diikuti argumen pertama dipisahkan oleh spasi. Jika tidak, cetak pesan cara pemakaian (<em>usage message</em>) lalu keluar dengan status <code>1</code>.</li>
-        <li>Buat skrip singkat yang menerima sebuah argumen. Jika argumen diberikan, periksa apakah argumen tersebut sama dengan path direktori kerja saat ini. Jika sama, cetak <code>yes</code>; jika tidak, cetak <code>no</code>.</li>
-        <li>Buat skrip yang memeriksa apakah file bernama <code>data.txt</code> ada. Jika file tersebut ada, tampilkan isinya; jika tidak ada, cetak pesan yang menyatakan file tidak ditemukan.</li>
+        <li>Buat skrip bernama <code>reverse.sh</code> yang memeriksa apakah tepat dua argumen diberikan. Jika ya, cetak argumen kedua diikuti argumen pertama berpemisah spasi; jika tidak, cetak pesan cara pemakaian dan keluar dengan status <code>1</code>.</li>
+        <li>Buat skrip singkat yang menerima satu argumen. Jika argumen diberikan, periksa apakah argumen tersebut cocok dengan nama direktori kerja saat ini; jika cocok cetak <code>yes</code>, selain itu cetak <code>no</code>.</li>
+        <li>Buat skrip yang memeriksa apakah berkas <code>data.txt</code> ada. Jika ada, tampilkan isinya; jika tidak ada, cetak pesan bahwa berkas tidak ditemukan.</li>
       </ol>
     </div>
 
@@ -604,7 +805,7 @@ else
   echo "Usage: $0 argument1 argument2"
   exit 1
 fi</code></pre>
-            <p>Ubah menjadi <em>executable</em> lalu jalankan:</p>
+            <p>Beri izin eksekusi lalu jalankan:</p>
             <pre><code class="language-bash">$ chmod +x reverse.sh
 $ ./reverse.sh one two</code></pre>
             <pre><code class="language-output">two one</code></pre>
@@ -617,9 +818,12 @@ then
 else
   echo "no"
 fi</code></pre>
+            <p>
+              <span class="verify-tag">[PERLU VERIFIKASI: soal LPI meminta mencocokkan "nama direktori saat ini", tetapi kunci LPI membandingkan dengan $PWD (jalur absolut penuh), memakai operator == alih-alih = yang diajarkan pada materi utama, dan tidak mengecek keberadaan argumen secara terpisah]</span>
+            </p>
           </li>
           <li>
-            <p>Gunakan operator uji file <code>-f</code> untuk mengecek apakah <code>data.txt</code> ada dan berupa file reguler:</p>
+            <p>Operator uji berkas <code>-f</code> memeriksa apakah <code>data.txt</code> ada dan berupa berkas reguler:</p>
             <pre><code class="language-bash">#!/bin/bash
 if [ -f "data.txt" ]; then
   cat data.txt

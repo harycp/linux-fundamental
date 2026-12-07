@@ -17,26 +17,39 @@
     <h1>E.4. Direktori Khusus, File Sementara &amp; Link</h1>
 
     <p>
-      Di Linux, segala sesuatu diperlakukan sebagai file. Meski begitu, beberapa file dan direktori mendapat perlakuan khusus dari sistem operasi—baik karena tempat penyimpanannya (seperti direktori file sementara) maupun karena cara objek tersebut terhubung dengan struktur filesystem (seperti <em>hard link</em> dan <em>symbolic link</em>). Di bab penutup Topik E ini, kita akan melihat lokasi penyimpanannya, cara kerja izin khususnya, serta bagaimana membuat dan mengelola <em>link</em> dengan aman.
+      Di Linux, segala sesuatu diperlakukan sebagai berkas. Meski begitu, beberapa direktori dan berkas memperoleh perlakuan khusus dari sistem operasi. Perlakuan tersebut muncul karena lokasi penyimpanannya (seperti direktori berkas sementara) atau cara objek terhubung ke sistem berkas (seperti <em>hard link</em> dan <em>symbolic link</em>).
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 015.4)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 015.4)</h3>
       <ul>
-        <li>Memahami peran dan perilaku direktori file sementara menurut FHS 3.0: <code>/tmp/</code>, <code>/var/tmp/</code>, dan <code>/run/</code> (beserta <code>/var/run/</code>).</li>
-        <li>Memahami fungsi dan cara mengatur <em>sticky bit</em> pada direktori bersama (<code>chmod +t</code>, notasi 4 digit <code>1755</code>, <code>ls -ld</code>).</li>
-        <li>Memahami konsep <em>inode</em>, cara membuat dan mengelola <em>hard link</em> (<code>ln</code>) maupun <em>symbolic link</em> (<code>ln -s</code>, <code>ln -rs</code>), serta perbedaan nyata keduanya.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Membedakan fungsi serta kebijakan pembersihan saat <em>boot</em> pada tiga direktori berkas sementara menurut FHS 3.0 (<code>/tmp</code>, <code>/var/tmp</code>, dan <code>/run</code>).</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengaktifkan dan membaca izin khusus <em>sticky bit</em> pada direktori bersama memakai <code>chmod +t</code>, notasi empat digit (<code>1755</code>), serta keluaran <code>ls -ld</code> (<code>t</code> vs <code>T</code>).</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membuat, memeriksa, memindahkan, dan menghapus <em>hard link</em> (<code>ln</code>) maupun <em>symbolic link</em> (<code>ln -s</code>, <code>ln -rs</code>) dengan path relatif atau absolut.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mendiagnosis perbedaan perilaku <em>inode</em>, <em>link count</em>, <em>broken link</em>, lintas partisi, serta hak akses efektif antara <em>hard link</em> dan <em>symbolic link</em>.</li>
       </ul>
     </div>
 
-    <h2>E.4.1. Direktori File Sementara menurut FHS 3.0</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Mengapa FHS 3.0 memisahkan tiga direktori untuk berkas sementara (<code>/tmp</code>, <code>/var/tmp</code>, dan <code>/run</code>).</li>
+        <li>Bagaimana <em>sticky bit</em> mencegah pengguna menghapus berkas milik orang lain di direktori bersama.</li>
+        <li>Bagaimana konsep <em>inode</em> menjelaskan cara kerja dan batasan <em>hard link</em>.</li>
+        <li>Bagaimana <em>symbolic link</em> bekerja, termasuk aturan hak akses target serta jebakan path relatif dan solusi <code>ln -rs</code>.</li>
+        <li>Kapan perilaku <em>hard link</em> berbeda drastis dari <em>symbolic link</em>.</li>
+        <li>Rangkuman poin kunci serta latihan terpandu dan latihan eksplorasi LPI.</li>
+      </ol>
+    </div>
+
+    <h2>E.4.1. Mengapa FHS 3.0 Memisahkan Tiga Direktori untuk Berkas Sementara</h2>
 
     <p>
-      <strong><em>Temporary files</em></strong> (file sementara) adalah file yang dipakai program untuk menyimpan data berumur pendek—misalnya data proses yang sedang berjalan, catatan <em>crash</em>, file sementara hasil <em>autosave</em>, file perantara saat konversi berkas, atau file <em>cache</em>.
+      Berbagai program sering membutuhkan ruang penyimpanan untuk data berumur pendek. Contohnya meliputi data proses berjalan, catatan kegagalan (<em>crash logs</em>), berkas simpan otomatis (<em>autosave</em>), berkas perantara konversi, dan berkas <em>cache</em>. Sebagian data itu perlu hilang saat komputer dinyalakan ulang, sedangkan sebagian lain harus bertahan melewati <em>reboot</em>.
     </p>
 
     <p>
-      <em>Filesystem Hierarchy Standard</em> (FHS) versi 3.0 mendefinisikan tiga lokasi standar untuk file sementara dengan perilaku pembersihan yang berbeda-beda:
+      <strong><em>Temporary files</em></strong> (berkas sementara) adalah berkas yang dipakai program untuk menyimpan data jangka pendek. Standar <strong><em>Filesystem Hierarchy Standard</em> (FHS) versi 3.0</strong> menetapkan tiga lokasi baku dengan kebijakan pembersihan saat <em>boot</em> yang berbeda. Tabel berikut merangkum ketiganya secara berdampingan.
     </p>
 
     <table>
@@ -50,68 +63,90 @@
       <tbody>
         <tr>
           <td><code>/tmp</code></td>
-          <td>Direkomendasikan dibersihkan saat boot (tidak wajib)</td>
-          <td>File sementara jangka pendek. Menurut FHS, program tidak boleh berasumsi file di <code>/tmp</code> akan tetap ada di antara dua kali eksekusi program.</td>
+          <td>Direkomendasikan dibersihkan (tidak wajib)</td>
+          <td>Berkas sementara jangka pendek; program tidak boleh berasumsi berkas bertahan di antara dua kali eksekusi.</td>
         </tr>
         <tr>
           <td><code>/var/tmp</code></td>
           <td><strong>Tidak boleh</strong> dibersihkan saat boot</td>
-          <td>File sementara yang perlu bertahan melewati proses <em>reboot</em> sistem.</td>
+          <td>Berkas sementara yang lazimnya perlu bertahan melewati proses <em>reboot</em> sistem.</td>
         </tr>
         <tr>
           <td><code>/run</code></td>
           <td><strong>Wajib</strong> dibersihkan saat boot</td>
-          <td>Data variabel <em>run-time</em> milik proses yang sedang aktif, seperti file <code>.pid</code> (program boleh membuat subdirektori di sini). Dahulu dilayani oleh <code>/var/run</code>, yang pada sebagian sistem kini berupa <em>symbolic link</em> ke <code>/run</code>.</td>
+          <td>Data variabel <em>run-time</em> milik proses aktif, seperti berkas <code>.pid</code> (program boleh membuat subdirektori di sini).</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Pada banyak sistem Linux modern, <code>/run</code> dipasang pada filesystem sementara di memori (<code>tmpfs</code>), sehingga seluruh isinya berada di RAM dan otomatis lenyap setiap kali mesin di-<em>reboot</em>:
+      Pada banyak sistem Linux modern, <code>/run</code> dipasang pada sistem berkas sementara di memori (<code>tmpfs</code>). Karena tersimpan di RAM, seluruh isi <code>/run</code> otomatis lenyap setiap kali mesin di-<em>reboot</em>:
     </p>
 
     <pre><code class="language-output">$ df -h /run
 Filesystem      Size  Used Avail Use% Mounted on
 tmpfs           764M  1.9M  763M   1% /run</code></pre>
 
-    <p>
-      Sebenarnya tidak ada aturan teknis yang melarang sebuah program menulis file sementara di lokasi lain, tetapi mengikuti konvensi FHS tetap menjadi praktik terbaik bagi pengembang maupun administrator sistem.
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <ul>
+        <li><strong>Relasi <code>/var/run</code> dan <code>/run</code>:</strong> Peran direktori <code>/run</code> dahulu dijalankan oleh <code>/var/run</code>; pada sebagian sistem modern, <code>/var/run</code> berupa <em>symbolic link</em> yang mengarah ke <code>/run</code>.</li>
+        <li><strong>Kepatuhan FHS:</strong> Tidak ada larangan teknis bagi program untuk menulis berkas sementara di lokasi lain, tetapi mengikuti konvensi FHS tetap menjadi praktik terbaik bagi pengembang.</li>
+      </ul>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.4.1</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Di antara <code>/tmp</code>, <code>/var/tmp</code>, dan <code>/run</code>, direktori mana yang tidak boleh dibersihkan saat <em>boot</em> dan direktori mana yang wajib dibersihkan?</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa berkas di dalam <code>/run</code> yang memakai <code>tmpfs</code> tidak bertahan setelah komputer di-<em>reboot</em>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Direktori <code>/var/tmp</code> tidak boleh dibersihkan saat <em>boot</em>, sedangkan <code>/run</code> wajib dibersihkan saat <em>boot</em>.</li>
+            <li>Karena <code>tmpfs</code> menyimpan seluruh datanya di memori (RAM), sehingga isinya otomatis hilang ketika mesin dimatikan atau di-<em>reboot</em>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Direktori sementara seperti <code>/tmp</code> dan <code>/var/tmp</code> dipakai bersama oleh semua akun; kondisi ini memunculkan tantangan perlindungan izin yang unik.
     </p>
 
-    <h2>E.4.2. Hak Akses Direktori Sementara &amp; <em>Sticky Bit</em></h2>
+    <h2>E.4.2. Bagaimana <em>Sticky Bit</em> Melindungi Berkas Pengguna di Direktori Bersama</h2>
 
     <p>
-      Menyediakan direktori sementara yang dipakai bersama seluruh pengguna menimbulkan tantangan tersendiri. Direktori seperti <code>/tmp</code> harus bersifat <em>world-writable</em> agar semua akun bisa membuat file di sana. Namun, jika semua orang bebas menulis di direktori tersebut, bagaimana sistem mencegah satu pengguna menghapus atau mengubah nama file milik pengguna lain?
+      Pada sistem <em>multi-user</em>, direktori bersama seperti <code>/tmp</code> harus bersifat <em>world-writable</em> agar semua pengguna dapat membuat berkas di sana. Padahal, izin tulis (<code>w</code>) pada direktori biasa mengizinkan siapa pun menghapus berkas di dalamnya. Tanpa perlindungan tambahan, satu pengguna dapat menghapus atau mengganti nama berkas milik pengguna lain.
     </p>
 
     <p>
-      Jawabannya adalah izin khusus bernama <strong><em>sticky bit</em></strong>. Ketika <em>sticky bit</em> aktif pada sebuah direktori, pengguna biasa tidak dapat menghapus atau mengganti nama file di dalam direktori tersebut kecuali ia sendiri adalah pemilik file itu (atau <code>root</code>). Demi keamanan, kernel Linux mengabaikan <em>sticky bit</em> apabila diterapkan pada file biasa.
+      Linux menyelesaikan masalah itu memakai izin khusus bernama <strong><em>sticky bit</em></strong>. Apabila <em>sticky bit</em> aktif pada sebuah direktori, pengguna biasa tidak dapat menghapus atau mengganti nama berkas di dalamnya kecuali ia sendiri pemilik berkas tersebut (atau <code>root</code>). Demi keamanan, kernel Linux mengabaikan <em>sticky bit</em> apabila dipasang pada berkas biasa.
     </p>
 
     <p>
-      Mari kita praktikkan cara mengaktifkannya dalam mode simbolik (<code>chmod +t</code>) maupun mode numerik 4 digit (digit paling depan bernilai <code>1</code> untuk <em>sticky bit</em>):
+      Anda dapat mengaktifkan <em>sticky bit</em> dalam mode simbolik memakai <code>chmod +t</code>, atau dalam mode numerik empat digit dengan angka <code>1</code> pada digit paling depan (misalnya <code>chmod 1755</code>). Amati praktik penerapannya pada dua direktori latihan berikut:
     </p>
 
     <pre><code class="language-output">$ mkdir ~/linux_essentials-015.4
 $ cd ~/linux_essentials-015.4
 $ mkdir Sample_Directory Another_Directory
 
-# Cek izin awal Sample_Directory
 $ ls -ld Sample_Directory
 drwxr-xr-x. 1 carol carol 0 May  2 17:08 Sample_Directory
 
-# Aktifkan sticky bit dengan mode simbolik (+t)
 $ chmod +t Sample_Directory
 $ ls -ld Sample_Directory
 drwxr-xr-t. 1 carol carol 0 May  2 17:08 Sample_Directory
 
-# Aktifkan sticky bit sekaligus izin 755 memakai notasi 4 digit (1755)
 $ chmod 1755 Another_Directory
 $ ls -ld Another_Directory
 drwxr-xr-t. 1 carol carol 0 May  2 17:08 Another_Directory/</code></pre>
 
     <p>
-      Sekarang bandingkan dengan izin bawaan <code>/tmp/</code> dan <code>/var/tmp/</code> pada sistem Linux:
+      Sekarang bandingkan dengan keluaran izin bawaan direktori <code>/tmp/</code> dan <code>/var/tmp/</code> di Linux:
     </p>
 
     <pre><code class="language-output">$ ls -ldh /tmp/ /var/tmp/
@@ -119,7 +154,7 @@ drwxrwxrwt. 16 root root  320 May  2 17:08 /tmp/
 drwxrwxrwt.  1 root root 1.8K May  2 17:08 /var/tmp/</code></pre>
 
     <p>
-      Perhatikan huruf <code>t</code> yang menggantikan <code>x</code> pada bagian izin <em>others</em>. Pada beberapa situasi, Anda mungkin melihat huruf besar <strong><code>T</code></strong> alih-alih <code>t</code> kecil:
+      Pada keluaran <code>ls -l</code>, <em>sticky bit</em> menggantikan posisi <code>x</code> pada izin <em>others</em> dengan huruf <code>t</code> atau <code>T</code>:
     </p>
 
     <ul>
@@ -127,27 +162,55 @@ drwxrwxrwt.  1 root root 1.8K May  2 17:08 /var/tmp/</code></pre>
       <li><strong><code>T</code> (huruf besar):</strong> <em>sticky bit</em> aktif, tetapi izin <em>execute</em> (<code>x</code>) untuk <em>others</em> <strong>tidak</strong> aktif.</li>
     </ul>
 
-    <h2>E.4.3. Memahami <em>Inode</em> dan <em>Hard Link</em></h2>
-
-    <p>
-      Linux mengenal jenis file khusus bernama <strong><em>link</em></strong> (tautan), yang terbagi menjadi dua macam: <strong><em>symbolic link</em></strong> (<em>soft link</em>) dan <strong><em>hard link</em></strong>. Sebelum membandingkan keduanya, pahami terlebih dahulu apa itu <em>inode</em>.
-    </p>
-
-    <div class="callout tip">
-      <p class="callout-title">Apa Itu Inode (Index Node)?</p>
-      <p>
-        <strong><em>Inode</em></strong> (singkatan dari <em>index node</em>) adalah struktur data di dalam filesystem yang menyimpan atribut sebuah objek (seperti file atau direktori)—antara lain hak akses, kepemilikan, jumlah tautan, dan lokasi blok disk tempat data objek tersebut tersimpan. Bayangkan <em>inode</em> sebagai satu entri indeks pada lemari arsip, sementara nama file adalah label penunjuk menuju nomor indeks tersebut.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.4.2</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan arti antara huruf <code>t</code> kecil dan <code>T</code> besar pada posisi izin <em>others</em> sebuah direktori?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Tuliskan perintah <code>chmod</code> dalam mode numerik empat digit untuk mengatur izin <code>755</code> sekaligus mengaktifkan <em>sticky bit</em> pada direktori <code>Another_Directory</code>.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Huruf <code>t</code> kecil menandakan <em>sticky bit</em> aktif bersama izin <code>x</code> untuk <em>others</em>, sedangkan <code>T</code> besar berarti <em>sticky bit</em> aktif tanpa izin <code>x</code> untuk <em>others</em>.</li>
+            <li><code>chmod 1755 Another_Directory</code>.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
-    <p>
-      <strong><em>Hard link</em></strong> pada dasarnya adalah <strong>nama kedua</strong> (nama tambahan) untuk file yang sama. Ia <em>bukan</em> salinan duplikat yang memakan ruang disk baru, melainkan entri tambahan di filesystem yang menunjuk langsung ke <strong><em>inode</em></strong> dan data yang persis sama di disk.
+    <p class="transition-note">
+      Selain direktori sementara berizin khusus, Linux memiliki berkas khusus bernama tautan (<em>link</em>) yang bertumpu pada cara sistem berkas memetakan nama berkas ke data di disk.
     </p>
 
-    <h3>Membuat dan Mengelola Hard Link dengan <code>ln</code></h3>
+    <h2>E.4.3. Bagaimana <em>Inode</em> Menjelaskan Cara Kerja <em>Hard Link</em></h2>
 
     <p>
-      Perintah untuk membuat <em>hard link</em> adalah <code>ln</code> dengan sintaks <code>ln &lt;target&gt; &lt;link_name&gt;</code>. File <code>&lt;target&gt;</code> harus sudah ada sebelumnya, dan path-nya boleh absolut maupun relatif. Jika <code>&lt;link_name&gt;</code> tidak ditulis, sistem membuat tautan dengan nama yang sama persis seperti target di direktori kerja saat ini:
+      Bayangkan Anda membuat tautan bernama <code>hardlink</code> dari berkas <code>target.txt</code>, lalu menghapus <code>target.txt</code>. Anehnya, isi berkas tetap utuh ketika dibuka melalui <code>hardlink</code> tanpa pernah memakai ruang disk dua kali lipat. Perilaku ini hanya dapat dipahami apabila kita mengenal <strong><em>inode</em></strong>.
+    </p>
+
+    <p>
+      <strong><em>Inode</em></strong> (<em>index node</em>) adalah struktur data pada sistem berkas yang menyimpan atribut suatu objek berkas atau direktori, seperti hak akses, kepemilikan, dan lokasi blok disk tempat datanya tersimpan. <span class="verify-tag">[PERLU VERIFIKASI: tip pada sumber asli LPI turut mencantumkan "filename" sebagai atribut di dalam inode; pada sistem berkas Unix/Linux umumnya, nama berkas disimpan di entri direktori yang memetakan nama ke nomor inode, bukan di dalam inode, sehingga beberapa hard link berbeda nama dapat merujuk satu inode yang sama]</span>
+    </p>
+
+    <p>
+      <strong><em>Hard link</em></strong> adalah nama tambahan (entri tambahan di sistem berkas) yang menunjuk langsung ke <em>inode</em> dan blok data yang sama di disk. Ia bukan salinan duplikat berkas. Semua nama yang terhubung ke <em>inode</em> tersebut berkedudukan setara sehingga perubahan isi lewat satu nama langsung terlihat pada nama lainnya.
+    </p>
+
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi Konseptual — Dua Jalan Menuju Satu Tujuan yang Sama</p>
+      <p>
+        Bayangkan blok data di disk sebagai satu tujuan (rumah), sementara <em>hard link</em> adalah dua jalan berbeda yang sama-sama berakhir di rumah tersebut. Menghapus satu nama berkas hanya berarti menutup satu jalan (menghapus satu entri penunjuk menuju <em>inode</em>). Selama jalan kedua masih terbuka, tujuan dan isinya tetap dapat dijangkau seperti biasa.
+      </p>
+      <div class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika Anda menautkan objek lintas partisi atau menunjuk sebuah direktori. Pada Linux, <em>hard link</em> hanya berlaku bagi berkas biasa yang berada pada sistem berkas yang sama.
+      </div>
+    </div>
+
+    <h3>Membuat dan Memeriksa Hard Link dengan <code>ln</code> dan <code>ls -i</code></h3>
+
+    <p>
+      Perintah untuk membuat <em>hard link</em> adalah <code>ln &lt;target&gt; &lt;link_name&gt;</code> dengan syarat berkas target sudah ada. Path target boleh absolut maupun relatif. Apabila <code>&lt;link_name&gt;</code> tidak ditulis, sistem membuat tautan bernama sama dengan target di direktori kerja saat ini:
     </p>
 
     <pre><code class="language-output">$ cd ~/linux_essentials-015.4/
@@ -156,18 +219,14 @@ $ echo "Hi there" &gt; target.txt
 # Membuat hard link bernama hardlink di Another_Directory/
 $ ln target.txt ~/linux_essentials-015.4/Another_Directory/hardlink
 
-# Membuat hard link tanpa menyebut link_name (nama otomatis mengikuti target.txt)
+# Tanpa link_name: nama tautan otomatis mengikuti target.txt
 $ cd ~/linux_essentials-015.4/Sample_Directory/
 $ ln ~/linux_essentials-015.4/target.txt
 $ ls
 target.txt</code></pre>
 
     <p>
-      Semua nama yang terhubung sebagai <em>hard link</em> berkedudukan setara. Jika Anda mengubah isi salah satu nama, isi nama lainnya ikut berubah karena keduanya merujuk ke data yang sama di disk. Jika salah satu nama dihapus, nama lainnya tetap bekerja normal—sebab "menghapus" file sebenarnya hanya menghapus satu entri penunjuk menuju <em>inode</em>. Ibarat dua jalan menuju satu tujuan: meski satu jalan ditutup, tujuan tersebut masih bisa dicapai lewat jalan kedua.
-    </p>
-
-    <p>
-      Anda dapat membuktikan kesamaan <em>inode</em> menggunakan opsi <code>-i</code> pada <code>ls</code>:
+      Untuk membuktikan bahwa dua nama menunjuk <em>inode</em> identik, tampilkan nomor <em>inode</em> pada kolom pertama menggunakan opsi <code>-i</code> pada <code>ls</code>:
     </p>
 
     <pre><code class="language-output">$ cd ~/linux_essentials-015.4/
@@ -177,28 +236,49 @@ $ ls -li target.txt anotherhardlink
 3854 -rw-r--r--. 4 carol carol 9 May  2 17:17 target.txt</code></pre>
 
     <p>
-      Lihat dua angka penting di atas:
+      Amati dua angka kunci dari keluaran di atas. Pertama, kolom paling kiri menunjukkan nomor <em>inode</em> yang persis sama, yakni <code>3854</code>, sehingga tidak ada perbedaan antara "asli" dan "tautan". <span class="verify-tag">[PERLU VERIFIKASI: paragraf sumber asli LPI tepat setelah keluaran ini menyebut nama "hardlink" alih-alih "anotherhardlink" yang baru dibuat pada perintah ls -li]</span> Kedua, kolom tepat setelah izin menunjukkan <strong><em>link count</em></strong> bernilai <code>4</code> karena berkas mulai dari <code>1</code> (direktori mulai dari <code>2</code>), lalu setiap pembuatan <em>hard link</em> menambahkannya sebanyak 1.
     </p>
 
-    <ul>
-      <li><strong>Nomor <em>inode</em> (kolom paling kiri):</strong> baik <code>anotherhardlink</code> maupun <code>target.txt</code> sama-sama bernomor <code>3854</code>. Tidak ada cara membedakan mana yang "asli" dan mana yang "tautan", karena keduanya adalah objek yang sama.</li>
-      <li><strong><em>Link count</em> (kolom tepat setelah izin):</strong> bernilai <code>4</code> karena file biasa mulai dengan nilai <code>1</code> (direktori mulai dari <code>2</code>), lalu setiap pembuatan <em>hard link</em> (<code>hardlink</code>, <code>Sample_Directory/target.txt</code>, dan <code>anotherhardlink</code>) menambah nilainya sebanyak 1.</li>
-    </ul>
-
     <p>
-      Ada dua batasan utama pada <em>hard link</em>: Anda <strong>hanya bisa membuatnya untuk file biasa (tidak untuk direktori)</strong>, dan <strong>target beserta tautannya wajib berada pada filesystem yang sama</strong>. Karena diperlakukan seperti file biasa, <em>hard link</em> dapat dihapus dengan <code>rm</code> serta diganti nama atau dipindah ke mana pun dalam filesystem yang sama dengan <code>mv</code> tanpa pernah "rusak".
+      Terdapat dua batasan keras pada <em>hard link</em>: Anda <strong>hanya dapat membuatnya untuk berkas biasa (tidak untuk direktori)</strong>, dan <strong>target serta tautan wajib berada pada sistem berkas yang sama</strong>. Karena diperlakukan seperti berkas biasa, <em>hard link</em> dapat dihapus memakai <code>rm</code> serta diganti nama atau dipindah dengan <code>mv</code> tanpa pernah rusak.
     </p>
 
-    <h2>E.4.4. Bekerja dengan <em>Symbolic Link</em> (<code>ln -s</code>)</h2>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <p>
+        Meskipun <em>hard link</em> kini jarang dipakai sehari-hari dibandingkan <em>symbolic link</em>, fitur lama Unix dan Linux ini tetap penting dipahami oleh setiap pengguna agar mengerti konsep <em>inode</em> dan <em>link count</em>.
+      </p>
+    </div>
 
-    <p>
-      <strong><em>Symbolic link</em></strong> (atau <em>soft link</em>) jauh lebih sering dijumpai sehari-hari di Linux. Berbeda dari <em>hard link</em> yang menunjuk langsung ke <em>inode</em>, <em>symbolic link</em> hanya menyimpan <strong>path (alamat nama)</strong> menuju file atau direktori target. Apabila targetnya dihapus, <em>symbolic link</em> tetap ada tetapi tidak lagi berfungsi (<em>broken link</em>) karena menunjuk ke lokasi kosong.
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.4.3</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa <code>target.txt</code> dan <code>anotherhardlink</code> pada contoh di atas sama-sama memiliki <em>link count</em> bernilai <code>4</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Apa yang terjadi pada isi berkas apabila Anda menjalankan <code>rm target.txt</code> sementara <code>anotherhardlink</code> masih ada?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Berkas <code>target.txt</code> dimulai dengan <em>link count</em> <code>1</code>, lalu bertambah <code>3</code> karena tiga <em>hard link</em> baru (<code>Another_Directory/hardlink</code>, <code>Sample_Directory/target.txt</code>, dan <code>anotherhardlink</code>) menunjuk <em>inode</em> yang sama.</li>
+            <li>Data tetap aman dan masih dapat diakses lewat <code>anotherhardlink</code> karena masih ada entri aktif yang menunjuk ke <em>inode</em> tersebut (<em>link count</em> turun 1).</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Karena <em>hard link</em> tidak dapat menautkan direktori maupun melintasi partisi, Linux menyediakan jenis tautan kedua yang jauh lebih fleksibel dan populer.
     </p>
 
-    <h3>Membuat Symbolic Link ke File dan Direktori</h3>
+    <h2>E.4.4. Bagaimana <em>Symbolic Link</em> Bekerja, Termasuk Jebakan Path Relatif dan <code>ln -rs</code></h2>
 
     <p>
-      Tambahkan opsi <code>-s</code> pada perintah <code>ln</code> dengan pola <code>ln -s &lt;target&gt; &lt;link_name&gt;</code>:
+      Dalam praktik sehari-hari, kita kerap perlu membuat pintasan menuju sebuah direktori atau menuju berkas pada partisi berbeda. Karena <em>hard link</em> tidak mampu melakukannya, Linux menyediakan <strong><em>symbolic link</em></strong> (<em>soft link</em>). Berbeda dari <em>hard link</em> yang menunjuk langsung ke <em>inode</em>, <em>symbolic link</em> adalah berkas kecil berisi <strong>alamat path (teks nama)</strong> menuju berkas atau direktori target.
+    </p>
+
+    <p>
+      Untuk membuat <em>symbolic link</em>, tambahkan opsi <code>-s</code> pada perintah <code>ln</code> dengan pola <code>ln -s &lt;target&gt; &lt;link_name&gt;</code>:
     </p>
 
     <pre><code class="language-output">$ ln -s softlink_target.txt softlink
@@ -207,11 +287,11 @@ lrwxrwxrwx. 1 carol carol 10 May  2 17:38 softlink -&gt; softlink_target.txt
 -rw-r--r--. 1 carol carol 14 May  2 17:37 softlink_target.txt</code></pre>
 
     <p>
-      Pada keluaran <code>ls -l</code>, <em>symbolic link</em> langsung dikenali dari dua tanda: huruf pertama <strong><code>l</code></strong> (<em>link</em>) dan tanda panah <strong><code>-&gt;</code></strong> yang memperlihatkan path targetnya. File <code>softlink</code> tidak menyimpan salinan data; saat program membukanya, sistem operasi otomatis mengikuti panah tersebut menuju <code>softlink_target.txt</code>.
+      Dua petunjuk langsung menandai <em>symbolic link</em> pada keluaran <code>ls -l</code>: karakter pertama <strong><code>l</code></strong> dan panah <strong><code>-&gt;</code></strong> diikuti path target. Saat program membuka <code>softlink</code>, sistem operasi otomatis mengikuti panah tersebut menuju <code>softlink_target.txt</code>. Namun, jika berkas target dihapus, tautan tetap ada tetapi berhenti berfungsi (<em>broken link</em>) karena menunjuk alamat kosong.
     </p>
 
     <p>
-      Keunggulan besar <em>symbolic link</em> adalah kemampuannya <strong>menunjuk file maupun direktori</strong>, sekaligus <strong>bisa melintasi filesystem atau partisi yang berbeda</strong>. Saat menunjuk direktori, Anda bisa masuk memakai <code>cd</code> seperti biasa, lalu membedakan <em>logical path</em> (<code>pwd</code>) dengan <em>physical path</em> target sebenarnya (<code>pwd -P</code>):
+      <em>Symbolic link</em> juga dapat menunjuk direktori serta melintasi sistem berkas atau partisi berbeda. Saat masuk ke tautan direktori memakai <code>cd</code>, perintah <code>pwd</code> menampilkan <strong><em>logical path</em></strong> (nama tautan), sedangkan <code>pwd -P</code> menampilkan <strong><em>physical path</em></strong> (lokasi target sebenarnya):
     </p>
 
     <pre><code class="language-output">$ ln -s mydocs mydocs_link
@@ -226,8 +306,10 @@ $ pwd
 $ pwd -P
 /home/carol/linux_essentials-015.4/mydocs</code></pre>
 
+    <h3>Hak Akses Efektif pada Symbolic Link</h3>
+
     <p>
-      Perlu diingat pula soal hak akses: <em>symbolic link</em> memang selalu tampil dengan izin <code>lrwxrwxrwx</code>, tetapi izin tersebut <strong>tidak menentukan akses sebenarnya</strong>. Sistem selalu memeriksa hak akses milik <strong>file atau direktori target</strong>:
+      Tampilan izin <code>lrwxrwxrwx</code> pada <em>symbolic link</em> sering mengecoh pemula. Izin tersebut tidak dipakai untuk mengontrol akses sebenarnya; sistem operasi selalu memeriksa hak akses milik <strong>berkas atau direktori target</strong>:
     </p>
 
     <pre><code class="language-output">$ chmod 444 softlink_target.txt
@@ -237,21 +319,28 @@ $ ls -l softlink_target.txt
 $ echo "Hello" &gt;&gt; softlink
 bash: softlink: Permission denied</code></pre>
 
-    <h3>Path Relatif, Path Absolut, dan Opsi <code>ln -rs</code></h3>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi 1 — Izin lrwxrwxrwx pada Symbolic Link</p>
+      <p>
+        Banyak orang mengira semua pengguna bebas menulis melalui <em>symbolic link</em> karena <code>ls -l</code> selalu menampilkan <code>lrwxrwxrwx</code>. Padahal akses sebenarnya ditentukan sepenuhnya oleh hak akses targetnya, karena sistem operasi mengecek izin berkas target saat mengikuti tautan tersebut.
+      </p>
+    </div>
+
+    <h3>Jebakan Path Relatif, Solusi <code>ln -rs</code>, dan Keamanan Path Absolut</h3>
 
     <p>
-      Sama seperti <em>hard link</em>, <em>symbolic link</em> dihapus memakai <code>rm</code> dan dipindah atau diganti nama memakai <code>mv</code>. Namun, perhatikan satu jebakan yang sangat sering terjadi saat memakai <strong>path relatif</strong>: <code>ln -s</code> menyimpan teks path target persis apa adanya, dan sistem akan menafsirkannya <strong>relatif terhadap direktori tempat symlink itu berada</strong>—bukan dari direktori kerja saat Anda mengetik perintah!
+      Sama seperti <em>hard link</em>, <em>symbolic link</em> dihapus dengan <code>rm</code> serta dipindah atau diganti nama dengan <code>mv</code>. Namun, perintah <code>ln -s</code> menyimpan teks path target persis seperti yang Anda ketik. Masalah muncul ketika kita memakai <strong>path relatif</strong> untuk membuat tautan di dalam subdirektori lain:
     </p>
 
     <pre><code class="language-output">$ mkdir -p project/config
 $ echo "setting=value" &gt; project/settings.conf
 
-# Berhasil: symlink berada di direktori saat ini, jadi project/settings.conf valid
+# Valid: tautan ada di direktori saat ini
 $ ln -s project/settings.conf manual_link.conf
 $ ls -l manual_link.conf
 lrwxrwxrwx. 1 carol carol 21 May  2 18:01 manual_link.conf -&gt; project/settings.conf
 
-# Gagal (broken link): symlink ada di dalam project/config/
+# Rusak (broken link): tautan berada di dalam project/config/
 $ ln -s project/settings.conf project/config/broken_link.conf
 $ cat project/config/broken_link.conf
 cat: project/config/broken_link.conf: No such file or directory
@@ -259,7 +348,7 @@ $ ls -l project/config/broken_link.conf
 lrwxrwxrwx 1 carol carol 21 May  2 18:05 project/config/broken_link.conf -&gt; project/settings.conf</code></pre>
 
     <p>
-      Mengapa <code>broken_link.conf</code> gagal? Karena dari posisi <code>project/config/</code>, sistem mencari <code>project/config/project/settings.conf</code> yang tentu tidak ada. Solusi praktisnya adalah menambahkan opsi <code>-r</code> bersama <code>-s</code> (<code>ln -rs</code>) agar <code>ln</code> otomatis menghitung path relatif yang tepat dari lokasi tautan menuju target:
+      Mengapa <code>broken_link.conf</code> gagal dibaca? Dari sudut pandang lokasi tautan di <code>project/config/</code>, sistem mencari <code>project/config/project/settings.conf</code> yang tidak ada. Tambahkan opsi <code>-r</code> bersama <code>-s</code> (<code>ln -rs</code>) agar <code>ln</code> otomatis menghitung path relatif yang benar dari lokasi tautan menuju target:
     </p>
 
     <pre><code class="language-output">$ ln -rs project/settings.conf project/config/working_link.conf
@@ -267,13 +356,162 @@ $ ls -l project/config/working_link.conf
 lrwxrwxrwx. 1 carol carol 16 May  2 18:08 working_link.conf -&gt; ../settings.conf</code></pre>
 
     <p>
-      Opsi <code>ln -rs</code> otomatis mengubah target menjadi <code>../settings.conf</code> ("naik satu direktori, lalu buka <code>settings.conf</code>"). Cara ini sangat cocok untuk struktur proyek atau paket perangkat lunak yang kelak mungkin disalin atau dipindah utuh bersama seluruh pohon direktorinya. Sebaliknya, jika Anda memakai <strong>path absolut</strong> (dimulai dari <code>/</code>), tautan akan selalu menemukan targetnya secara pasti dari lokasi mana pun symlink tersebut berada.
+      Tautan relatif buatan <code>ln -rs</code> (<code>../settings.conf</code>) sangat bermanfaat pada pohon direktori proyek atau paket perangkat lunak yang kelak dipindah bersama-sama. Sebaliknya, jika Anda memakai <strong>path absolut</strong> (dimulai dari <code>/</code>), sistem selalu menemukan target dengan pasti tanpa peduli di mana tautan diletakkan.
     </p>
 
-    <h2>E.4.5. Perbandingan Nyata <em>Hard Link</em> vs <em>Symbolic Link</em></h2>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi 2 — Titik Acuan Path Relatif pada ln -s</p>
+      <p>
+        Banyak orang mengira path relatif pada <code>ln -s</code> ditafsirkan dari direktori kerja tempat perintah dijalankan. Padahal path relatif selalu ditafsirkan dari direktori tempat <em>symbolic link</em> berada, karena sistem membaca alamat target relatif terhadap posisi tautan saat tautan dibuka.
+      </p>
+    </div>
+
+    <div class="worked-example">
+      <div class="we-header">Worked Example — Mendiagnosis dan Membuat Symbolic Link yang Tepat</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Dengan Alasan Tiap Langkah)</span>
+        <p>
+          <strong>Kasus:</strong> Anda berada di direktori induk di atas <code>project/</code>. Anda ingin membuat tautan relatif bernama <code>working_link.conf</code> di dalam <code>project/config/</code> yang menunjuk ke <code>project/settings.conf</code>.
+        </p>
+        <ol>
+          <li><strong>Hindari <code>ln -s</code> mentah:</strong> Mengetik <code>ln -s project/settings.conf project/config/working_link.conf</code> akan rusak. <em>Alasan:</em> Dari dalam <code>project/config/</code>, path tersebut dicari sebagai <code>project/config/project/settings.conf</code>.</li>
+          <li><strong>Gunakan <code>ln -rs</code>:</strong> Jalankan <code>ln -rs project/settings.conf project/config/working_link.conf</code>. <em>Alasan:</em> Opsi <code>-r</code> otomatis menghitung path relatif dari lokasi tautan, menghasilkan <code>working_link.conf -&gt; ../settings.conf</code> ("naik satu direktori, lalu buka <code>settings.conf</code>").</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded Example)</span>
+        <p>
+          <strong>Kasus (contoh ilustratif):</strong> Dari direktori <code>~</code>, terdapat berkas <code>app/data.conf</code> dan direktori <code>app/sub/</code>. Anda ingin membuat <em>symbolic link</em> relatif <code>app/sub/link.conf</code> menuju <code>app/data.conf</code> agar tetap valid bila folder <code>app/</code> dipindah utuh. Lengkapi perintah dan hasil panahnya:
+        </p>
+        <pre><code class="language-bash">$ ln ___ app/data.conf app/sub/link.conf
+# Keluaran ls -l pada app/sub/link.conf akan menunjukkan:
+# link.conf -&gt; ___</code></pre>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 2</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">$ ln -rs app/data.conf app/sub/link.conf
+# link.conf -&gt; ../data.conf</code></pre>
+            <p>Opsi <code>-rs</code> menghitung jalur relatif dari <code>app/sub/</code> menuju <code>app/data.conf</code> sehingga menghasilkan <code>../data.conf</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Kasus (contoh ilustratif):</strong> Anda berada di <code>~/kerja</code> dan ingin membuat <em>symbolic link</em> bernama <code>ref.txt</code> di <code>~/kerja/arsip/</code> menuju <code>/home/carol/dokumen.txt</code>. Pastikan tautan tetap bekerja meski <code>ref.txt</code> kelak dipindah ke direktori lain. Tuliskan perintahnya!
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 3</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">$ ln -s /home/carol/dokumen.txt ~/kerja/arsip/ref.txt</code></pre>
+            <p>Memakai path absolut (<code>/home/carol/dokumen.txt</code>) memastikan tautan selalu menemukan targetnya dari lokasi mana pun ia dipindahkan.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.4.4</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda berada di dalam direktori <em>symbolic link</em> <code>mydocs_link</code> yang menunjuk ke <code>mydocs</code>. Perintah apa yang menampilkan path fisik target aslinya?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa <code>ln -s project/settings.conf project/config/broken_link.conf</code> menghasilkan <em>broken link</em>, sedangkan <code>ln -rs</code> berhasil?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Perintah <code>pwd -P</code> (sedangkan <code>pwd</code> biasa menampilkan <em>logical path</em>).</li>
+            <li>Karena <code>ln -s</code> menyimpan teks <code>project/settings.conf</code> mentah sehingga dicari sebagai <code>project/config/project/settings.conf</code>, sedangkan <code>ln -rs</code> menghitung path relatif benar (<code>../settings.conf</code>) dari lokasi tautan.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah mempelajari mekanisme masing-masing tautan secara terpisah, mari bandingkan struktur internal dan konsekuensi praktis keduanya secara berdampingan.
+    </p>
+
+    <h2>E.4.5. Kapan Perilaku <em>Hard Link</em> Berbeda Drastis dari <em>Symbolic Link</em></h2>
 
     <p>
-      Agar tidak pernah tertukar saat ujian maupun saat bekerja di server, simpan rangkuman perbandingan langsung antara <em>hard link</em> dan <em>symbolic link</em> berikut ini:
+      Perbedaan mendasar antara kedua jenis tautan berasal dari apa yang mereka rujuk di tingkat sistem berkas. <em>Hard link</em> menunjuk langsung pada nomor <em>inode</em> yang sama, sedangkan <em>symbolic link</em> memiliki <em>inode</em> tersendiri yang hanya menyimpan teks alamat target. Diagram berikut memvisualisasikan perbedaan struktur tersebut.
+    </p>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 326" role="img" aria-label="Diagram perbandingan struktur inode antara hard link yang berbagi satu inode dan symbolic link yang memiliki inode terpisah menunjuk path target">
+        <defs>
+          <marker id="e4-arr-grn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+          <marker id="e4-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="e4-arr-pur" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-purple)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="326" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="25" fill="var(--text-heading)" font-size="13" font-weight="600">DIAGRAM INODE: HARD LINK (ln) VS SYMBOLIC LINK (ln -s)</text>
+
+        <!-- Panel A: Hard Link -->
+        <rect x="20" y="40" width="680" height="130" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="34" y="60" fill="var(--col-green)" font-size="11.5" font-weight="600">A. HARD LINK — Dua Nama Menuju Satu Inode yang Sama (Filesystem Sama)</text>
+
+        <rect x="36" y="72" width="150" height="34" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="111" y="93" text-anchor="middle" fill="var(--text-primary)" font-size="11">target.txt</text>
+
+        <rect x="36" y="114" width="150" height="34" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="111" y="135" text-anchor="middle" fill="var(--text-primary)" font-size="11">anotherhardlink</text>
+
+        <rect x="262" y="76" width="180" height="68" rx="4" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="352" y="96" text-anchor="middle" fill="var(--col-green)" font-size="11.5" font-weight="600">Inode #3854 (Sama)</text>
+        <text x="352" y="113" text-anchor="middle" fill="var(--text-primary)" font-size="10">Link count: 2+</text>
+        <text x="352" y="129" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Izin, owner, alamat blok</text>
+
+        <rect x="516" y="84" width="168" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="600" y="106" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="600">Blok Data di Disk</text>
+        <text x="600" y="123" text-anchor="middle" fill="var(--text-primary)" font-size="10">"Hi there"</text>
+
+        <line x1="186" y1="89" x2="258" y2="102" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e4-arr-grn)" />
+        <line x1="186" y1="131" x2="258" y2="118" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e4-arr-grn)" />
+        <line x1="442" y1="110" x2="512" y2="110" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e4-arr-acc)" />
+        <text x="36" y="162" fill="var(--text-muted)" font-size="9.5">Jika satu nama dihapus, nama lain tetap berfungsi normal selama link count &gt;= 1.</text>
+
+        <!-- Panel B: Symbolic Link -->
+        <rect x="20" y="184" width="680" height="128" rx="5" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="34" y="204" fill="var(--col-purple)" font-size="11.5" font-weight="600">B. SYMBOLIC / SOFT LINK — Inode Sendiri Menyimpan Path Target (Bisa Lintas Partisi)</text>
+
+        <rect x="32" y="218" width="164" height="64" rx="4" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="114" y="236" text-anchor="middle" fill="var(--col-purple)" font-size="11" font-weight="600">softlink</text>
+        <text x="114" y="252" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Inode #3877 (terpisah)</text>
+        <text x="114" y="268" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">-&gt; softlink_target.txt</text>
+
+        <rect x="232" y="224" width="152" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="308" y="246" text-anchor="middle" fill="var(--col-yellow)" font-size="10.5" font-weight="600">softlink_target.txt</text>
+        <text x="308" y="263" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(Nama di direktori)</text>
+
+        <rect x="418" y="224" width="124" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="480" y="246" text-anchor="middle" fill="var(--col-green)" font-size="11" font-weight="600">Inode #3855</text>
+        <text x="480" y="263" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Link count: 1</text>
+
+        <rect x="576" y="224" width="112" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="632" y="246" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">Blok Data</text>
+        <text x="632" y="263" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Isi Target</text>
+
+        <line x1="196" y1="250" x2="228" y2="250" stroke="var(--col-purple)" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#e4-arr-pur)" />
+        <line x1="384" y1="250" x2="414" y2="250" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e4-arr-grn)" />
+        <line x1="542" y1="250" x2="572" y2="250" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e4-arr-acc)" />
+
+        <text x="34" y="302" fill="var(--col-red)" font-size="9.5">Jika softlink_target.txt dihapus -&gt; softlink berhenti bekerja (BROKEN LINK) karena nama target hilang.</text>
+      </svg>
+      <figcaption><strong>Gambar E.4.1.</strong> Perbandingan struktur <em>hard link</em> yang merujuk langsung ke satu <em>inode</em> yang sama versus <em>symbolic link</em> yang menyimpan path menuju nama target.</figcaption>
+    </figure>
+
+    <p>
+      Tabel berikut merangkum delapan perbedaan kunci antara <em>hard link</em> dan <em>symbolic link</em> sebagai acuan cepat.
     </p>
 
     <table>
@@ -287,64 +525,74 @@ lrwxrwxrwx. 1 carol carol 16 May  2 18:08 working_link.conf -&gt; ../settings.co
       <tbody>
         <tr>
           <td><strong>Objek yang ditunjuk</strong></td>
-          <td>Langsung ke nomor <em>inode</em> (data di disk).</td>
-          <td>Path (alamat teks) milik file/direktori target.</td>
+          <td>Langsung menuju nomor <em>inode</em> (data di disk).</td>
+          <td>Teks path milik berkas atau direktori target.</td>
         </tr>
         <tr>
           <td><strong>Nomor <em>inode</em> (<code>ls -i</code>)</strong></td>
-          <td>Sama persis dengan target.</td>
+          <td>Identik dengan berkas target.</td>
           <td>Memiliki nomor <em>inode</em> sendiri (berbeda dari target).</td>
         </tr>
         <tr>
-          <td><strong>Pengaruh ke <em>link count</em></strong></td>
-          <td>Menambah <em>link count</em> (+1).</td>
+          <td><strong>Efek pada <em>link count</em></strong></td>
+          <td>Menaikkan <em>link count</em> (+1).</td>
           <td>Tidak mengubah <em>link count</em> target.</td>
         </tr>
         <tr>
-          <td><strong>Jika file target dihapus</strong></td>
-          <td>Tautan tetap bekerja normal dan data tetap aman selama masih ada minimal 1 tautan.</td>
-          <td>Tautan berhenti bekerja (<em>broken link</em>) karena path target sudah lenyap.</td>
+          <td><strong>Jika berkas target dihapus</strong></td>
+          <td>Tautan tetap berfungsi normal dan data tetap utuh selama masih ada tautan lain.</td>
+          <td>Tautan berhenti bekerja (<em>broken link</em>) karena path target hilang.</td>
         </tr>
         <tr>
           <td><strong>Menunjuk direktori</strong></td>
-          <td>Tidak bisa (khusus file biasa).</td>
-          <td>Bisa menunjuk file maupun direktori.</td>
+          <td>Tidak bisa (hanya berkas biasa).</td>
+          <td>Bisa menunjuk berkas maupun direktori.</td>
         </tr>
         <tr>
-          <td><strong>Lintas partisi / filesystem</strong></td>
-          <td>Tidak bisa (harus di filesystem yang sama).</td>
-          <td>Bisa melintasi partisi, disk, atau filesystem berbeda.</td>
+          <td><strong>Lintas partisi / sistem berkas</strong></td>
+          <td>Tidak bisa (harus pada sistem berkas yang sama).</td>
+          <td>Bisa melintasi partisi atau perangkat penyimpanan berbeda.</td>
         </tr>
         <tr>
           <td><strong>Tampilan <code>ls -l</code> &amp; izin</strong></td>
-          <td>Tampak seperti file biasa (<code>-</code>); berbagi izin yang sama dengan <em>inode</em> target.</td>
-          <td>Diawali <code>l</code> dan menampilkan <code>-&gt; target</code>; izin tampil <code>lrwxrwxrwx</code>, tetapi akses mengikuti izin target.</td>
+          <td>Tampil seperti berkas biasa (<code>-</code>); berbagi izin dari <em>inode</em> yang sama.</td>
+          <td>Diawali <code>l</code> dan menampilkan <code>-&gt; target</code>; akses efektif mengikuti izin target.</td>
         </tr>
         <tr>
-          <td><strong>Jika link dipindah (<code>mv</code>)</strong></td>
-          <td>Tetap aman dan berfungsi (selama di filesystem yang sama).</td>
-          <td>Berisiko rusak atau salah sasaran jika dibuat dengan path relatif; aman bila memakai path absolut.</td>
+          <td><strong>Jika tautan dipindah (<code>mv</code>)</strong></td>
+          <td>Tetap aman dan bekerja selama di sistem berkas yang sama.</td>
+          <td>Rentan rusak bila memakai path relatif; aman bila memakai path absolut.</td>
         </tr>
       </tbody>
     </table>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure: Sticky Bit, /run, dan Symlink di Server</p>
-      <p>
-        Ketiga konsep di bab ini muncul setiap hari di server Linux. <em>Sticky bit</em> pada <code>/tmp</code> dan <code>/var/tmp</code> menjaga agar layanan berbeda yang memakai ruang temporer bersama tidak saling menghapus berkas satu sama lain. Direktori <code>/run</code> (berbasis <code>tmpfs</code>) menjadi tempat pertama yang kerap diperiksa saat melacak file <code>.pid</code> atau socket daemon yang aktif. Sementara itu, <em>symbolic link</em> menjadi tulang punggung manajemen konfigurasi dan rilis aplikasi—misalnya mengaktifkan konfigurasi layanan dengan membuat symlink, atau mengarahkan symlink <code>current -&gt; release-v2</code> saat <em>deployment</em> agar pergantian versi berlangsung instan.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.4.5</p>
+      <ol>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Anda ingin membuat tautan di direktori <em>home</em> menuju direktori proyek pada flash drive eksternal. Jenis tautan apa yang harus dipilih dan sebutkan dua alasannya?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Bagaimana Anda membedakan apakah sebuah berkas memiliki <em>hard link</em> tambahan hanya dengan membaca keluaran <code>ls -l</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><strong><em>Symbolic link</em></strong> (<code>ln -s</code>), karena <em>hard link</em> tidak bisa menunjuk direktori dan tidak bisa melintasi sistem berkas/partisi yang berbeda.</li>
+            <li>Periksa kolom kedua (<em>link count</em>) tepat setelah string izin: berkas biasa tanpa <em>hard link</em> tambahan bernilai <code>1</code>, sedangkan nilai lebih dari <code>1</code> menunjukkan adanya <em>hard link</em> tambahan.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li>FHS 3.0 menetapkan tiga lokasi file sementara: <code>/tmp</code> (disarankan dibersihkan saat boot), <code>/var/tmp</code> (bertahan melewati <em>reboot</em>), dan <code>/run</code> (wajib dibersihkan saat boot, umumnya di <code>tmpfs</code>, penerus <code>/var/run</code>).</li>
-        <li>Direktori sementara bersama memakai izin khusus <em>sticky bit</em> (<code>chmod +t</code> atau mode 4 digit seperti <code>1755</code>, tampak sebagai huruf <code>t</code> atau <code>T</code> di posisi <em>others</em>) sehingga pengguna hanya bisa menghapus atau mengganti nama file miliknya sendiri.</li>
-        <li><em>Inode</em> adalah struktur indeks filesystem yang menyimpan atribut dan lokasi blok data sebuah file; nomornya dilihat melalui <code>ls -i</code>.</li>
-        <li><em>Hard link</em> (<code>ln</code>) adalah nama tambahan yang menunjuk ke <em>inode</em> yang sama, menaikkan <em>link count</em>, tidak bisa untuk direktori, dan wajib berada pada filesystem yang sama.</li>
-        <li><em>Symbolic link</em> (<code>ln -s</code>) menyimpan path target, dapat menunjuk direktori maupun melintasi filesystem, memakai hak akses target, dan akan rusak jika target dihapus.</li>
-        <li>Path relatif pada <em>symbolic link</em> selalu ditafsirkan dari lokasi symlink berada; gunakan <code>ln -rs</code> untuk menghitung path relatif otomatis atau gunakan path absolut agar tidak rusak saat dipindah.</li>
+        <li>FHS 3.0 menetapkan tiga lokasi berkas sementara: <code>/tmp</code> (disarankan bersih saat <em>boot</em>), <code>/var/tmp</code> (bertahan melewati <em>reboot</em>), dan <code>/run</code> (wajib bersih saat <em>boot</em>, lazimnya di <code>tmpfs</code>).</li>
+        <li>Direktori bersama seperti <code>/tmp</code> dan <code>/var/tmp</code> menerapkan <em>sticky bit</em> (<code>chmod +t</code> atau mode 4 digit seperti <code>1755</code>, tampak sebagai <code>t</code>/<code>T</code>) agar pengguna hanya boleh menghapus berkas miliknya sendiri.</li>
+        <li><em>Inode</em> adalah struktur indeks sistem berkas yang menyimpan atribut serta lokasi blok data; nomornya ditampilkan memakai <code>ls -i</code>.</li>
+        <li><em>Hard link</em> (<code>ln</code>) adalah nama tambahan ke <em>inode</em> yang sama, menaikkan <em>link count</em>, tidak berlaku untuk direktori, dan harus di sistem berkas yang sama.</li>
+        <li><em>Symbolic link</em> (<code>ln -s</code>) menyimpan path target, bisa menunjuk direktori maupun lintas partisi, memakai hak akses target, dan rusak bila target dihapus.</li>
+        <li>Path relatif pada <em>symbolic link</em> selalu ditafsirkan dari lokasi tautan; pakai <code>ln -rs</code> untuk path relatif otomatis atau path absolut agar aman saat dipindah.</li>
       </ul>
     </div>
 
@@ -354,11 +602,11 @@ lrwxrwxrwx. 1 carol carol 16 May  2 18:08 working_link.conf -&gt; ../settings.co
 
     <div class="exercise-box">
       <ol>
-        <li>Sebuah program perlu membuat file sementara sekali pakai yang tidak akan dibutuhkan lagi setelah program ditutup. Direktori manakah yang paling tepat untuk menyimpan file tersebut?</li>
+        <li>Sebuah program perlu membuat berkas sementara sekali pakai yang tidak akan dibutuhkan lagi setelah program ditutup. Direktori mana yang paling tepat untuk menyimpan berkas tersebut?</li>
         <li>Direktori sementara manakah yang <strong>wajib</strong> dibersihkan selama proses <em>boot</em>?</li>
         <li>Parameter mode simbolik apakah yang diberikan pada <code>chmod</code> untuk mengaktifkan <em>sticky bit</em> pada sebuah direktori?</li>
-        <li>Terdapat file bernama <code>document.txt</code> di dalam direktori <code>/home/carol/Documents</code>. Perintah apa yang membuat <em>symbolic link</em> bernama <code>text.txt</code> di direktori kerja saat ini yang menunjuk ke file tersebut?</li>
-        <li>Jelaskan perbedaan antara <em>hard link</em> terhadap sebuah file dengan salinan (<em>copy</em>) dari file tersebut.</li>
+        <li>Terdapat berkas bernama <code>document.txt</code> di dalam direktori <code>/home/carol/Documents</code>. Perintah apa yang membuat <em>symbolic link</em> bernama <code>text.txt</code> di direktori saat ini menuju berkas tersebut?</li>
+        <li>Jelaskan perbedaan antara <em>hard link</em> terhadap sebuah berkas dengan salinan (<em>copy</em>) dari berkas tersebut.</li>
       </ol>
     </div>
 
@@ -366,15 +614,15 @@ lrwxrwxrwx. 1 carol carol 16 May  2 18:08 working_link.conf -&gt; ../settings.co
       <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
       <div class="answer-content">
         <ol>
-          <li><code>/tmp/</code> — sesuai FHS, direktori ini diperuntukkan bagi file sementara yang tidak diasumsikan bertahan antar pemanggilan program.</li>
+          <li><code>/tmp/</code> — sesuai FHS, program tidak mengasumsikan berkas di lokasi ini bertahan antareksekusi.</li>
           <li><code>/run/</code> (atau pada sebagian sistem <code>/var/run/</code>).</li>
-          <li><code>+t</code> — simbol <em>sticky bit</em> pada mode simbolik adalah <code>t</code>, dan operator <code>+</code> digunakan untuk mengaktifkannya.</li>
+          <li><code>+t</code> — simbol <em>sticky bit</em> pada mode simbolik adalah <code>t</code>, dengan operator <code>+</code> untuk mengaktifkannya.</li>
           <li>
-            Gunakan <code>ln -s</code> dengan menyertakan path lengkap menuju file target:
+            Gunakan <code>ln -s</code> dengan path lengkap menuju berkas target:
             <pre><code class="language-bash">$ ln -s /home/carol/Documents/document.txt text.txt</code></pre>
           </li>
           <li>
-            <em>Hard link</em> hanyalah nama tambahan bagi file yang sama—baik tautan maupun file asalnya menunjuk ke <em>inode</em> dan data disk yang identik, sehingga perubahan isi melalui satu nama langsung terlihat pada nama lainnya. Sebaliknya, salinan (<em>copy</em>) adalah entitas yang sepenuhnya terpisah dan menempati ruang data berbeda di disk, sehingga perubahan pada salinan tidak memengaruhi file asli maupun sebaliknya.
+            <em>Hard link</em> hanyalah nama tambahan bagi berkas yang sama karena keduanya menunjuk data dan <em>inode</em> identik di disk, sehingga perubahan isi lewat satu nama terlihat pada nama lain. Sebaliknya, salinan (<em>copy</em>) adalah entitas terpisah di lokasi disk berbeda sehingga perubahan pada salah satunya tidak memengaruhi lainnya.
           </li>
         </ol>
       </div>
@@ -385,9 +633,11 @@ lrwxrwxrwx. 1 carol carol 16 May  2 18:08 working_link.conf -&gt; ../settings.co
     <div class="exercise-box">
       <ol>
         <li>
-          Bayangkan di dalam satu direktori Anda membuat file <code>original.txt</code>, lalu membuat <em>hard link</em> bernama <code>hard.txt</code> menuju file tersebut, dan sebuah <em>symbolic link</em> bernama <code>soft.txt</code> menuju <code>hard.txt</code>:
+          <p>
+            Anda membuat berkas <code>original.txt</code> di dalam satu direktori. Lalu, Anda membuat <em>hard link</em> <code>hard.txt</code> menuju berkas tersebut serta <em>symbolic link</em> <code>soft.txt</code> menuju <code>hard.txt</code>. <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI menuliskan "ln recipes.txt hard.txt", yang merupakan salah ketik dari "ln original.txt hard.txt" karena berkas yang baru dibuat pada baris sebelumnya adalah original.txt]</span>
+          </p>
           <pre><code class="language-output">$ touch original.txt
-$ ln original.txt hard.txt
+$ ln recipes.txt hard.txt
 $ ln -s hard.txt soft.txt
 
 $ ls -lhi
@@ -395,30 +645,36 @@ total 4.0K
 3876 -rw-r--r--. 2 carol carol  0 May  2 17:57 original.txt
 3876 -rw-r--r--. 2 carol carol  0 May  2 17:57 hard.txt
 3877 lrwxrwxrwx. 1 carol carol 12 May  2 17:57 soft.txt -&gt; hard.txt</code></pre>
-          Ingat bahwa <code>hard.txt</code> menunjuk ke <em>inode</em> yang sama dengan <code>original.txt</code>. Apa yang terjadi pada <em>symbolic link</em> <code>soft.txt</code> jika nama <code>hard.txt</code> dihapus? Mengapa?
+          <p>
+            Ingat bahwa <code>hard.txt</code> menunjuk <em>inode</em> yang sama dengan <code>original.txt</code>. Apa yang terjadi pada <em>symbolic link</em> <code>soft.txt</code> apabila nama <code>hard.txt</code> dihapus? Mengapa?
+          </p>
         </li>
         <li>
-          Misalkan Anda memasang flash drive pada <code>/media/youruser/FlashA</code>, lalu ingin membuat tautan bernama <code>foo.pdf</code> di <em>home directory</em> yang menunjuk ke <code>bar.pdf</code> di flash drive tersebut dengan perintah:
+          <p>
+            Misalkan flash drive Anda terpasang pada <code>/media/youruser/FlashA</code>. Anda ingin membuat tautan <code>foo.pdf</code> di direktori <em>home</em> menuju <code>bar.pdf</code> di root flash drive dengan perintah berikut:
+          </p>
           <pre><code class="language-bash">$ ln /media/youruser/FlashA/bar.pdf ~/foo.pdf</code></pre>
-          Apa yang akan terjadi dan mengapa?
+          <p>
+            Apa yang akan terjadi dan mengapa?
+          </p>
         </li>
         <li>
           Perhatikan keluaran <code>ls -lh</code> berikut:
           <pre><code class="language-output">-rw-r--r-- 4 carol carol  77K jun 17 17:25 document.txt</code></pre>
           <ul>
-            <li>Berapa banyak tautan tambahan yang menunjuk ke file <code>document.txt</code>?</li>
-            <li>Apakah tautan-tautan tersebut berupa <em>soft link</em> atau <em>hard link</em>?</li>
-            <li>Parameter <code>ls</code> apakah yang menampilkan nomor <em>inode</em> tiap file?</li>
+            <li>Berapa banyak tautan tambahan yang menunjuk ke berkas <code>document.txt</code>?</li>
+            <li>Apakah tautan tersebut berupa <em>soft link</em> atau <em>hard link</em>?</li>
+            <li>Parameter <code>ls</code> manakah yang menampilkan nomor <em>inode</em> tiap berkas?</li>
           </ul>
         </li>
         <li>
-          Misalkan terdapat dua file berikut:
+          Misalkan terdapat dua berkas berikut:
           <pre><code class="language-output">$ less ~/Documents/clients.txt
 John, Michael, Bob
 
 $ less ~/Somedir/clients.txt
 Bill, Luke, Karl</code></pre>
-          Anda lalu membuat <em>symbolic link</em> di dalam <code>~/Somedir/</code> bernama <code>partners.txt</code> yang menunjuk ke <code>clients.txt</code>, kemudian memindahkan tautan tersebut ke <code>~/Documents/</code> dan membaca isinya:
+          Anda membuat <em>symbolic link</em> di dalam <code>~/Somedir/</code> bernama <code>partners.txt</code> yang menunjuk ke <code>clients.txt</code>, lalu memindahkannya ke <code>~/Documents/</code> dan membaca isinya:
           <pre><code class="language-bash">$ cd ~/Somedir/
 $ ln -s clients.txt partners.txt
 $ mv partners.txt ~/Documents/
@@ -426,7 +682,7 @@ $ cat ~/Documents/partners.txt</code></pre>
           Apakah tautan masih bekerja? Jika ya, apa keluaran perintah <code>cat</code> tersebut dan mengapa?
         </li>
         <li>
-          Perhatikan daftar file berikut:
+          Perhatikan daftar berkas berikut:
           <pre><code class="language-output">-rw-r--r--. 1 carol carol 19 May  2 18:03 clients.txt
 lrwxrwxrwx. 1 carol carol 11 May  2 18:04 partners.txt -&gt; clients.txt</code></pre>
           Apa hak akses sebenarnya untuk <code>partners.txt</code>? Jelaskan alasannya.
@@ -439,26 +695,26 @@ lrwxrwxrwx. 1 carol carol 11 May  2 18:04 partners.txt -&gt; clients.txt</code><
       <div class="answer-content">
         <ol>
           <li>
-            <em>Symbolic link</em> <code>soft.txt</code> akan <strong>berhenti bekerja (rusak)</strong>. Hal ini terjadi karena <em>symbolic link</em> menunjuk pada <strong>nama/path</strong> (<code>hard.txt</code>), bukan pada <em>inode</em>. Begitu nama <code>hard.txt</code> dihapus, target yang dirujuk <code>soft.txt</code> sudah tidak ada lagi, meskipun data aslinya masih utuh di disk di bawah nama <code>original.txt</code>.
+            <em>Symbolic link</em> <code>soft.txt</code> akan <strong>berhenti bekerja (rusak)</strong>. Penyebabnya adalah <em>symbolic link</em> menunjuk pada <strong>nama</strong> (<code>hard.txt</code>), bukan pada <em>inode</em>. Begitu nama <code>hard.txt</code> dihapus, targetnya hilang meskipun data asli masih ada di disk di bawah nama <code>original.txt</code>.
           </li>
           <li>
-            Perintah akan <strong>gagal</strong> dengan pesan galat <code>Invalid cross-device link</code>. Penyebabnya adalah batasan <em>hard link</em> yang tidak bisa menunjuk target di partisi atau perangkat penyimpanan (filesystem) berbeda. Untuk membuatnya lintas perangkat, gunakan <em>symbolic link</em> dengan menambahkan opsi <code>-s</code> (<code>ln -s</code>).
+            Perintah akan <strong>gagal</strong> dengan pesan galat <code>Invalid cross-device link</code>. <em>Hard link</em> tidak bisa menunjuk target pada partisi atau perangkat berbeda. Untuk melakukannya lintas perangkat, buatlah <em>symbolic link</em> dengan menambahkan parameter <code>-s</code> pada <code>ln</code>.
           </li>
           <li>
             Pembahasan dari <code>-rw-r--r-- 4 carol carol 77K jun 17 17:25 document.txt</code>:
             <ul>
-              <li>Setiap file dimulai dengan <em>link count</em> <code>1</code>. Karena nilainya <code>4</code>, berarti ada <strong>3 tautan tambahan</strong> yang menunjuk ke file tersebut.</li>
-              <li>Semuanya adalah <strong><em>hard link</em></strong>, sebab <em>symbolic link</em> tidak menambah <em>link count</em> suatu file.</li>
-              <li>Parameter yang dipakai adalah <strong><code>-i</code></strong> (<code>ls -i</code>), yang menampilkan nomor <em>inode</em> pada kolom pertama.</li>
+              <li>Setiap berkas dimulai dengan <em>link count</em> <code>1</code>; karena nilainya <code>4</code>, terdapat <strong>3 tautan tambahan</strong> menuju berkas tersebut.</li>
+              <li>Semuanya adalah <strong><em>hard link</em></strong> karena <em>soft link</em> tidak menambah <em>link count</em> berkas.</li>
+              <li>Parameter yang digunakan adalah <strong><code>-i</code></strong> (<code>ls -i</code>), yang menampilkan nomor <em>inode</em> pada kolom pertama.</li>
             </ul>
           </li>
           <li>
             Tautan <strong>tetap bekerja</strong>, dan keluaran <code>cat ~/Documents/partners.txt</code> adalah:
             <pre><code class="language-output">John, Michael, Bob</code></pre>
-            Alasannya: saat <code>partners.txt</code> dibuat tanpa path absolut, target <code>clients.txt</code> disimpan sebagai path relatif terhadap lokasi tautan. Ketika dipindah ke <code>~/Documents/</code>, seharusnya tautan berhenti bekerja; namun kebetulan di <code>~/Documents/</code> juga ada file bernama <code>clients.txt</code>, sehingga tautan otomatis mengarah ke file tersebut alih-alih target awalnya di <code>~/Somedir/</code>. Untuk mencegah kejadian mengecoh semacam ini, gunakan path absolut saat membuat <em>symbolic link</em>.
+            Karena <code>partners.txt</code> dibuat memakai path relatif (<code>clients.txt</code>), targetnya ditafsirkan relatif terhadap direktori tempat tautan berada. Saat dipindah ke <code>~/Documents/</code>, kebetulan ada berkas bernama sama (<code>clients.txt</code>) di sana sehingga tautan mengarah ke berkas baru tersebut. Untuk menghindari kebingungan ini, gunakan path lengkap (absolut) saat membuat <em>symbolic link</em>.
           </li>
           <li>
-            Hak akses efektif untuk <code>partners.txt</code> adalah <strong><code>rw-r--r--</code></strong> (bukan <code>rwxrwxrwx</code>), karena <em>symbolic link</em> selalu mengikuti hak akses milik file targetnya (<code>clients.txt</code>).
+            Hak akses untuk <code>partners.txt</code> adalah <strong><code>rw-r--r--</code></strong> karena sistem selalu menerapkan hak akses milik berkas targetnya (<code>clients.txt</code>).
           </li>
         </ol>
       </div>

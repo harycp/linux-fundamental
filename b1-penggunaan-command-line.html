@@ -17,59 +17,64 @@
     <h1>B.1. Penggunaan Command Line, Quoting &amp; Variabel</h1>
 
     <p>
-      Distribusi Linux modern memang sudah dibekali antarmuka grafis (GUI) yang nyaman dipakai. Meski begitu, siapa pun yang mengelola sistem Linux tetap perlu terbiasa bekerja di <em>command line</em>—atau yang lazim disebut <em>shell</em>. Lewat bab ini, kita akan membedah cara kerja prompt, anatomi perintah terminal, perbedaan perintah <em>builtin</em> dan eksternal, aturan <em>quoting</em>, pengelolaan variabel, hingga pemanfaatan riwayat perintah (<code>history</code>).
+      Distribusi Linux modern menyediakan antarmuka grafis (<em>graphical user interface</em> atau GUI) yang beragam. Namun, administrator sistem tetap perlu menguasai <em>command line</em> (antarmuka baris perintah) untuk mengelola sistem secara langsung. Bab ini membekali Anda cara kerja <em>shell</em>, struktur perintah, aturan <em>quoting</em>, pengelolaan variabel, serta riwayat perintah.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 012.1)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 012.1)</h3>
       <ul>
-        <li>Dasar penggunaan <em>shell</em> (<code>Bash</code>) dan struktur <em>prompt</em></li>
-        <li>Sintaks dasar <em>command line</em> (perintah, opsi/parameter, dan argumen)</li>
-        <li>Perintah internal (<em>builtin</em>) vs eksternal, lokasi biner (<code>/bin</code>, <code>/usr/bin</code>, <code>/sbin</code>, <code>/usr/sbin</code>), dan <code>type</code></li>
-        <li>Aturan <em>quoting</em> (kutip ganda, kutip tunggal, dan <em>escape character</em>)</li>
-        <li>Variabel lokal, <em>environment variables</em> (<code>export</code>, <code>PATH</code>), <code>echo</code>, dan riwayat perintah (<code>history</code>)</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan fungsi <em>shell</em>, komponen <em>prompt</em>, serta perbedaan tanda hak akses pengguna biasa (<code>$</code>) dan superuser <code>root</code> (<code>#</code>).</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menyusun perintah baris menggunakan pola <code>command</code>, opsi pendek maupun panjang, dan argumen secara tepat.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Membedakan perintah internal (<em>shell built-in</em>) dari perintah eksternal serta menelusuri resolusinya lewat <code>type</code> dan <code>PATH</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Memilih mekanisme <em>quoting</em> (<code>"..."</code>, <code>'...'</code>, dan <code>\</code>) untuk mengendalikan evaluasi variabel dan karakter khusus di Bash.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membuat, mengekspor, serta menghapus variabel sesi (<code>export</code>, <code>unset</code>) dan memanggil ulang perintah memakai <code>history</code>.</li>
       </ul>
     </div>
 
-    <h2>B.1.1. Mengenal Shell dan Command Prompt</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Mengenali <em>shell</em> dan membaca informasi pada <em>command prompt</em> (B.1.1).</li>
+        <li>Membedah pola sintaks perintah, opsi, dan argumen (B.1.2).</li>
+        <li>Menelusuri perbedaan perintah internal, eksternal, dan urutan resolusi <code>PATH</code> (B.1.3).</li>
+        <li>Mengendalikan spasi dan karakter khusus menggunakan tiga jenis <em>quoting</em> (B.1.4).</li>
+        <li>Mengatur variabel lokal, <em>environment variable</em>, dan direktori pencarian <code>PATH</code> (B.1.5).</li>
+        <li>Mengulang perintah sebelumnya secara cepat memakai <code>history</code> (B.1.6).</li>
+      </ol>
+    </div>
+
+    <h2>B.1.1. Bagaimana Shell dan Prompt Menjembatani Pengguna dengan Sistem Operasi</h2>
 
     <p>
-      <em>Shell</em> adalah program berbasis teks yang menjembatani komunikasi antara pengguna dan sistem operasi. Tugas utamanya sederhana: membaca teks yang Anda ketikkan, lalu menerjemahkannya menjadi perintah untuk dijalankan oleh sistem.
+      Ketika Anda mengetik perintah di terminal, sistem operasi tidak membaca ketikan mentah tersebut secara langsung. Program perantara bernama <strong><em>shell</em></strong> (penerjemah perintah berbasis teks) membaca teks masukan Anda terlebih dahulu. <em>Shell</em> kemudian menafsirkan teks itu menjadi instruksi yang dijalankan oleh sistem operasi.
     </p>
 
     <p>
-      Di lingkungan Linux tersedia beberapa pilihan <em>shell</em>, di antaranya:
+      Pada lingkungan Linux, <strong>Bourne-again shell (<code>Bash</code>)</strong> merupakan <em>shell</em> yang paling banyak dipakai. Seluruh contoh perintah dan latihan pada bab ini menggunakan Bash.
     </p>
 
-    <ul>
-      <li><strong>Bourne-again shell (<code>Bash</code>)</strong> — <em>shell</em> paling umum di Linux dan dipakai pada seluruh contoh serta latihan di materi ini.</li>
-      <li><strong>C shell (<code>csh</code> atau <code>tcsh</code>)</strong> — <code>tcsh</code> merupakan versi pengembangan dari <code>csh</code>.</li>
-      <li><strong>Korn shell (<code>ksh</code>)</strong></li>
-      <li><strong>Z shell (<code>zsh</code>)</strong></li>
-    </ul>
-
     <p>
-      Saat Anda membuka sesi <em>interactive shell</em>, perintah diketikkan tepat di belakang tanda yang disebut <em>prompt</em>. Tampilan bawaan <em>prompt</em> bisa sedikit berbeda antar distribusi Linux, tetapi umumnya mengikuti pola berikut:
+      Dalam sesi <em>interactive shell</em> (sesi terminal aktif tempat pengguna mengetik langsung), Anda menuliskan perintah di belakang tanda <strong><em>prompt</em></strong>. Bentuk bawaan <em>prompt</em> sedikit berbeda antar distribusi Linux, tetapi umumnya mengikuti pola berikut:
     </p>
 
     <pre><code class="language-output">&lt;username&gt;@&lt;hostname&gt; &lt;current_directory&gt; &lt;shell_type&gt;</code></pre>
 
     <p>
-      Sebagai gambaran, pada Ubuntu atau Debian GNU/Linux, <em>prompt</em> pengguna biasa dan superuser (<code>root</code>) biasanya tampak seperti ini:
+      Pada Ubuntu atau Debian GNU/Linux, tampilan <em>prompt</em> pengguna biasa dan superuser (<code>root</code>) terlihat seperti contoh berikut:
     </p>
 
     <pre><code class="language-output">carol@mycomputer:~$
 root@mycomputer:~#</code></pre>
 
     <p>
-      Sementara pada CentOS atau Red Hat Linux, bentuk bawaannya sedikit berbeda dengan tanda kurung siku:
+      Pada CentOS atau Red Hat Linux, pola yang sama dibungkus menggunakan tanda kurung siku:
     </p>
 
     <pre><code class="language-output">[dave@mycomputer ~]$
 [root@mycomputer ~]#</code></pre>
 
     <p>
-      Keempat bagian pada struktur <em>prompt</em> tersebut punya arti masing-masing:
+      Setiap komponen pada struktur <em>prompt</em> memberikan informasi penting mengenai konteks sesi Anda saat ini:
     </p>
 
     <table>
@@ -82,70 +87,103 @@ root@mycomputer:~#</code></pre>
       <tbody>
         <tr>
           <td><code>username</code></td>
-          <td>Nama pengguna yang sedang menjalankan <em>shell</em> (misalnya <code>carol</code> atau <code>dave</code>).</td>
+          <td>Nama akun pengguna yang menjalankan sesi <em>shell</em>, misalnya <code>carol</code> atau <code>dave</code>.</td>
         </tr>
         <tr>
           <td><code>hostname</code></td>
-          <td>Nama host tempat <em>shell</em> berjalan. Tersedia juga perintah <code>hostname</code> untuk menampilkan atau mengatur nama host sistem.</td>
+          <td>Nama host komputer tempat <em>shell</em> berjalan. Perintah <code>hostname</code> juga dapat menampilkan atau mengatur nama host sistem.</td>
         </tr>
         <tr>
           <td><code>current_directory</code></td>
-          <td>Direktori aktif tempat <em>shell</em> berada saat ini. Simbol <code>~</code> menandakan posisi sedang berada di <em>home directory</em> pengguna tersebut.</td>
+          <td>Direktori aktif tempat <em>shell</em> berada saat ini. Simbol <code>~</code> menandakan posisi berada di <em>home directory</em> pengguna aktif.</td>
         </tr>
         <tr>
           <td><code>shell_type</code></td>
-          <td>Tanda <code>$</code> menandakan <em>shell</em> dijalankan oleh pengguna biasa, sedangkan <code>#</code> menandakan <em>shell</em> dijalankan oleh superuser <code>root</code>.</td>
+          <td>Tanda <code>$</code> menandakan <em>shell</em> berjalan sebagai pengguna biasa. Tanda <code>#</code> menandakan <em>shell</em> berjalan sebagai superuser <code>root</code>.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Karena seluruh praktik pada bab ini tidak membutuhkan hak akses khusus, contoh perintah selanjutnya akan menggunakan tanda <code>$</code> saja agar lebih ringkas dibaca.
+      Seluruh latihan pada bab ini tidak memerlukan hak akses khusus. Karena itu, contoh perintah selanjutnya menyingkat tampilan <em>prompt</em> menjadi tanda <code>$</code> saja agar lebih ringkas.
     </p>
 
-    <h2>B.1.2. Struktur Perintah di Command Line</h2>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Pilihan Shell Lain di Linux</p>
+      <p>
+        Selain Bash, sistem Linux menyediakan beberapa pilihan <em>shell</em> alternatif yang memiliki fitur dan sintaks tersendiri:
+      </p>
+      <ul>
+        <li><strong>C shell</strong> (<code>csh</code> atau <code>tcsh</code>, yaitu versi pengembangan dari <code>csh</code>).</li>
+        <li><strong>Korn shell</strong> (<code>ksh</code>).</li>
+        <li><strong>Z shell</strong> (<code>zsh</code>).</li>
+      </ul>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Apa perbedaan makna tanda <code>$</code> dan <code>#</code> pada ujung kanan <em>command prompt</em>?</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Jika terminal menampilkan <code>[dave@mycomputer ~]$</code>, apa akun aktif, nama komputer, dan lokasi direktori pengguna saat ini?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Tanda <code>$</code> menandakan sesi pengguna biasa, sedangkan <code>#</code> menandakan sesi superuser <code>root</code>.</li>
+            <li>Akun aktifnya adalah <code>dave</code>, nama komputernya <code>mycomputer</code>, dan lokasinya di <em>home directory</em> (<code>~</code>) milik <code>dave</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah memahami fungsi <em>shell</em> dan cara membaca <em>prompt</em>, langkah berikutnya adalah mempelajari pola penyusunan perintah di belakang tanda <code>$</code>.
+    </p>
+
+    <h2>B.1.2. Mengapa Perintah Terminal Mengikuti Pola Command, Opsi, dan Argumen</h2>
 
     <p>
-      Sebagian besar perintah Linux mengikuti satu pola dasar yang sama:
+      Bayangkan Anda ingin melihat daftar isi direktori <code>/home</code> secara rinci melalui terminal. Anda cukup menuliskan satu baris singkat seperti <code>ls -l /home</code> alih-alih menulis kalimat panjang. Sebagian besar perintah Linux mematuhi satu struktur baku agar <em>shell</em> mudah memisahkan nama program, pengubah perilaku, dan objek sasarannya.
     </p>
 
     <pre><code class="language-output">&lt;command&gt; &lt;option(s)/parameter(s)&gt; &lt;argument(s)&gt;</code></pre>
 
     <p>
-      Mari lihat contoh nyata untuk menampilkan daftar isi direktori <code>/home</code> dalam format panjang:
+      Perhatikan contoh perintah berikut untuk melihat rincian isi direktori <code>/home</code>:
     </p>
 
     <pre><code class="language-bash">$ ls -l /home</code></pre>
 
     <p>
-      Bila dipecah, tiap bagian memiliki peran berikut:
+      Struktur perintah tersebut terdiri atas tiga komponen utama dengan peran yang jelas:
     </p>
 
     <ul>
-      <li><strong><code>command</code></strong> — Program yang akan dijalankan <em>shell</em>, yaitu <code>ls</code>. Ini adalah satu-satunya bagian yang wajib ada.</li>
-      <li><strong><code>option(s)/parameter(s)</code></strong> — "Sakelar" (<em>switch</em>) yang mengubah perilaku perintah, seperti <code>-l</code>. Opsi tersedia dalam bentuk pendek (<em>short form</em>) maupun panjang (<em>long form</em>); misalnya <code>-l</code> setara dengan <code>--format=long</code>.</li>
-      <li><strong><code>argument(s)</code></strong> — Data tambahan yang diproses program, misalnya nama file atau <em>path</em> seperti <code>/home</code>.</li>
+      <li><strong><code>command</code></strong> adalah nama program yang dijalankan <em>shell</em>, yaitu <code>ls</code>. Bagian ini merupakan satu-satunya unsur yang selalu wajib ada.</li>
+      <li><strong><code>option(s)/parameter(s)</code></strong> adalah sakelar (<em>switch</em>) yang mengubah perilaku perintah, misalnya <code>-l</code>. Opsi dapat ditulis dalam bentuk pendek (<code>-l</code>) maupun bentuk panjang yang setara (<code>--format=long</code>).</li>
+      <li><strong><code>argument(s)</code></strong> adalah data tambahan yang diproses program, seperti nama file atau <em>path</em> (jalur lokasi) <code>/home</code>.</li>
     </ul>
 
     <p>
-      Secara umum, opsi dan argumen bersifat opsional, tetapi program tertentu tetap bisa mewajibkan Anda menyertakan parameter atau argumen spesifik agar dapat bekerja.
+      Secara umum, opsi dan argumen bersifat opsional. Namun, program tertentu dapat mewajibkan Anda menyertakan opsi atau argumen spesifik agar eksekusinya berhasil.
     </p>
 
     <div class="callout info">
-      <p class="callout-title">Catatan: Bantuan Ringkas dengan <code>--help</code></p>
+      <p class="callout-title">Catatan: Ringkasan Opsi dengan <code>--help</code></p>
       <p>
-        Sebagian besar perintah Linux dapat menampilkan ringkasan singkat opsi yang tersedia bila dijalankan dengan parameter <code>--help</code>.
+        Sebagian besar perintah Linux menampilkan ringkasan singkat opsi yang tersedia ketika Anda menjalankannya dengan parameter <code>--help</code>.
       </p>
     </div>
 
     <h3>Menggabungkan Beberapa Opsi Sekaligus</h3>
 
     <p>
-      Banyak perintah menerima lebih dari satu opsi dalam satu baris. Opsi pendek (satu huruf diawali satu tanda hubung <code>-</code>) umumnya bisa digabung langsung, sedangkan opsi panjang (diawali dua tanda hubung <code>--</code>) harus ditulis terpisah meskipun lebih mudah dibaca.
+      Banyak perintah menerima lebih dari satu opsi dalam satu baris perintah. Opsi pendek (satu huruf berawalan satu tanda hubung <code>-</code>) biasanya dapat digabung langsung. Sebaliknya, opsi panjang (berawalan dua tanda hubung <code>--</code>) harus ditulis terpisah, meskipun lebih deskriptif.
     </p>
 
     <p>
-      Ketiga perintah di bawah ini menghasilkan output yang persis sama, yaitu menampilkan seluruh file (termasuk yang tersembunyi) dalam format rinci:
+      Ketiga perintah di bawah ini menghasilkan keluaran yang sama, yaitu menampilkan semua file (termasuk file tersembunyi) dalam format daftar panjang:
     </p>
 
     <pre><code class="language-bash">$ ls -al
@@ -153,39 +191,155 @@ $ ls -a -l
 $ ls --all --format=long</code></pre>
 
     <p>
-      Di sini, <code>-a</code> atau <code>--all</code> menampilkan file tersembunyi (<em>hidden files</em>), sedangkan <code>-l</code> atau <code>--format=long</code> mengaktifkan format daftar panjang. Menggabungkan opsi pendek seperti <code>-al</code> menjadi kebiasaan umum untuk mempercepat pengetikan tanpa mengubah fungsi perintahnya.
+      Opsi <code>-a</code> atau <code>--all</code> menampilkan file tersembunyi (<em>hidden files</em>), sedangkan <code>-l</code> atau <code>--format=long</code> mengaktifkan format daftar panjang. Menggabungkan opsi pendek seperti <code>-al</code> mempercepat pengetikan tanpa mengubah fungsi perintah.
     </p>
 
-    <h2>B.1.3. Perintah Internal, Eksternal, dan Lokasi Biner</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa opsi pendek seperti <code>-a</code> dan <code>-l</code> dapat ditulis sebagai <code>-al</code>, sedangkan opsi panjang harus ditulis terpisah?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Ubah perintah <code>ls --all --format=long /home</code> ke dalam bentuk opsi pendek tergabung dan identifikasi argumennya.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Opsi pendek hanya terdiri atas satu huruf berawalan satu tanda hubung sehingga dapat digabung. Opsi panjang berupa kata utuh berawalan <code>--</code> sehingga harus dipisah spasi.</li>
+            <li>Bentuk pendeknya adalah <code>ls -al /home</code>, dengan argumen <code>/home</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah mengetahui cara menulis perintah, pertanyaan berikutnya muncul: di mana sebenarnya program seperti <code>ls</code> atau <code>cd</code> disimpan dan bagaimana <em>shell</em> menemukannya?
+    </p>
+
+    <h2>B.1.3. Bagaimana Shell Membedakan Perintah Internal dan Eksternal melalui PATH</h2>
 
     <p>
-      Di balik layar, <em>shell</em> menangani dua jenis perintah yang berbeda cara eksekusinya:
+      Tidak semua perintah yang Anda ketik di terminal tersimpan sebagai file program di disk. Saat Anda menjalankan <code>type echo</code> dan <code>type man</code>, Bash memberikan dua jawaban yang berbeda sifatnya. Perbedaan ini terjadi karena <em>shell</em> mendukung dua jenis perintah dengan cara eksekusi yang berlainan.
     </p>
 
     <ul>
       <li>
-        <strong>Perintah Internal (<em>Shell Built-in</em>)</strong> — Diimplementasikan langsung di dalam <em>shell</em> (seperti Bash) dan tidak tersimpan sebagai file terpisah di filesystem. Jumlahnya sekitar 40 perintah, bertujuan menjalankan tugas di dalam <em>shell</em> itu sendiri. Karena dieksekusi langsung oleh proses <em>shell</em>, perintah <em>builtin</em> umumnya lebih cepat dan selalu tersedia selama <em>shell</em> berjalan. Contoh populernya adalah <code>cd</code>, <code>echo</code>, <code>export</code>, dan <code>history</code>.
+        <strong>Perintah internal (<em>shell built-in</em>)</strong> tertanam langsung di dalam program <em>shell</em> dan tidak ada sebagai file terpisah di filesystem. Jumlahnya sekitar 40 perintah <span class="verify-tag">[PERLU VERIFIKASI: Sumber LPI menyebut sekitar 40 perintah internal, tetapi jumlah aktual bergantung pada jenis dan versi shell]</span>. Karena dijalankan langsung oleh proses <em>shell</em>, perintah ini umumnya lebih cepat dan selalu tersedia selama <em>shell</em> aktif, contohnya <code>cd</code>, <code>echo</code>, <code>export</code>, dan <code>history</code>.
       </li>
       <li>
-        <strong>Perintah Eksternal (<em>Executable Files</em>)</strong> — Berupa program eksternal yang tersimpan sebagai file di disk (biasanya file biner atau skrip). Saat Anda mengetik perintah yang bukan <em>builtin</em>, <em>shell</em> mencari file eksekutabel bernama sama di direktori-direktori yang tercatat dalam variabel <code>PATH</code>. Selain program yang terinstal lewat <em>package manager</em>, pengguna juga bisa membuat perintah eksternal sendiri.
+        <strong>Perintah eksternal (<em>executable files</em>)</strong> adalah program terpisah yang tersimpan sebagai file biner (program terkompilasi) atau skrip di disk. Saat perintah bukan <em>built-in</em> dipanggil, <em>shell</em> menelusuri direktori di variabel <code>PATH</code> untuk mencari file eksekutabel bernama sama. Selain program dari <em>package manager</em> (pengelola paket), pengguna juga dapat membuat perintah eksternal sendiri.
       </li>
     </ul>
 
     <p>
-      Ketika Anda menekan Enter, <em>shell</em> menentukan program mana yang harus dijalankan mengikuti urutan resolusi berikut:
+      Setiap kali Anda menekan Enter, <em>shell</em> menentukan cara menjalankan nama perintah mengikuti empat langkah resolusi berurutan berikut:
     </p>
 
     <ol>
-      <li>Mengecek apakah nama perintah merupakan <strong><em>alias</em></strong> (pintasan buatan pengguna).</li>
-      <li>Mengecek apakah nama perintah merupakan <strong><em>function</em></strong> (fungsi <em>shell</em> buatan pengguna).</li>
-      <li>Mengecek apakah nama perintah merupakan <strong><em>built-in command</em></strong>.</li>
-      <li>Mencari file eksekutabel pada direktori-direktori yang tercantum di variabel <strong><code>PATH</code></strong>.</li>
+      <li>Memeriksa apakah nama tersebut merupakan <strong><em>alias</em></strong> (pintasan perintah buatan pengguna).</li>
+      <li>Memeriksa apakah nama tersebut merupakan <strong><em>function</em></strong> (fungsi <em>shell</em> buatan pengguna).</li>
+      <li>Memeriksa apakah nama tersebut merupakan <strong><em>built-in command</em></strong> (perintah internal <em>shell</em>).</li>
+      <li>Mencari file eksekutabel bernama sama di direktori-direktori yang tercatat dalam variabel <strong><code>PATH</code></strong>.</li>
     </ol>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 340" role="img" aria-label="Diagram anatomi baris perintah ls -l /home dan empat tahap resolusi perintah oleh shell melalui alias, function, built-in, dan variabel PATH">
+        <defs>
+          <marker id="b1-arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+          </marker>
+          <marker id="b1-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="b1-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+        </defs>
+
+        <!-- Panel 1: Command Anatomy -->
+        <rect x="12" y="10" width="696" height="104" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="26" y="30" fill="var(--text-muted)" font-size="11" font-weight="600">1. ANATOMI BARIS PERINTAH</text>
+
+        <rect x="122" y="42" width="44" height="30" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="144" y="61" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="600">$</text>
+        <text x="144" y="96" text-anchor="middle" fill="var(--text-muted)" font-size="11">Prompt</text>
+        <line x1="144" y1="72" x2="144" y2="83" stroke="var(--border-strong)" stroke-width="1" />
+
+        <rect x="180" y="42" width="96" height="30" rx="3" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="228" y="61" text-anchor="middle" fill="var(--accent)" font-size="13" font-weight="600">ls</text>
+        <text x="228" y="96" text-anchor="middle" fill="var(--accent)" font-size="11">Command (wajib)</text>
+        <line x1="228" y1="72" x2="228" y2="83" stroke="var(--accent)" stroke-width="1" />
+
+        <rect x="292" y="42" width="110" height="30" rx="3" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.5" />
+        <text x="347" y="61" text-anchor="middle" fill="var(--col-purple)" font-size="13" font-weight="600">-l</text>
+        <text x="347" y="96" text-anchor="middle" fill="var(--col-purple)" font-size="11">Option (sakelar)</text>
+        <line x1="347" y1="72" x2="347" y2="83" stroke="var(--col-purple)" stroke-width="1" />
+
+        <rect x="418" y="42" width="150" height="30" rx="3" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.5" />
+        <text x="493" y="61" text-anchor="middle" fill="var(--col-green)" font-size="13" font-weight="600">/home</text>
+        <text x="493" y="96" text-anchor="middle" fill="var(--col-green)" font-size="11">Argument (objek target)</text>
+        <line x1="493" y1="72" x2="493" y2="83" stroke="var(--col-green)" stroke-width="1" />
+
+        <!-- Panel 2: Shell Resolution Order -->
+        <rect x="12" y="128" width="696" height="200" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="26" y="148" fill="var(--text-muted)" font-size="11" font-weight="600">2. URUTAN RESOLUSI PERINTAH OLEH SHELL (CEK DENGAN: type &lt;nama&gt;)</text>
+
+        <!-- Step 1 -->
+        <rect x="28" y="164" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="96" y="182" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">1. Alias</text>
+        <text x="96" y="198" text-anchor="middle" fill="var(--text-muted)" font-size="10">Pintasan user</text>
+
+        <line x1="164" y1="186" x2="196" y2="186" stroke="var(--border-strong)" stroke-width="1.2" marker-end="url(#b1-arr-muted)" />
+        <text x="180" y="179" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Tidak</text>
+
+        <!-- Step 2 -->
+        <rect x="200" y="164" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="268" y="182" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">2. Function</text>
+        <text x="268" y="198" text-anchor="middle" fill="var(--text-muted)" font-size="10">Fungsi shell</text>
+
+        <line x1="336" y1="186" x2="368" y2="186" stroke="var(--border-strong)" stroke-width="1.2" marker-end="url(#b1-arr-muted)" />
+        <text x="352" y="179" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Tidak</text>
+
+        <!-- Step 3 -->
+        <rect x="372" y="164" width="144" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="444" y="182" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="600">3. Built-in</text>
+        <text x="444" y="198" text-anchor="middle" fill="var(--text-primary)" font-size="10">cd, echo, export</text>
+
+        <line x1="516" y1="186" x2="548" y2="186" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#b1-arr-accent)" />
+        <text x="532" y="179" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Tidak</text>
+
+        <!-- Step 4 -->
+        <rect x="552" y="164" width="142" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.5" />
+        <text x="623" y="182" text-anchor="middle" fill="var(--col-green)" font-size="11.5" font-weight="600">4. Cari di PATH</text>
+        <text x="623" y="198" text-anchor="middle" fill="var(--text-primary)" font-size="10">Kiri ke kanan</text>
+
+        <!-- Downward outcomes -->
+        <line x1="444" y1="208" x2="444" y2="242" stroke="var(--accent)" stroke-width="1.2" marker-end="url(#b1-arr-accent)" />
+        <text x="458" y="229" fill="var(--accent)" font-size="10">Ya</text>
+        <rect x="354" y="246" width="180" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1" />
+        <text x="444" y="266" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="600">Eksekusi Internal</text>
+        <text x="444" y="283" text-anchor="middle" fill="var(--text-primary)" font-size="10">Langsung oleh proses shell</text>
+        <text x="444" y="298" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(tanpa file terpisah)</text>
+
+        <line x1="623" y1="208" x2="623" y2="242" stroke="var(--col-green)" stroke-width="1.2" marker-end="url(#b1-arr-green)" />
+        <text x="637" y="229" fill="var(--col-green)" font-size="10">Cocok</text>
+        <rect x="546" y="246" width="148" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1" />
+        <text x="620" y="266" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="600">Biner Eksternal</text>
+        <text x="620" y="283" text-anchor="middle" fill="var(--text-primary)" font-size="10">/usr/bin, /usr/sbin</text>
+        <text x="620" y="298" text-anchor="middle" fill="var(--col-red)" font-size="9.5">Gagal: not found</text>
+
+        <!-- Legend box on bottom left -->
+        <rect x="28" y="246" width="308" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="4 3" />
+        <text x="42" y="266" fill="var(--col-yellow)" font-size="10.5" font-weight="600">Contoh Verifikasi:</text>
+        <text x="42" y="283" fill="var(--text-primary)" font-size="10.5">$ type echo  -&gt;  echo is a shell builtin</text>
+        <text x="42" y="299" fill="var(--text-primary)" font-size="10.5">$ type man   -&gt;  man is /usr/bin/man</text>
+      </svg>
+      <figcaption><strong>Gambar B.1.1.</strong> Anatomi dasar perintah Linux serta urutan resolusi 4 tahap yang dijalankan <em>shell</em> sebelum mengeksekusi sebuah perintah.</figcaption>
+    </figure>
 
     <h3>Lokasi Standar Direktori File Eksekutabel</h3>
 
     <p>
-      Sistem Linux memakai struktur direktori baku untuk menyimpan file eksekutabel agar navigasi, troubleshooting, dan administrasi tetap konsisten:
+      Sistem Linux menempatkan file eksekutabel dalam empat direktori baku agar navigasi, pemecahan masalah, dan administrasi sistem tetap konsisten:
     </p>
 
     <table>
@@ -199,35 +353,38 @@ $ ls --all --format=long</code></pre>
       <tbody>
         <tr>
           <td><code>/bin</code></td>
-          <td>Secara tradisional menyimpan biner perintah dasar pengguna untuk operasi sistem, termasuk saat filesystem lain belum terpasang (<em>mounted</em>). Di sebagian besar distro modern, <code>/bin</code> merupakan <em>symbolic link</em> ke <code>/usr/bin</code>.</td>
-          <td><code>ls</code> (lihat isi direktori), <code>cp</code> (salin), <code>mv</code> (pindah/ubah nama), <code>cat</code> (tampilkan isi file), <code>rm</code> (hapus file)</td>
+          <td>Secara tradisional menyimpan biner perintah dasar pengguna, terutama saat filesystem lain belum terpasang (<em>mounted</em>).</td>
+          <td><code>ls</code> (lihat isi direktori), <code>cp</code> (salin), <code>mv</code> (pindah/ubah nama), <code>cat</code> (tampilkan isi file), <code>rm</code> (hapus file).</td>
         </tr>
         <tr>
           <td><code>/usr/bin</code></td>
-          <td>Menyimpan mayoritas perintah dan aplikasi <em>user-space</em>. Berkat adopsi <em>usr merge</em> di distro modern, direktori ini menjadi lokasi utama program eksekutabel.</td>
-          <td>Pengolah teks (<code>grep</code>, <code>awk</code>, <code>sed</code>), alat pengembangan (<code>gcc</code>, <code>make</code>), jaringan (<code>curl</code>, <code>wget</code>), editor teks (<code>nano</code>, <code>vim</code>)</td>
+          <td>Menyimpan mayoritas perintah dan aplikasi <em>user-space</em> untuk operasi sistem sehari-hari.</td>
+          <td>Pengolah teks (<code>grep</code>, <code>awk</code>, <code>sed</code>), alat pengembang (<code>gcc</code>, <code>make</code>), jaringan (<code>curl</code>, <code>wget</code>), editor teks (<code>nano</code>, <code>vim</code>).</td>
         </tr>
         <tr>
           <td><code>/sbin</code></td>
-          <td>Menyimpan biner administrasi sistem utama yang umumnya ditujukan untuk <code>root</code> guna pemeliharaan, perbaikan, dan konfigurasi tingkat rendah.</td>
-          <td><code>fsck</code> (periksa &amp; perbaiki filesystem), <code>reboot</code> (restart), <code>shutdown</code> (matikan sistem dengan aman), <code>ip</code> (atur antarmuka jaringan)</td>
+          <td>Menyimpan biner administrasi sistem utama bagi <code>root</code> untuk pemeliharaan, perbaikan, dan konfigurasi tingkat rendah.</td>
+          <td><code>fsck</code> (periksa dan perbaiki filesystem), <code>reboot</code> (restart), <code>shutdown</code> (matikan sistem), <code>ip</code> (atur antarmuka jaringan).</td>
         </tr>
         <tr>
           <td><code>/usr/sbin</code></td>
-          <td>Menyimpan program administrasi tambahan yang tidak dibutuhkan saat <em>early boot</em>, tetapi dipakai selama operasi sistem normal.</td>
-          <td>Alat manajemen layanan, utilitas <em>daemon</em>, alat jaringan lanjutan, dan biner konfigurasi server (web, database, DNS)</td>
+          <td>Menyimpan program administrasi tambahan yang tidak diperlukan saat <em>early boot</em> (tahap awal menyala), tetapi dipakai saat sistem beroperasi normal.</td>
+          <td>Alat manajemen layanan, utilitas <em>daemon</em> (layanan latar belakang), alat jaringan lanjutan, dan biner konfigurasi server (web, database, DNS).</td>
         </tr>
       </tbody>
     </table>
 
-    <p>
-      Walaupun pada distro Linux modern beberapa direktori tersebut berupa <em>symbolic link</em> (misalnya <code>/bin</code> mengarah ke <code>/usr/bin</code>), pembagian tujuan logisnya tetap dipertahankan.
-    </p>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Konsolidasi usr merge pada Linux Modern</p>
+      <p>
+        Pada sebagian besar distribusi Linux modern, adopsi <em>usr merge</em> menjadikan <code>/usr/bin</code> sebagai lokasi utama penyimpanan biner, sementara <code>/bin</code> berupa <em>symbolic link</em> (tautan simbolik) menuju <code>/usr/bin</code>. Meski secara fisik disatukan, pembagian tujuan logis antar direktori tersebut tetap dipertahankan.
+      </p>
+    </div>
 
-    <h3>Mengecek Asal Perintah dengan <code>type</code></h3>
+    <h3>Memeriksa Asal Perintah dengan <code>type</code></h3>
 
     <p>
-      Untuk mengetahui bagaimana <em>shell</em> menafsirkan sebuah perintah—apakah <em>shell built-in</em>, <em>alias</em>, <em>function</em>, atau file eksternal beserta lokasi lengkapnya—gunakan perintah <code>type</code>.
+      Perintah <code>type</code> menunjukkan bagaimana <em>shell</em> menafsirkan suatu nama perintah: apakah <em>shell built-in</em>, <em>alias</em>, <em>function</em>, atau file eksternal lengkap dengan lokasinya.
     </p>
 
     <pre><code class="language-bash">$ type echo
@@ -239,27 +396,48 @@ man is /usr/bin/man
 nano is /usr/bin/nano</code></pre>
 
     <p>
-      Dari output di atas terlihat jelas bahwa <code>echo</code> merupakan perintah internal Bash, sedangkan <code>man</code> dan <code>nano</code> adalah file eksekutabel eksternal yang ditemukan di <code>/usr/bin</code>.
+      Keluaran tersebut membuktikan bahwa <code>echo</code> merupakan perintah internal Bash. Sementara itu, <code>man</code> dan <code>nano</code> merupakan file eksekutabel eksternal di direktori <code>/usr/bin</code>.
     </p>
 
-    <h2>B.1.4. Aturan Quoting di Bash</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa perintah internal (<em>shell built-in</em>) tidak muncul sebagai file terpisah di dalam <code>/usr/bin</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Jika pengguna membuat <em>alias</em> bernama <code>echo</code>, bagian mana yang lebih dulu dijalankan Bash: <em>alias</em> tersebut atau <em>built-in</em> <code>echo</code>? Jelaskan alasannya.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Perintah <em>built-in</em> diimplementasikan langsung di dalam program <em>shell</em> sehingga dieksekusi langsung oleh proses <em>shell</em> tanpa file eksternal.</li>
+            <li>Bash menjalankan <em>alias</em> lebih dulu karena urutan resolusi menempatkan <em>alias</em> di tahap pertama, sebelum <em>function</em>, <em>built-in</em>, dan <code>PATH</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Mengetahui cara <em>shell</em> memanggil program saja belum cukup apabila argumen perintah mengandung spasi atau simbol khusus. Mari kita lihat bagaimana <em>quoting</em> mengendalikan penafsiran teks di Bash.
+    </p>
+
+    <h2>B.1.4. Mengapa Tanda Kutip Ganda, Tunggal, dan Backslash Menghasilkan Output Berbeda</h2>
 
     <p>
-      Bekerja dengan nama file pendek atau satu kata biasanya berjalan mulus. Situasinya berubah begitu muncul spasi, simbol khusus, atau nama variabel. Di sinilah <em>quoting</em> berperan: membungkus teks supaya <em>shell</em> tidak memperlakukan karakter tertentu secara khusus.
+      Bayangkan Anda mengetik <code>touch new file</code> untuk membuat satu berkas bernama <code>new file</code>. Alih-alih menciptakan satu berkas, Bash memecah spasi menjadi dua argumen sehingga tercipta dua berkas terpisah bernama <code>new</code> dan <code>file</code>. Masalah serupa muncul ketika teks memuat simbol khusus seperti <code>$</code> yang otomatis dianggap variabel.
     </p>
 
     <p>
-      Bash menyediakan tiga mekanisme <em>quoting</em>: tanda kutip ganda (<code>"..."</code>), tanda kutip tunggal (<code>'...'</code>), dan karakter <em>escape</em> (<code>\</code>).
+      Untuk mencegah <em>shell</em> memproses karakter tertentu secara khusus, Bash menyediakan fitur <strong><em>quoting</em></strong> (pengutipan teks). Fitur ini membungkus teks atau menetralkan karakter tertentu agar terbaca secara literal (apa adanya). Bash menyediakan tiga mekanisme <em>quoting</em>: kutip ganda (<code>"..."</code>), kutip tunggal (<code>'...'</code>), dan karakter <em>escape</em> (<code>\</code>).
     </p>
 
-    <h3>1. Double Quotes (<code>"..."</code>)</h3>
+    <h3>1. Kutip Ganda (<code>"..."</code>)</h3>
 
     <p>
-      Kutip ganda membuat sebagian besar teks di dalamnya dibaca secara literal, tetapi tetap mempertahankan makna khusus beberapa karakter tertentu: <code>$</code> (<em>parameter expansion</em>), <code>`</code> (<em>command substitution</em>), <code>\</code> (<em>escape character</em>), dan <code>!</code> (<em>history expansion</em>, bila aktif). Artinya, variabel, substitusi perintah, dan ekspansi aritmetika tetap dievaluasi di dalam kutip ganda.
+      Tanda kutip ganda membuat sebagian besar teks di dalamnya dibaca secara literal, termasuk karakter spasi. Namun, beberapa karakter tetap mempertahankan makna khususnya: <code>$</code> (ekspansi parameter/variabel), <code>`</code> (substitusi perintah), <code>\</code> (<em>escape character</em>) <span class="verify-tag">[PERLU VERIFIKASI: Sumber menyebut karakter \ tetap bermakna khusus dalam kutip ganda tanpa merinci bahwa efek escape di dalam kutip ganda hanya berlaku sebelum karakter tertentu]</span>, dan <code>!</code> (ekspansi riwayat jika aktif).
     </p>
 
     <p>
-      Perhatikan contoh berikut saat mencetak variabel lingkungan <code>$USER</code>:
+      Akibatnya, variabel <code>$USER</code> tetap diganti dengan nilainya di dalam kutip ganda, sementara spasi tidak lagi memecah argumen:
     </p>
 
     <pre><code class="language-bash">$ echo I am $USER
@@ -269,7 +447,7 @@ $ echo "I am $USER"</code></pre>
 I am carol</code></pre>
 
     <p>
-      Variabel <code>$USER</code> tetap digantikan dengan nilainya (<code>carol</code>). Namun, karakter spasi kehilangan fungsinya sebagai pemisah argumen. Bandingkan hasil perintah <code>touch</code> tanpa dan dengan kutip ganda berikut:
+      Bandingkan pula efek spasi tanpa kutip dan dengan kutip ganda pada perintah <code>touch</code> berikut:
     </p>
 
     <pre><code class="language-bash">$ touch new file
@@ -284,13 +462,13 @@ $ ls -l</code></pre>
     <pre><code class="language-output">-rw-rw-r-- 1 carol students 0 Oct 8 15:19 new file</code></pre>
 
     <p>
-      Pada percobaan pertama, <code>touch</code> menerima dua argumen terpisah sehingga tercipta dua file (<code>new</code> dan <code>file</code>). Pada percobaan kedua, kutip ganda menyatukan keduanya menjadi satu argumen sehingga hanya satu file bernama <code>new file</code> yang dibuat. Meski bisa ditangani dengan <em>quoting</em>, praktik terbaik di Linux tetap menghindari spasi pada nama file—ganti dengan garis bawah (<code>_</code>) atau titik (<code>.</code>).
+      Kutip ganda menyatukan <code>new file</code> menjadi satu argumen sehingga hanya satu file yang dibuat. Meski dapat diatasi dengan <em>quoting</em>, praktik terbaik di Linux tetap menghindari spasi pada nama file dan menggantinya dengan garis bawah (<code>_</code>) atau titik (<code>.</code>).
     </p>
 
-    <h3>2. Single Quotes (<code>'...'</code>)</h3>
+    <h3>2. Kutip Tunggal (<code>'...'</code>)</h3>
 
     <p>
-      Kutip tunggal mempertahankan nilai literal <strong>semua</strong> karakter di dalamnya tanpa terkecuali. Tidak ada ekspansi variabel, <em>command substitution</em>, ataupun <em>escape sequence</em> yang diproses. Satu-satunya batasan: karakter kutip tunggal itu sendiri tidak dapat disisipkan di dalam pasangan kutip tunggal, bahkan bila didahului backslash.
+      Tanda kutip tunggal mempertahankan nilai literal <strong>seluruh</strong> karakter di dalamnya tanpa pengecualian. Bash tidak melakukan ekspansi variabel, substitusi perintah, maupun pemrosesan <em>escape</em>. Satu-satunya batasan ialah tanda kutip tunggal itu sendiri tidak dapat disisipkan di dalam pasangan kutip tunggal, bahkan bila didahului backslash.
     </p>
 
     <pre><code class="language-bash">$ echo I am $USER
@@ -299,14 +477,10 @@ $ echo 'I am $USER'</code></pre>
     <pre><code class="language-output">I am carol
 I am $USER</code></pre>
 
-    <p>
-      Dengan kutip tunggal, <code>$USER</code> dicetak apa adanya tanpa diganti menjadi nama pengguna.
-    </p>
-
-    <h3>3. Escape Character (<code>\</code>)</h3>
+    <h3>3. Karakter Escape (<code>\</code>)</h3>
 
     <p>
-      Tanda backslash (<code>\</code>) menghapus makna khusus dari tepat satu karakter yang mengikutinya. Bandingkan dua perintah berikut:
+      Karakter <em>escape</em> (<code>\</code>) memerintahkan Bash mengabaikan makna khusus dari satu karakter tepat di belakangnya. Berbeda dengan kutip tunggal yang melindungi seluruh rangkaian teks, <code>\</code> bekerja secara selektif pada satu karakter saja.
     </p>
 
     <pre><code class="language-bash">$ echo $USER
@@ -315,9 +489,12 @@ $ echo \$USER</code></pre>
     <pre><code class="language-output">carol
 $USER</code></pre>
 
-    <p>
-      Penambahan <code>\</code> tepat sebelum <code>$</code> membuat Bash mengabaikan fungsi ekspansi variabel dari tanda dolar, sehingga string <code>$USER</code> ditampilkan secara literal. Bedanya dengan kutip tunggal: kutip tunggal meliteralkan seluruh isi di antara tanda kutip, sedangkan <code>\</code> hanya menetralkan satu karakter tepat di belakangnya.
-    </p>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira tanda kutip ganda (<code>"..."</code>) dan kutip tunggal (<code>'...'</code>) memiliki efek yang identik di Bash. Padahal keduanya berbeda, karena kutip ganda tetap mengevaluasi variabel seperti <code>$USER</code>, sedangkan kutip tunggal mencetak seluruh isi teks secara literal.
+      </p>
+    </div>
 
     <table>
       <thead>
@@ -325,65 +502,148 @@ $USER</code></pre>
           <th>Jenis Quoting</th>
           <th>Spasi sebagai Pemisah</th>
           <th>Ekspansi <code>$VAR</code></th>
-          <th>Karakter yang Tetap Aktif</th>
+          <th>Cakupan Perlindungan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Double quotes (<code>"..."</code>)</td>
-          <td>Dinonaktifkan (dianggap literal)</td>
+          <td>Kutip ganda (<code>"..."</code>)</td>
+          <td>Dinonaktifkan</td>
           <td>Tetap dievaluasi</td>
-          <td><code>$</code>, <code>`</code>, <code>\</code>, dan <code>!</code> (jika aktif)</td>
+          <td>Semua teks literal kecuali <code>$</code>, <code>`</code>, <code>\</code>, dan <code>!</code> (jika aktif).</td>
         </tr>
         <tr>
-          <td>Single quotes (<code>'...'</code>)</td>
-          <td>Dinonaktifkan (dianggap literal)</td>
-          <td>Tidak dievaluasi (literal)</td>
-          <td>Tidak ada (semua literal)</td>
+          <td>Kutip tunggal (<code>'...'</code>)</td>
+          <td>Dinonaktifkan</td>
+          <td>Dinonaktifkan</td>
+          <td>Seluruh karakter di antara kutip dibaca literal.</td>
         </tr>
         <tr>
           <td>Backslash (<code>\</code>)</td>
-          <td>Dinonaktifkan untuk 1 spasi setelahnya</td>
-          <td>Dinonaktifkan jika menulis <code>\$VAR</code></td>
-          <td>Hanya menetralkan 1 karakter tepat sesudahnya</td>
+          <td>Dinonaktifkan untuk 1 spasi</td>
+          <td>Dinonaktifkan pada <code>\$VAR</code></td>
+          <td>Hanya menetralkan satu karakter tepat sesudahnya.</td>
         </tr>
       </tbody>
     </table>
 
-    <h2>B.1.5. Variabel Shell, Environment Variables, dan <code>PATH</code></h2>
+    <div class="worked-example">
+      <div class="we-header">Worked Example Bertahap: Memprediksi Output Quoting (Contoh Ilustratif)</div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 1 — Contoh Lengkap</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Akun aktif adalah <code>carol</code> (<code>USER=carol</code>). Tentukan output dari perintah <code>echo "User: \$USER = $USER"</code>.
+        </p>
+        <ol>
+          <li><strong>Identifikasi pembungkus luar:</strong> Teks berada di dalam kutip ganda (<code>"..."</code>), sehingga spasi dipertahankan sebagai teks biasa, sedangkan <code>\</code> dan <code>$</code> tetap diproses.</li>
+          <li><strong>Evaluasi bagian pertama (<code>\$USER</code>):</strong> Karakter <code>\</code> menetralkan tanda <code>$</code> tepat di belakangnya, sehingga tercetak literal <code>$USER</code>.</li>
+          <li><strong>Evaluasi bagian kedua (<code>$USER</code>):</strong> Tidak ada <code>\</code> sebelum <code>$</code>, sehingga Bash mengganti <code>$USER</code> dengan nilai <code>carol</code>.</li>
+          <li><strong>Hasil akhir:</strong> Terminal mencetak <code>User: $USER = carol</code>.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 2 — Lengkapi Langkah Rumpang</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Masih dengan <code>USER=carol</code>, lengkapi penalaran untuk perintah <code>echo 'User: \$USER = $USER'</code>:
+        </p>
+        <ol>
+          <li>Pembungkus luar adalah tanda kutip <code>[...]</code>, sehingga Bash memperlakukan seluruh karakter secara <code>[...]</code>.</li>
+          <li>Karakter <code>\</code> di depan <code>$USER</code> tidak diproses sebagai <em>escape</em>, sehingga output akhirnya adalah <code>[...]</code>.</li>
+        </ol>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 2</summary>
+          <div class="answer-content">
+            <ol>
+              <li>Pembungkus luar adalah tanda kutip <strong>tunggal (<code>'...'</code>)</strong>, sehingga seluruh karakter dibaca secara <strong>literal</strong>.</li>
+              <li>Output akhirnya persis apa adanya: <code>User: \$USER = $USER</code> (tanda <code>\</code> pun ikut tercetak).</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 3 — Soal Mandiri</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Anda ingin membuat satu file bernama <code>catatan carol.txt</code> menggunakan variabel <code>$USER</code> tanpa memecah nama file menjadi dua argumen. Tuliskan perintah <code>touch</code> yang tepat dan jelaskan mengapa kutip tunggal tidak boleh dipakai di sini.
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 3</summary>
+          <div class="answer-content">
+            <p>
+              Perintah yang tepat adalah <code>touch "catatan $USER.txt"</code>. Kutip ganda menyatukan spasi menjadi satu argumen sekaligus tetap mengevaluasi <code>$USER</code> menjadi <code>carol</code>. Jika memakai kutip tunggal, file akan bernama literal <code>catatan $USER.txt</code>.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Perintah mana yang mencetak teks literal <code>$USER</code>: <code>echo "$USER"</code> atau <code>echo '$USER'</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa perintah <code>touch laporan harian</code> menghasilkan dua file, dan sebutkan dua cara memperbaikinya menggunakan <em>quoting</em>.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>echo '$USER'</code>, karena kutip tunggal menonaktifkan ekspansi variabel.</li>
+            <li>Spasi dianggap pemisah argumen oleh Bash. Dua cara memperbaikinya adalah <code>touch "laporan harian"</code> atau <code>touch laporan\ harian</code> (bisa juga dengan kutip tunggal).</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Pada contoh <em>quoting</em> di atas, kita beberapa kali memanggil <code>$USER</code>. Kini saatnya kita pelajari bagaimana variabel dibuat, diwariskan ke proses lain, dan mengatur jalur pencarian perintah.
+    </p>
+
+    <h2>B.1.5. Bagaimana Variabel Lokal, Environment Variable, dan PATH Mengatur Sesi Shell</h2>
 
     <p>
-      Selama sesi <em>shell</em> berlangsung, sistem menyimpan berbagai informasi status dan konfigurasi di dalam <em>variabel</em>. Seperti halnya di bahasa pemrograman, variabel menyimpan data (teks atau angka) di bawah nama unik agar nilainya bisa dibaca atau diubah kembali kapan saja.
+      Sepanjang sesi terminal berlangsung, <em>shell</em> perlu mengingat berbagai informasi konfigurasi seperti nama pengguna dan lokasi program. Informasi status tersebut disimpan di dalam <strong>variabel</strong> (wadah data bernama unik berupa teks atau angka). Setelah ditetapkan, nilai variabel dapat dibaca atau diubah kembali kapan saja selama sesi masih aktif.
     </p>
 
     <p>
-      Di sebagian besar <em>shell</em> Linux, variabel terbagi menjadi dua jenis:
+      Sebagian besar <em>shell</em> Linux membagi variabel ke dalam dua jenis menurut jangkauannya:
     </p>
 
     <ul>
       <li>
-        <strong>Local variables</strong> — Hanya hidup di dalam proses <em>shell</em> saat ini. Jika Anda menjalankan program baru (<em>subprocess</em>) dari <em>shell</em> tersebut, variabel lokal tidak ikut terbaca kecuali diekspor secara eksplisit.
+        <strong>Local variables (variabel lokal)</strong> hanya berlaku di dalam proses <em>shell</em> saat ini. Program baru (<em>subprocess</em> atau proses anak) yang dijalankan dari <em>shell</em> tersebut tidak dapat membaca variabel lokal kecuali diekspor.
       </li>
       <li>
-        <strong>Environment variables</strong> — Tersedia di sesi <em>shell</em> saat ini maupun di setiap <em>subprocess</em> yang dijalankan darinya. Variabel jenis ini dipakai untuk meneruskan konfigurasi ke program. Konvensinya ditulis dengan huruf kapital (misalnya <code>PATH</code>, <code>USER</code>), meski itu sekadar kebiasaan, bukan aturan mutlak. Kumpulan seluruh variabel ini disebut <em>environment</em>.
+        <strong>Environment variables (variabel lingkungan)</strong> tersedia di sesi <em>shell</em> saat ini dan diwariskan ke setiap <em>subprocess</em> di bawahnya. Kumpulan seluruh variabel ini disebut <em>environment</em>. Konvensinya memakai huruf kapital seperti <code>PATH</code> dan <code>USER</code>, meski itu sekadar kebiasaan, bukan kewajiban.
       </li>
     </ul>
 
-    <p>
-      Untuk melihat variabel yang aktif, Bash menyediakan dua perintah yang berbeda cakupannya: <code>set</code> menampilkan semua variabel di <em>shell</em> saat ini (lokal, ter-ekspor, dan fungsi), sedangkan <code>env</code> hanya menampilkan <em>environment variables</em> yang sudah diekspor.
-    </p>
-
-    <div class="callout info">
-      <p class="callout-title">Catatan: Variabel Tidak Bersifat Permanen</p>
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi: Catatan Pribadi vs Papan Pengumuman Tim</p>
       <p>
-        Variabel tidak disimpan secara persisten. Begitu sesi <em>shell</em> ditutup, seluruh variabel beserta nilainya langsung hilang. Jika ingin variabel selalu aktif setiap kali <em>shell</em> baru dibuka, definisikan di dalam file konfigurasi <em>shell</em>.
+        Variabel lokal mirip catatan tempel di meja kerja seorang pegawai yang hanya terbaca oleh pegawai itu sendiri. Sebaliknya, <em>environment variable</em> mirip salinan panduan kerja di papan tim yang ikut dibawa setiap asisten baru (<em>subprocess</em>) saat ditugaskan.
+      </p>
+      <p class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika asisten mengubah salinan panduannya lalu berharap papan utama berubah. Pewarisan <em>environment</em> hanya berlangsung satu arah, dan semua variabel hilang saat sesi ditutup.
       </p>
     </div>
 
-    <h3>Bekerja dengan Local Variables</h3>
+    <p>
+      Bash menyediakan dua perintah untuk memeriksa daftar variabel yang sedang aktif. Perintah <code>set</code> menampilkan semua variabel di <em>shell</em> saat ini (lokal, ter-ekspor, dan fungsi). Sebaliknya, perintah <code>env</code> hanya menampilkan <em>environment variables</em> yang sudah diekspor.
+    </p>
+
+    <div class="callout info">
+      <p class="callout-title">Catatan: Sifat Sementara Variabel Shell</p>
+      <p>
+        Variabel tidak bersifat permanen; ketika sesi <em>shell</em> ditutup, seluruh variabel beserta nilainya langsung hilang. Agar variabel selalu tersedia di setiap sesi baru, tambahkan definisinya ke berkas konfigurasi <em>shell</em>.
+      </p>
+    </div>
+
+    <h3>Membuat, Membaca, dan Menghapus Variabel Lokal</h3>
 
     <p>
-      Membuat variabel lokal cukup dilakukan dengan operator <code>=</code>, lalu nilainya dibaca dengan menambahkan awalan <code>$</code> di depan nama variabel saat dipanggil lewat <code>echo</code>:
+      Anda membuat variabel lokal memakai tanda sama dengan (<code>=</code>) tanpa spasi di kedua sisinya. Untuk membaca nilainya melalui <code>echo</code>, tambahkan tanda dolar (<code>$</code>) tepat di depan nama variabel:
     </p>
 
     <pre><code class="language-bash">$ greeting=hello
@@ -393,19 +653,8 @@ $ echo $greeting</code></pre>
     <pre><code class="language-output">greeting
 hello</code></pre>
 
-    <div class="callout warning">
-      <p class="callout-title">Perhatian: Jangan Beri Spasi di Sekitar Tanda <code>=</code></p>
-      <p>
-        Saat menetapkan nilai variabel, tulis <code>greeting=hello</code> tanpa spasi sebelum maupun sesudah <code>=</code>. Menulis <code>greeting = hello</code> akan membuat Bash mengira <code>greeting</code> adalah nama perintah.
-      </p>
-    </div>
-
     <p>
-      Jika Anda membuka jendela terminal (<em>shell</em>) baru lalu menjalankan <code>echo $greeting</code>, tidak ada teks yang muncul karena variabel tersebut hanya hidup di sesi <em>shell</em> tempat ia dibuat.
-    </p>
-
-    <p>
-      Untuk menghapus variabel dari sesi saat ini, gunakan perintah <code>unset</code> diikuti <strong>nama variabelnya saja tanpa <code>$</code></strong>:
+      Jika Anda membuka sesi <em>shell</em> baru lalu menjalankan <code>echo $greeting</code>, layar tidak mencetak apa pun karena variabel lokal hanya hidup di sesi pembuatnya. Untuk menghapus variabel dari sesi aktif, gunakan perintah <code>unset</code> diikuti nama variabel tanpa tanda <code>$</code>:
     </p>
 
     <pre><code class="language-bash">$ echo $greeting
@@ -413,31 +662,37 @@ $ unset greeting
 $ echo $greeting</code></pre>
 
     <pre><code class="language-output">hello
-(baris kosong — variabel greeting sudah dihapus)</code></pre>
+(baris kosong — variabel greeting telah dihapus)</code></pre>
+
+    <h3>Mengekspor Environment Variables</h3>
 
     <p>
-      Setelah <code>unset greeting</code> dijalankan, perintah <code>echo $greeting</code> berikutnya hanya mencetak baris kosong karena variabelnya sudah dihapus. Jika Anda telanjur menulis <code>unset $greeting</code>, Bash akan mengganti <code>$greeting</code> menjadi nilainya (<code>hello</code>), lalu mencoba menghapus variabel bernama <code>hello</code> alih-alih <code>greeting</code>.
-    </p>
-
-    <h3>Bekerja dengan Environment Variables</h3>
-
-    <p>
-      Agar variabel lokal bisa diakses oleh <em>subprocess</em>, ubah statusnya menjadi <em>environment variable</em> memakai perintah <code>export</code> (lagi-lagi tanpa awalan <code>$</code>):
+      Agar variabel lokal dapat diakses oleh <em>subprocess</em>, ubah statusnya menjadi <em>environment variable</em> memakai perintah <code>export</code> (tanpa awalan <code>$</code>). Anda dapat memisahkannya menjadi dua langkah atau menggabungkannya dalam satu perintah:
     </p>
 
     <pre><code class="language-bash">$ greeting=hello
 $ export greeting</code></pre>
 
-    <p>
-      Supaya lebih ringkas, keduanya bisa digabung dalam satu perintah saja:
-    </p>
-
     <pre><code class="language-bash">$ export greeting=hello</code></pre>
 
-    <h3>Memahami Variabel <code>PATH</code></h3>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira perintah penghapusan atau ekspor variabel harus menyertakan tanda <code>$</code>, seperti <code>unset $greeting</code> atau <code>export $greeting</code>. Padahal penulisan itu keliru, karena Bash mengganti <code>$greeting</code> menjadi nilainya (<code>hello</code>) sebelum perintah berjalan sehingga yang diproses ialah nama <code>hello</code>, bukan <code>greeting</code>.
+      </p>
+    </div>
+
+    <div class="callout warning">
+      <p class="callout-title">Peringatan: Jangan Menambahkan Spasi di Sekitar <code>=</code></p>
+      <p>
+        Tulis penugasan variabel secara rapat seperti <code>greeting=hello</code>. Menambahkan spasi sebelum atau sesudah <code>=</code> membuat Bash gagal mengenalinya sebagai penugasan variabel.
+      </p>
+    </div>
+
+    <h3>Mengelola Variabel Lingkungan <code>PATH</code></h3>
 
     <p>
-      Di antara seluruh <em>environment variables</em>, <code>PATH</code> adalah salah satu yang paling sering bersinggungan dengan kerja harian di terminal. Variabel ini menyimpan daftar direktori yang dipisahkan tanda titik dua (<code>:</code>). Saat Anda mengetik perintah tanpa <em>path</em> lengkap (misalnya <code>ls</code> alih-alih <code>/usr/bin/ls</code>), <em>shell</em> menelusuri direktori di dalam <code>PATH</code> satu per satu dari kiri ke kanan sampai menemukan file eksekutabel yang cocok.
+      Secara teknis, perintah eksternal dijalankan lewat jalur absolutnya seperti <code>/usr/bin/ls</code>. Variabel <code>PATH</code> memudahkan Anda cukup mengetik <code>ls</code> karena menyimpan daftar direktori pencarian yang dipisahkan tanda titik dua (<code>:</code>). Saat perintah diketik tanpa jalur lengkap, <em>shell</em> menelusuri direktori di <code>PATH</code> satu per satu secara berurutan.
     </p>
 
     <pre><code class="language-bash">$ echo $PATH</code></pre>
@@ -445,18 +700,18 @@ $ export greeting</code></pre>
     <pre><code class="language-output">/home/user/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games</code></pre>
 
     <p>
-      Beberapa direktori yang lazim muncul dalam <code>PATH</code> antara lain:
+      Direktori yang umum tercantum di dalam <code>PATH</code> meliputi:
     </p>
 
     <ul>
-      <li><code>/bin</code> dan <code>/usr/bin</code> — Perintah dasar pengguna seperti <code>ls</code>, <code>cp</code>, dan <code>cat</code>.</li>
-      <li><code>/sbin</code> dan <code>/usr/sbin</code> — Perintah yang umumnya dipakai untuk administrasi sistem.</li>
-      <li><code>/usr/local/bin</code> dan <code>/usr/local/sbin</code> — Perangkat lunak yang diinstal secara lokal.</li>
-      <li><code>/home/&lt;user&gt;/bin</code> — Direktori khusus milik pengguna untuk menyimpan skrip atau perintah kustom.</li>
+      <li><code>/bin</code> dan <code>/usr/bin</code> untuk perintah dasar pengguna seperti <code>ls</code>, <code>cp</code>, dan <code>cat</code>.</li>
+      <li><code>/sbin</code> dan <code>/usr/sbin</code> untuk perintah administrasi sistem.</li>
+      <li><code>/usr/local/bin</code> dan <code>/usr/local/sbin</code> untuk perangkat lunak yang dipasang secara lokal.</li>
+      <li><code>/home/&lt;user&gt;/bin</code> untuk skrip dan perintah khusus milik pengguna.</li>
     </ul>
 
     <p>
-      Untuk menambahkan direktori baru ke akhir <code>PATH</code> tanpa menghapus isi lamanya, sertakan <code>$PATH</code> diikuti tanda titik dua (<code>:</code>) dan direktori baru:
+      Untuk menambahkan direktori baru ke akhir <code>PATH</code> tanpa menghapus daftar lama, rujuk kembali <code>$PATH</code> diikuti titik dua (<code>:</code>) dan direktori baru:
     </p>
 
     <pre><code class="language-bash">$ echo $PATH
@@ -467,7 +722,7 @@ $ echo $PATH</code></pre>
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/carol/bin</code></pre>
 
     <p>
-      Mari buktikan bagaimana perubahan <code>PATH</code> langsung memengaruhi pencarian perintah menggunakan <code>useradd</code> dan <code>type</code>. Mula-mula kita cek lokasi <code>useradd</code>, lalu hapus sementara <code>/usr/sbin</code> dari <code>PATH</code>:
+      Perubahan isi <code>PATH</code> langsung memengaruhi kemampuan <em>shell</em> menemukan perintah eksternal. Perhatikan pengujian berikut ketika <code>/usr/sbin</code> dikeluarkan dari <code>PATH</code> lalu dikembalikan lagi <span class="verify-tag">[PERLU VERIFIKASI: Teks sumber hanya menyebut penghapusan /usr/sbin, tetapi perintah contoh juga menghilangkan /sbin dari daftar PATH]</span>:
     </p>
 
     <pre><code class="language-bash">$ type useradd
@@ -479,10 +734,6 @@ $ type useradd</code></pre>
 /usr/local/sbin:/usr/local/bin:/usr/bin:/bin
 -bash: type: useradd: not found</code></pre>
 
-    <p>
-      Karena <code>/usr/sbin</code> sudah dikeluarkan dari <code>PATH</code>, <em>shell</em> tidak lagi menemukan <code>useradd</code>. Begitu kita kembalikan direktori tersebut ke <code>PATH</code>, perintahnya kembali dikenali:
-    </p>
-
     <pre><code class="language-bash">$ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 $ type useradd</code></pre>
 
@@ -491,14 +742,37 @@ $ type useradd</code></pre>
     <div class="callout tip">
       <p class="callout-title">Tips: Urutan Direktori di <code>PATH</code> Menentukan Prioritas</p>
       <p>
-        Urutan direktori di dalam <code>PATH</code> menentukan urutan pencarian. Jika dua direktori menyimpan file eksekutabel bernama sama, file pertama yang ditemukan <em>shell</em> itulah yang akan dijalankan.
+        <em>Shell</em> selalu menjalankan file eksekutabel pertama yang cocok saat menelusuri <code>PATH</code> dari kiri ke kanan. Karena itu, berhati-hatilah saat mengubah isi <code>PATH</code>.
       </p>
     </div>
 
-    <h2>B.1.6. Riwayat Perintah dengan <code>history</code></h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan keluaran perintah <code>set</code> dan perintah <code>env</code> di Bash?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Tuliskan satu baris perintah untuk menambahkan direktori <code>/home/carol/bin</code> ke akhir <code>PATH</code> tanpa menghapus daftar lama.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa mengetik <code>PATH=/home/carol/bin</code> (tanpa <code>$PATH:</code>) dapat membuat perintah standar seperti <code>ls</code> gagal ditemukan?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>set</code> menampilkan semua variabel (lokal, ter-ekspor, dan fungsi), sedangkan <code>env</code> hanya menampilkan <em>environment variables</em> yang sudah diekspor.</li>
+            <li><code>PATH=$PATH:/home/carol/bin</code>.</li>
+            <li>Penulisan itu menimpa seluruh isi lama <code>PATH</code> sehingga direktori standar seperti <code>/usr/bin</code> dan <code>/bin</code> hilang dari daftar pencarian <em>shell</em>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah memahami pengelolaan variabel sesi, mari kita pelajari cara terakhir untuk bekerja cepat di terminal, yaitu memanfaatkan catatan riwayat perintah.
+    </p>
+
+    <h2>B.1.6. Bagaimana Perintah history Mempercepat Pengulangan Perintah di Terminal</h2>
 
     <p>
-      Anda tidak perlu mengetik ulang perintah panjang yang sebelumnya sudah pernah dijalankan. Perintah <code>history</code> menampilkan daftar perintah yang terekam pada sesi <em>shell</em> saat ini, lengkap dengan nomor urutnya:
+      Mengetik ulang perintah yang panjang dan berulang rawan kesalahan serta menyita waktu. Perintah internal <code>history</code> menampilkan daftar bernomor berisi perintah yang pernah Anda jalankan pada sesi <em>shell</em> saat ini. Nomor urut tersebut memudahkan Anda memanggil kembali perintah lama tanpa mengetiknya ulang.
     </p>
 
     <pre><code class="language-bash">$ history</code></pre>
@@ -509,57 +783,67 @@ $ type useradd</code></pre>
   4  history</code></pre>
 
     <p>
-      Nomor urut dan pola teks tersebut dapat dipanggil ulang secara cepat menggunakan operator <code>!</code>:
+      Anda dapat memanggil ulang atau membersihkan riwayat sesi menggunakan operator tanda seru (<code>!</code>) dan opsi <code>-c</code>:
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Perintah</th>
-          <th>Cara Kerja</th>
+          <th>Fungsi</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>!2</code></td>
-          <td>Menjalankan ulang perintah nomor 2 dari daftar <code>history</code> (pada contoh di atas: <code>cd /etc</code>).</td>
+          <td>Menjalankan ulang perintah bernomor 2 dari daftar <code>history</code> (contoh di atas: <code>cd /etc</code>).</td>
         </tr>
         <tr>
           <td><code>!!</code></td>
-          <td>Mengulang perintah terakhir yang baru saja dijalankan.</td>
+          <td>Mengulang perintah terakhir yang baru saja dieksekusi.</td>
         </tr>
         <tr>
           <td><code>!cat</code></td>
-          <td>Mencari dan menjalankan perintah terbaru yang diawali pola <code>cat</code> (pada contoh di atas: <code>cat passwd</code>).</td>
+          <td>Mencari dan menjalankan perintah terbaru yang diawali pola <code>cat</code> (contoh di atas: <code>cat passwd</code>).</td>
         </tr>
         <tr>
           <td><code>history -c</code></td>
-          <td>Menghapus seluruh entri riwayat perintah dari sesi saat ini.</td>
+          <td>Menghapus seluruh entri riwayat dari sesi <em>shell</em> saat ini.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Di Bash, daftar riwayat perintah biasanya disimpan di file <code>~/.bash_history</code> sehingga tetap bertahan lintas sesi. <em>Shell</em> lain menyimpan riwayat pada file yang berbeda sesuai konfigurasinya, tetapi mekanisme pencatatannya serupa.
+      Pada Bash, daftar riwayat biasanya disimpan di berkas <code>~/.bash_history</code> agar catatan perintah bertahan lintas sesi. <em>Shell</em> lain menyimpan riwayat pada berkas berbeda sesuai konfigurasinya, tetapi prinsip pencatatannya tetap sama.
     </p>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure</p>
-      <p>
-        Saat mengelola server produksi atau menulis skrip otomasi, masalah <code>command not found</code> sering muncul bukan karena aplikasinya belum terpasang, melainkan karena direktori seperti <code>/usr/sbin</code> atau <code>/usr/local/bin</code> tidak masuk ke <code>PATH</code> sesi non-interaktif. Memahami <code>type</code>, <code>export</code>, dan perbedaan <code>"..."</code> vs <code>'...'</code> juga menghindarkan kesalahan fatal ketika skrip meneruskan variabel atau argumen berspasi ke perintah server.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Di berkas mana Bash biasanya menyimpan riwayat perintah agar bertahan lintas sesi?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Berdasarkan daftar <code>history</code> pada contoh di atas, perintah mana yang dijalankan oleh <code>!2</code> dan oleh <code>!cat</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Di berkas <code>~/.bash_history</code>.</li>
+            <li><code>!2</code> menjalankan <code>cd /etc</code>, sedangkan <code>!cat</code> menjalankan <code>cat passwd</code>.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li><em>Shell</em> adalah antarmuka berbasis teks yang menerjemahkan input pengguna menjadi perintah ke sistem operasi; Bash merupakan <em>shell</em> paling umum di Linux.</li>
-        <li>Sintaks dasar <em>command line</em> terdiri atas <code>command</code>, <code>option(s)/parameter(s)</code>, dan <code>argument(s)</code>; opsi pendek dapat digabung, sedangkan opsi panjang ditulis terpisah.</li>
-        <li>Perintah terbagi menjadi <em>shell built-in</em> (internal) dan eksekutabel eksternal (dicari lewat <code>PATH</code>); gunakan <code>type</code> untuk mengecek cara resolusinya.</li>
-        <li>Variabel lokal hanya berlaku di sesi <em>shell</em> saat ini, sedangkan <em>environment variables</em> (dibuat lewat <code>export</code>) diwariskan ke <em>subprocess</em>; keduanya tidak permanen saat sesi ditutup.</li>
-        <li><em>Quoting</em> (<code>"..."</code>, <code>'...'</code>, dan <code>\</code>) mengendalikan apakah karakter khusus serta variabel dievaluasi atau diperlakukan secara literal.</li>
-        <li>Perintah <code>history</code> beserta operator <code>!</code> memudahkan peninjauan dan pemanggilan ulang perintah yang pernah dijalankan.</li>
+        <li><em>Shell</em> (umumnya Bash di Linux) menerjemahkan input teks pengguna menjadi perintah sistem; tanda <code>$</code> menandakan pengguna biasa dan <code>#</code> menandakan <code>root</code>.</li>
+        <li>Sintaks perintah mengikuti pola <code>command</code>, <code>option(s)/parameter(s)</code>, dan <code>argument(s)</code>; opsi pendek dapat digabung, sedangkan opsi panjang ditulis terpisah.</li>
+        <li><em>Shell</em> meresolusi perintah dengan urutan <em>alias</em>, <em>function</em>, <em>built-in</em>, lalu <code>PATH</code>; perintah <code>type</code> menampilkan hasil resolusi tersebut.</li>
+        <li>Kutip ganda tetap mengevaluasi variabel, kutip tunggal membuat semua karakter literal, dan <code>\</code> menetralkan satu karakter tepat di belakangnya.</li>
+        <li>Variabel lokal hanya hidup di sesi saat ini, sedangkan <em>environment variables</em> (dibuat lewat <code>export</code>) diwariskan ke <em>subprocess</em>; keduanya tidak permanen saat sesi berakhir.</li>
+        <li>Perintah <code>history</code> beserta <code>!n</code>, <code>!!</code>, <code>!pola</code>, dan <code>history -c</code> membantu meninjau, mengulang, serta menghapus riwayat perintah.</li>
       </ul>
     </div>
 
@@ -581,7 +865,7 @@ $ type useradd</code></pre>
           Tentukan tipe masing-masing perintah berikut (<em>shell built-in</em> atau <em>external</em>): <code>cd</code>, <code>cat</code>, dan <code>exit</code>.
         </li>
         <li>
-          Tuliskan perkiraan output dari keempat perintah berikut (asumsikan nama pengguna adalah <code>carol</code>):
+          Tuliskan output dari keempat perintah berikut <span class="verify-tag">[PERLU VERIFIKASI: Soal sumber tidak menyebutkan nama pengguna aktif, tetapi kunci jawaban mengasumsikan pengguna bernama carol]</span>:
           <pre><code class="language-bash">$ echo I am $USER
 $ echo "I am $USER"
 $ echo 'I am $USER'
@@ -634,7 +918,7 @@ $ echo I am \$USER</code></pre>
             </table>
           </li>
           <li>
-            Tipe perintah (dapat diverifikasi langsung dengan perintah <code>type</code>):
+            Tipe perintah (dapat diperiksa memakai <code>type</code>):
             <ul>
               <li><code>cd</code> &rarr; <strong>Shell built-in</strong></li>
               <li><code>cat</code> &rarr; <strong>External</strong></li>
@@ -642,7 +926,7 @@ $ echo I am \$USER</code></pre>
             </ul>
           </li>
           <li>
-            Output masing-masing perintah:
+            Output masing-masing perintah (dengan asumsi <code>USER=carol</code> sesuai kunci LPI):
             <table>
               <thead>
                 <tr>
@@ -671,13 +955,13 @@ $ echo I am \$USER</code></pre>
             </table>
           </li>
           <li>
-            Membuat variabel lokal <code>number</code> dalam satu perintah (tanpa spasi di sekitar <code>=</code>):
+            Buat variabel lokal dalam satu perintah tanpa spasi di sekitar <code>=</code>:
             <pre><code class="language-bash">$ number=5</code></pre>
           </li>
           <li>
-            Membuat <em>environment variable</em> <code>ORDER</code>:
+            Buat <em>environment variable</em> <code>ORDER</code> dalam satu perintah:
             <pre><code class="language-bash">$ export ORDER=desc</code></pre>
-            <p>Sebagai alternatif, variabel dapat didefinisikan lebih dulu lalu diekspor pada baris berikutnya:</p>
+            <p>Sebagai alternatif, Anda dapat mendefinisikannya lebih dulu lalu mengekspornya:</p>
             <pre><code class="language-bash">$ ORDER=desc
 $ export ORDER</code></pre>
           </li>
@@ -693,10 +977,10 @@ $ export ORDER</code></pre>
           Pelajari perbedaan antara perintah <em>shell built-in</em> dan perintah eksternal. Jalankan <code>type</code> pada minimal dua perintah lalu jelaskan perbedaan cara eksekusinya.
         </li>
         <li>
-          Pelajari apa yang terjadi ketika nama file yang mengandung spasi dipakai tanpa tanda kutip. Buat contoh memakai file bernama <code>my file.txt</code> dan jelaskan mengapa <em>quoting</em> dibutuhkan.
+          Pelajari apa yang terjadi ketika nama file yang mengandung spasi dipakai tanpa tanda kutip. Buat contoh memakai file bernama <code>my file.txt</code> dan jelaskan mengapa <em>quoting</em> diperlukan.
         </li>
         <li>
-          Telusuri bagaimana <code>history</code> bekerja ketika ada lebih dari satu sesi terminal terbuka bersamaan. Jelaskan bagaimana perintah disimpan dan kapan catatan tersebut ditulis ke file riwayat.
+          Telusuri bagaimana <code>history</code> bekerja ketika lebih dari satu sesi terminal terbuka bersamaan. Jelaskan cara penyimpanan perintah dan waktu penulisannya ke berkas riwayat.
         </li>
       </ol>
     </div>
@@ -706,20 +990,20 @@ $ export ORDER</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Contoh pengecekan dengan <code>type</code> pada <code>pwd</code> dan <code>mkdir</code>:
+            Contoh pemeriksaan memakai <code>type</code> pada <code>pwd</code> dan <code>mkdir</code>:
             <pre><code class="language-bash">$ type pwd
 $ type mkdir</code></pre>
             <pre><code class="language-output">pwd is a shell builtin
 mkdir is /usr/bin/mkdir</code></pre>
             <p>
-              Perintah <em>shell built-in</em> dieksekusi langsung oleh proses <em>shell</em> dan tidak ada sebagai file terpisah di disk. Contohnya, <code>pwd</code> merupakan <em>built-in</em> karena perlu mencetak direktori kerja aktif milik <em>shell</em> itu sendiri. Sebaliknya, perintah eksternal adalah program yang tersimpan sebagai file di filesystem. Saat dijalankan, <em>shell</em> mencarinya lewat <code>PATH</code> lalu menjalankannya sebagai proses terpisah—pada contoh ini <code>mkdir</code> berada di <code>/usr/bin/mkdir</code>.
+              Perintah <em>shell built-in</em> dijalankan langsung oleh proses <em>shell</em> tanpa file terpisah di disk. Sebagai contoh, <code>pwd</code> menjadi <em>built-in</em> agar dapat mencetak direktori kerja milik <em>shell</em> itu sendiri. Sebaliknya, perintah eksternal berupa file di filesystem yang dicari lewat <code>PATH</code> lalu dijalankan sebagai proses terpisah, seperti <code>mkdir</code> di <code>/usr/bin/mkdir</code>.
             </p>
           </li>
           <li>
-            Tanpa tanda kutip, <em>shell</em> memperlakukan spasi sebagai pemisah argumen. Misalnya, <code>cat my file.txt</code> akan ditafsirkan sebagai dua argumen terpisah (<code>my</code> dan <code>file.txt</code>). Dengan membungkusnya memakai tanda kutip seperti <code>cat "my file.txt"</code>, seluruh nama file tersebut diperlakukan sebagai satu argumen utuh.
+            Tanpa tanda kutip, <em>shell</em> memperlakukan spasi sebagai pemisah argumen. Akibatnya, <code>cat my file.txt</code> dibaca sebagai dua argumen terpisah (<code>my</code> dan <code>file.txt</code>). Penulisan <code>cat "my file.txt"</code> memastikan seluruh nama file diperlakukan sebagai satu argumen utuh.
           </li>
           <li>
-            Setiap sesi <em>shell</em> menyimpan riwayat perintahnya sendiri di dalam memori. Riwayat ini umumnya baru ditulis ke file riwayat (seperti <code>~/.bash_history</code>) ketika sesi <em>shell</em> ditutup. Jika beberapa sesi dibuka bersamaan, riwayat antar sesi dapat saling menimpa atau tergabung bergantung pada konfigurasi <em>shell</em>, sehingga tidak semua perintah langsung terlihat di file saat sesi masih berjalan.
+            Setiap sesi <em>shell</em> menyimpan riwayat perintahnya sendiri di memori. Catatan ini umumnya baru ditulis ke berkas riwayat (seperti <code>~/.bash_history</code>) saat sesi <em>shell</em> ditutup. Bila beberapa sesi aktif bersamaan, riwayatnya dapat saling menimpa atau tergabung bergantung pada konfigurasi <em>shell</em>, sehingga tidak semua perintah langsung muncul di berkas.
           </li>
         </ol>
       </div>

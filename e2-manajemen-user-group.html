@@ -17,60 +17,140 @@
     <h1>E.2. Manajemen User &amp; Group</h1>
 
     <p>
-      Linux dirancang sejak awal sebagai sistem operasi <em>multi-user</em>, di mana banyak pengguna dapat memakai mesin yang sama secara bersamaan. Supaya setiap akun terkelola rapi dan hak aksesnya tidak saling bertabrakan, seorang administrator sistem perlu memahami di mana data akun disimpan serta perintah apa saja yang dipakai untuk membuat, mengatur, dan memantau pengguna maupun grup.
+      Linux dirancang sebagai sistem operasi <em>multi-user</em> (multipengguna) yang melayani banyak pengguna pada satu mesin secara bersamaan. Kondisi ini menjadikan pengelolaan akun pengguna (<em>user</em>) dan grup (<em>group</em>) bagian penting dari administrasi sistem. Bab ini membahas berkas penyimpanan akun serta perintah untuk membuat, mengatur, dan memantau pengguna maupun grup.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 015.2)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 015.2)</h3>
       <ul>
-        <li>Membaca struktur empat file inti manajemen akun: <code>/etc/passwd</code>, <code>/etc/shadow</code>, <code>/etc/group</code>, dan <code>/etc/gshadow</code>.</li>
-        <li>Memahami fungsi direktori kerangka (<em>skeleton directory</em>) <code>/etc/skel/</code> dan konfigurasi default <code>/etc/login.defs</code>.</li>
-        <li>Membuat serta mengelola akun user, grup, dan password menggunakan <code>useradd</code>, <code>groupadd</code>, dan <code>passwd</code>.</li>
-        <li>Memeriksa identitas akun, sesi aktif, serta riwayat login melalui <code>id</code>, <code>who</code>, <code>w</code>, <code>last</code>, <code>lastb</code>, dan <code>wtmpdb</code>.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan fungsi dan struktur kolom empat berkas akun (<code>/etc/passwd</code>, <code>/etc/group</code>, <code>/etc/shadow</code>, <code>/etc/gshadow</code>) serta perbedaan <em>primary group</em> dan <em>secondary group</em>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membuat akun pengguna dan grup baru beserta direktori <em>home</em> dan profil awal menggunakan <code>useradd</code>, <code>groupadd</code>, <code>/etc/skel</code>, dan <code>/etc/login.defs</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengelola status dan masa berlaku kata sandi memakai <code>passwd</code>, serta memantau sesi dan riwayat login lewat <code>id</code>, <code>who</code>, <code>w</code>, <code>last</code>, <code>lastb</code>, dan <code>wtmpdb</code>.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mendiagnosis status akun terkunci, kewajiban ganti kata sandi, dan keanggotaan grup dari cuplikan keempat berkas database akun.</li>
       </ul>
     </div>
 
-    <h2>E.2.1. Empat File Penyimpanan Informasi User dan Group</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Bagaimana empat berkas di <code>/etc/</code> memisahkan informasi akun publik dari hash kata sandi rahasia.</li>
+        <li>Bagaimana <code>useradd</code>, <code>/etc/skel</code>, dan <code>groupadd</code> membangun akun serta grup baru secara konsisten.</li>
+        <li>Bagaimana <code>passwd</code> mengatur penguncian, pembukaan kunci, dan masa berlaku kata sandi.</li>
+        <li>Bagaimana <code>last</code>, <code>wtmpdb</code>, <code>lastb</code>, <code>who</code>, dan <code>w</code> memantau riwayat dan sesi aktif pengguna.</li>
+        <li>Rangkuman poin kunci serta latihan terpandu dan latihan eksplorasi LPI.</li>
+      </ol>
+    </div>
+
+    <h2>E.2.1. Bagaimana Empat Berkas di <code>/etc/</code> Memisahkan Data Publik dan Rahasia Akun</h2>
 
     <p>
-      Seluruh informasi akun pengguna dan grup di Linux disimpan pada empat file teks di dalam direktori <code>/etc/</code>. Keempatnya dipisahkan per kolom menggunakan tanda titik dua (<code>:</code>):
+      Pada sistem <em>multi-user</em>, berbagai program biasa perlu membaca daftar nama pengguna, UID, dan lokasi direktori <em>home</em>. Namun, jika hash kata sandi disimpan di berkas yang bisa dibaca semua orang, pengguna biasa dapat menyalin hash milik akun lain. Untuk menyelesaikan dilema ini, Linux memisahkan informasi publik dan data rahasia akun ke dalam empat berkas teks di <code>/etc/</code>.
+    </p>
+
+    <p>
+      Keempat berkas tersebut menyusun setiap catatan pada satu baris dengan tanda titik dua (<code>:</code>) sebagai pemisah kolom:
     </p>
 
     <ul>
-      <li><code>/etc/passwd</code> — berisi <strong>7 kolom</strong> informasi dasar setiap akun pengguna.</li>
-      <li><code>/etc/group</code> — berisi <strong>4 kolom</strong> informasi dasar setiap grup.</li>
-      <li><code>/etc/shadow</code> — berisi <strong>9 kolom</strong> hash password terenkripsi dan kebijakan masa berlaku password pengguna.</li>
-      <li><code>/etc/gshadow</code> — berisi <strong>4 kolom</strong> password terenkripsi, administrator, dan anggota grup.</li>
+      <li><code>/etc/passwd</code> — memuat <strong>7 kolom</strong> informasi dasar pengguna dan dapat dibaca semua pengguna (<em>world-readable</em>).</li>
+      <li><code>/etc/group</code> — memuat <strong>4 kolom</strong> informasi dasar grup dan bersifat <em>world-readable</em>.</li>
+      <li><code>/etc/shadow</code> — memuat <strong>9 kolom</strong> hash kata sandi terenkripsi dan aturan kedaluwarsa, hanya dapat dibaca oleh <code>root</code>.</li>
+      <li><code>/etc/gshadow</code> — memuat <strong>4 kolom</strong> kata sandi grup terenkripsi serta daftar administrator grup, hanya dapat dibaca oleh <code>root</code>.</li>
     </ul>
 
-    <p>
-      File-file tersebut diperbarui secara otomatis oleh rangkaian utilitas baris perintah (seperti <code>useradd</code>, <code>groupadd</code>, dan <code>passwd</code>) atau melalui aplikasi antarmuka grafis bawaan masing-masing distribusi Linux.
-    </p>
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi Konseptual — Buku Direktori Kantor dan Brankas Keamanan</p>
+      <p>
+        Bayangkan <code>/etc/passwd</code> dan <code>/etc/group</code> seperti buku direktori pegawai di meja resepsionis yang memuat nama, nomor pegawai, dan ruang kerja sehingga siapa pun boleh membacanya. Sebaliknya, <code>/etc/shadow</code> dan <code>/etc/gshadow</code> adalah buku kode kunci brankas yang tersimpan di ruang kepala keamanan dan hanya boleh dibuka oleh administrator.
+      </p>
+      <div class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika kita hendak mengubah isi data. Buku fisik bisa dicoret langsung oleh pemegang kunci, sedangkan keempat berkas Linux tidak boleh diedit manual. Setiap perubahan wajib memakai utilitas seperti <code>useradd</code>, <code>groupadd</code>, atau <code>passwd</code>.
+      </div>
+    </div>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 278" role="img" aria-label="Diagram relasi empat berkas database akun Linux: /etc/passwd, /etc/shadow, /etc/group, dan /etc/gshadow">
+        <defs>
+          <marker id="e2-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="e2-arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-red)" />
+          </marker>
+          <marker id="e2-arr-grn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="278" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="25" fill="var(--text-heading)" font-size="13" font-weight="600">RELASI EMPAT BERKAS DATABASE AKUN DI /etc/</text>
+
+        <!-- Column Headers -->
+        <text x="20" y="47" fill="var(--col-green)" font-size="11" font-weight="600">WORLD-READABLE (Semua User Bisa Baca)</text>
+        <text x="395" y="47" fill="var(--col-red)" font-size="11" font-weight="600">KHUSUS ROOT (Shadow Passwords)</text>
+
+        <!-- /etc/passwd -->
+        <rect x="20" y="58" width="305" height="86" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="34" y="78" fill="var(--text-heading)" font-size="12" font-weight="600">/etc/passwd (7 kolom)</text>
+        <text x="34" y="96" fill="var(--accent)" font-size="10.5">frank : x : 1001 : 1001 : ...</text>
+        <text x="34" y="114" fill="var(--text-muted)" font-size="10">1.User 2.x 3.UID 4.Primary GID</text>
+        <text x="34" y="130" fill="var(--text-muted)" font-size="10">5.GECOS 6.Home 7.Login Shell</text>
+
+        <!-- /etc/shadow -->
+        <rect x="395" y="58" width="305" height="86" rx="5" fill="var(--bg-surface)" stroke="var(--col-red)" stroke-width="1.2" />
+        <text x="409" y="78" fill="var(--text-heading)" font-size="12" font-weight="600">/etc/shadow (9 kolom)</text>
+        <text x="409" y="96" fill="var(--col-yellow)" font-size="10.5">frank : $6$... : 18029 : 0 : 99999</text>
+        <text x="409" y="114" fill="var(--text-muted)" font-size="10">1.User 2.Hash (!=locked) 3.LastChg</text>
+        <text x="409" y="130" fill="var(--text-muted)" font-size="10">4.Min 5.Max 6.Warn 7.Inact 8.Exp 9.Res</text>
+
+        <!-- /etc/group -->
+        <rect x="20" y="176" width="305" height="84" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="34" y="196" fill="var(--text-heading)" font-size="12" font-weight="600">/etc/group (4 kolom)</text>
+        <text x="34" y="214" fill="var(--accent)" font-size="10.5">developer : x : 1002 : carol,frank</text>
+        <text x="34" y="232" fill="var(--text-muted)" font-size="10">1.Group 2.x 3.GID</text>
+        <text x="34" y="248" fill="var(--text-muted)" font-size="10">4.Secondary Members (dipisah koma)</text>
+
+        <!-- /etc/gshadow -->
+        <rect x="395" y="176" width="305" height="84" rx="5" fill="var(--bg-surface)" stroke="var(--col-red)" stroke-width="1.2" />
+        <text x="409" y="196" fill="var(--text-heading)" font-size="12" font-weight="600">/etc/gshadow (4 kolom)</text>
+        <text x="409" y="214" fill="var(--col-yellow)" font-size="10.5">developer : $6$... : admin : members</text>
+        <text x="409" y="232" fill="var(--text-muted)" font-size="10">1.Group 2.Hash (!=nonaktif)</text>
+        <text x="409" y="248" fill="var(--text-muted)" font-size="10">3.Group Admins 4.Group Members</text>
+
+        <!-- Arrow passwd -> shadow -->
+        <line x1="325" y1="98" x2="391" y2="98" stroke="var(--col-red)" stroke-width="1.5" marker-end="url(#e2-arr-red)" />
+        <text x="332" y="90" fill="var(--col-red)" font-size="9.5">tanda x</text>
+
+        <!-- Arrow group -> gshadow -->
+        <line x1="325" y1="216" x2="391" y2="216" stroke="var(--col-red)" stroke-width="1.5" marker-end="url(#e2-arr-red)" />
+        <text x="332" y="208" fill="var(--col-red)" font-size="9.5">tanda x</text>
+
+        <!-- Arrow passwd -> group (GID) -->
+        <line x1="172" y1="144" x2="172" y2="172" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e2-arr-acc)" />
+        <text x="180" y="163" fill="var(--accent)" font-size="9.5">Cocokkan Primary GID</text>
+      </svg>
+      <figcaption><strong>Gambar E.2.1.</strong> Pemisahan berkas informasi publik (kiri) dan berkas hash kata sandi khusus <code>root</code> (kanan) beserta relasi kolomnya.</figcaption>
+    </figure>
 
     <div class="callout warning">
-      <p class="callout-title">Jangan Edit Langsung File Database Akun</p>
+      <p class="callout-title">Jangan Pernah Mengedit Keempat Berkas Akun Secara Manual</p>
       <p>
-        Meskipun keempat file di atas berbentuk teks biasa (<em>plain text</em>), jangan mengeditnya secara manual dengan editor teks. Selalu gunakan perintah bawaan distribusi agar format kolom dan konsistensi antar file tetap terjaga.
+        Meskipun keempat berkas di <code>/etc/</code> berbentuk teks biasa, jangan mengeditnya langsung dengan editor teks. Selalu gunakan utilitas baris perintah resmi agar struktur kolom dan keterkaitan antarberkas tetap konsisten.
       </p>
     </div>
 
-    <h3>Anatomi File <code>/etc/passwd</code> (7 Kolom)</h3>
+    <h3>Anatomi Berkas <code>/etc/passwd</code> (7 Kolom)</h3>
 
     <p>
-      File <code>/etc/passwd</code> bersifat <em>world-readable</em> (dapat dibaca semua pengguna). Setiap baris mewakili satu akun pengguna. Perhatikan satu contoh baris berikut:
+      Setiap baris di <code>/etc/passwd</code> merepresentasikan satu akun pengguna. Amati contoh baris untuk akun <code>frank</code> berikut ini.
     </p>
 
     <pre><code class="language-conf">frank:x:1001:1001:Frank Smith:/home/frank:/bin/bash</code></pre>
-
-    <p>
-      Bila kita pecah berdasarkan tanda titik dua (<code>:</code>), inilah arti ketujuh kolom tersebut secara berurutan:
-    </p>
 
     <table>
       <thead>
         <tr>
           <th>Kolom</th>
-          <th>Nama Field</th>
+          <th>Nama Bidang</th>
           <th>Nilai Contoh</th>
           <th>Penjelasan</th>
         </tr>
@@ -80,13 +160,13 @@
           <td>1</td>
           <td><strong>Username</strong></td>
           <td><code>frank</code></td>
-          <td>Nama akun yang diketik pengguna saat login ke sistem.</td>
+          <td>Nama akun yang diketik pengguna saat masuk ke sistem.</td>
         </tr>
         <tr>
           <td>2</td>
           <td><strong>Password</strong></td>
           <td><code>x</code></td>
-          <td>Dahulu berisi password terenkripsi. Pada sistem modern, huruf <code>x</code> menandakan <em>shadow passwords</em> aktif dan hash password disimpan aman di <code>/etc/shadow</code> (hanya dapat dibaca <code>root</code>) sehingga pengguna biasa tidak bisa mengambil hash-nya.</td>
+          <td>Huruf <code>x</code> menandakan <em>shadow passwords</em> aktif dan hash kata sandi tersimpan aman di <code>/etc/shadow</code>.</td>
         </tr>
         <tr>
           <td>3</td>
@@ -104,27 +184,27 @@
           <td>5</td>
           <td><strong>GECOS</strong></td>
           <td><code>Frank Smith</code></td>
-          <td>Kolom komentar opsional untuk informasi tambahan (dipisah koma), seperti nama lengkap, lokasi, dan nomor telepon.</td>
+          <td>Kolom komentar opsional (dipisah koma) untuk nama lengkap, lokasi, atau nomor telepon.</td>
         </tr>
         <tr>
           <td>6</td>
           <td><strong>Home directory</strong></td>
           <td><code>/home/frank</code></td>
-          <td>Path absolut menuju <em>home directory</em> milik pengguna.</td>
+          <td>Path absolut menuju direktori <em>home</em> pengguna.</td>
         </tr>
         <tr>
           <td>7</td>
           <td><strong>Shell</strong></td>
           <td><code>/bin/bash</code></td>
-          <td>Path absolut program yang otomatis dijalankan saat pengguna login (umumnya shell interaktif seperti <code>/bin/bash</code>).</td>
+          <td>Path absolut program yang otomatis berjalan saat pengguna login (biasanya shell interaktif).</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>Anatomi File <code>/etc/group</code> dan Primary vs Secondary Group</h3>
+    <h3>Anatomi Berkas <code>/etc/group</code> serta Primary vs Secondary Group</h3>
 
     <p>
-      Sama seperti <code>/etc/passwd</code>, file <code>/etc/group</code> juga bersifat <em>world-readable</em> dan menyimpan satu grup pada tiap barisnya:
+      Berkas <code>/etc/group</code> mencatat satu grup pada setiap barisnya dengan empat kolom berpemisah titik dua. Perhatikan contoh grup <code>developer</code> berikut.
     </p>
 
     <pre><code class="language-conf">developer:x:1002:carol,frank,emma</code></pre>
@@ -133,7 +213,7 @@
       <thead>
         <tr>
           <th>Kolom</th>
-          <th>Nama Field</th>
+          <th>Nama Bidang</th>
           <th>Nilai Contoh</th>
           <th>Penjelasan</th>
         </tr>
@@ -143,52 +223,54 @@
           <td>1</td>
           <td><strong>Group Name</strong></td>
           <td><code>developer</code></td>
-          <td>Nama grup.</td>
+          <td>Nama grup pada sistem.</td>
         </tr>
         <tr>
           <td>2</td>
           <td><strong>Group Password</strong></td>
           <td><code>x</code></td>
-          <td>Password terenkripsi grup, atau <code>x</code> jika menggunakan <em>shadow passwords</em>.</td>
+          <td>Kata sandi grup terenkripsi, atau <code>x</code> saat <em>shadow passwords</em> digunakan.</td>
         </tr>
         <tr>
           <td>3</td>
           <td><strong>Group ID (GID)</strong></td>
           <td><code>1002</code></td>
-          <td>Nomor identitas grup pada sistem.</td>
+          <td>Nomor identitas unik grup pada sistem.</td>
         </tr>
         <tr>
           <td>4</td>
           <td><strong>Member List</strong></td>
           <td><code>carol,frank,emma</code></td>
-          <td>Daftar pengguna (dipisah koma) yang tergabung ke grup ini sebagai <strong><em>secondary group</em></strong>. Pengguna yang menjadikan grup ini sebagai <em>primary group</em> di <code>/etc/passwd</code> umumnya tidak tercantum di kolom ini.</td>
+          <td>Daftar pengguna (dipisah koma) yang memakai grup ini sebagai <em>secondary group</em>.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Perbedaan antara <strong><em>primary group</em></strong> dan <strong><em>secondary group</em></strong> sangat layak dipahami karena sistem memperlakukan keduanya secara berbeda:
+      Sistem memperlakukan <strong><em>primary group</em></strong> (grup utama) dan <strong><em>secondary group</em></strong> (grup sekunder atau <em>supplementary group</em>) secara berbeda. Setiap pengguna memiliki tepat satu <em>primary group</em> yang tercatat pada kolom keempat <code>/etc/passwd</code>. Setiap berkas baru yang dibuat pengguna otomatis menerima kepemilikan grup sesuai <em>primary group</em>-nya.
+    </p>
+
+    <p>
+      Sementara itu, <em>secondary group</em> memberikan izin tambahan tanpa mengubah <em>primary group</em> pengguna. Misalnya, akun <code>carol</code> memiliki grup utama <code>users</code>, tetapi sekaligus masuk ke beberapa <em>secondary group</em> sesuai tanggung jawabnya:
     </p>
 
     <ul>
-      <li><strong>Primary group:</strong> Setiap pengguna memiliki tepat satu grup utama. Ketika pengguna membuat file baru, kepemilikan grup file tersebut otomatis mengikuti <em>primary group</em> pembuatnya.</li>
-      <li><strong>Secondary group:</strong> Seorang pengguna boleh masuk ke banyak grup tambahan sekaligus untuk memperoleh hak akses tertentu tanpa perlu mengubah <em>primary group</em>-nya.</li>
+      <li><code>sudo</code> — mengizinkan eksekusi perintah administratif melalui <code>sudo</code>.</li>
+      <li><code>developers</code> — memberi akses menuju direktori pengembangan bersama tim.</li>
+      <li><code>docker</code> — memungkinkan pengelolaan <em>container</em> Docker tanpa menjadi <code>root</code>.</li>
     </ul>
 
-    <p>
-      Sebagai gambaran, misalnya user <code>carol</code> memakai <code>users</code> sebagai <em>primary group</em>. Setiap file yang ia buat akan dimiliki oleh grup <code>users</code>. Di saat yang sama, <code>carol</code> bisa dimasukkan ke beberapa <em>secondary group</em> sesuai kebutuhan perannya:
-    </p>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi — Daftar Anggota di /etc/group</p>
+      <p>
+        Banyak orang mengira kolom keempat <code>/etc/group</code> mencantumkan seluruh anggota sebuah grup. Padahal pengguna yang menjadikan grup itu sebagai <em>primary group</em> umumnya tidak ditulis di sana, karena keanggotaan utamanya sudah tercatat pada kolom GID di <code>/etc/passwd</code>.
+      </p>
+    </div>
 
-    <ul>
-      <li><code>sudo</code> — agar dapat menjalankan perintah administratif lewat <code>sudo</code>.</li>
-      <li><code>developers</code> — agar memperoleh akses ke direktori pengembangan bersama tim.</li>
-      <li><code>docker</code> — agar dapat mengelola <em>container</em> Docker tanpa harus menjadi <code>root</code>.</li>
-    </ul>
-
-    <h3>Anatomi File <code>/etc/shadow</code> (9 Kolom)</h3>
+    <h3>Anatomi Berkas <code>/etc/shadow</code> (9 Kolom) dan <code>/etc/gshadow</code> (4 Kolom)</h3>
 
     <p>
-      File <code>/etc/shadow</code> hanya dapat dibaca oleh <code>root</code> (dan pengguna dengan hak <code>root</code>). Di sinilah hash password serta aturan kedaluwarsa akun dicatat:
+      Berkas <code>/etc/shadow</code> hanya dapat dibaca oleh <code>root</code> dan akun berhak <code>root</code>. Setiap baris memuat sembilan kolom yang menyimpan hash kata sandi beserta kebijakan masa berlakunya.
     </p>
 
     <pre><code class="language-conf">frank:$6$i9gjM4Md4MuelZCd$7jJa8Cd2bbADFH4dwtfvTvJLOYCCCBf/.jYbK1IMYx7Wh4fErXcc2xQVU2N1gb97yIYaiqH.jjJammzof2Jfr/:18029:0:99999:7:::</code></pre>
@@ -197,7 +279,7 @@
       <thead>
         <tr>
           <th>Kolom</th>
-          <th>Nama Field</th>
+          <th>Nama Bidang</th>
           <th>Nilai Contoh</th>
           <th>Penjelasan</th>
         </tr>
@@ -207,63 +289,65 @@
           <td>1</td>
           <td><strong>Username</strong></td>
           <td><code>frank</code></td>
-          <td>Nama akun pengguna yang sesuai dengan <code>/etc/passwd</code>.</td>
+          <td>Nama akun pengguna yang sesuai dengan entri di <code>/etc/passwd</code>.</td>
         </tr>
         <tr>
           <td>2</td>
           <td><strong>Encrypted password</strong></td>
           <td><code>$6$i9gjM4...</code></td>
-          <td>Hash password terenkripsi. Jika diawali tanda seru (<code>!</code>), berarti akun dalam keadaan terkunci (<em>locked account</em>)—login berbasis password dinonaktifkan tanpa menghapus akun maupun filenya. Akun sistem seperti <code>daemon</code> atau <code>www-data</code> lazimnya terkunci; admin juga kerap mengunci akun sementara saat akun tak terpakai atau dalam investigasi aktivitas mencurigakan.</td>
+          <td>Hash kata sandi; awalan tanda seru (<code>!</code>) menandakan akun terkunci (<em>locked account</em>).</td>
         </tr>
         <tr>
           <td>3</td>
           <td><strong>Date of last password change</strong></td>
           <td><code>18029</code></td>
-          <td>Tanggal perubahan password terakhir, dihitung sebagai jumlah hari sejak <strong>1 Januari 1970</strong>. Nilai <code>0</code> memaksa pengguna mengganti password pada percobaan login berikutnya.</td>
+          <td>Jumlah hari sejak <strong>1 Januari 1970</strong>; nilai <code>0</code> memaksa ganti kata sandi saat login berikutnya.</td>
         </tr>
         <tr>
           <td>4</td>
           <td><strong>Minimum password age</strong></td>
           <td><code>0</code></td>
-          <td>Jumlah hari minimum setelah ganti password sebelum pengguna diizinkan menggantinya kembali.</td>
+          <td>Jumlah hari minimum sebelum pengguna boleh mengganti kata sandi lagi.</td>
         </tr>
         <tr>
           <td>5</td>
           <td><strong>Maximum password age</strong></td>
           <td><code>99999</code></td>
-          <td>Jumlah hari maksimum sebelum pengguna diwajibkan mengganti password.</td>
+          <td>Jumlah hari maksimum sebelum pengguna wajib mengganti kata sandi.</td>
         </tr>
         <tr>
           <td>6</td>
           <td><strong>Password warning period</strong></td>
           <td><code>7</code></td>
-          <td>Jumlah hari sebelum password kedaluwarsa saat sistem mulai memberi peringatan agar pengguna segera mengganti password.</td>
+          <td>Jumlah hari sebelum kedaluwarsa saat sistem mulai memperingatkan pengguna.</td>
         </tr>
         <tr>
           <td>7</td>
           <td><strong>Password inactivity period</strong></td>
           <td><em>(kosong)</em></td>
-          <td>Jumlah hari tenggang setelah password kedaluwarsa. Jika pengguna tetap belum mengganti password melewati masa ini, akun dinonaktifkan.</td>
+          <td>Jumlah hari tenggang setelah kedaluwarsa sebelum akun dinonaktifkan bila kata sandi tak diganti.</td>
         </tr>
         <tr>
           <td>8</td>
           <td><strong>Account expiration date</strong></td>
           <td><em>(kosong)</em></td>
-          <td>Tanggal penonaktifan akun (jumlah hari sejak 1 Januari 1970). Jika kosong, akun tidak pernah kedaluwarsa.</td>
+          <td>Tanggal penonaktifan akun (hari sejak 1 Januari 1970); kosong berarti tidak pernah kedaluwarsa.</td>
         </tr>
         <tr>
           <td>9</td>
           <td><strong>Reserved field</strong></td>
           <td><em>(kosong)</em></td>
-          <td>Kolom cadangan untuk pengembangan sistem di masa mendatang.</td>
+          <td>Kolom cadangan untuk penggunaan di masa depan.</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>Anatomi File <code>/etc/gshadow</code> (4 Kolom)</h3>
+    <p>
+      Penguncian akun (<em>locked account</em>) dengan awalan <code>!</code> pada kolom kedua menonaktifkan login berbasis kata sandi tanpa menghapus akun maupun berkasnya. Akun sistem seperti <code>daemon</code> dan <code>www-data</code> lazimnya terkunci karena tidak dipakai untuk login interaktif. Administrator juga dapat mengunci akun sementara ketika akun tidak lagi terpakai atau selama investigasi aktivitas mencurigakan.
+    </p>
 
     <p>
-      Sama seperti <code>/etc/shadow</code>, file <code>/etc/gshadow</code> hanya dapat dibaca oleh <code>root</code> dan menyimpan informasi keamanan untuk grup:
+      Serupa dengan itu, berkas <code>/etc/gshadow</code> menyimpan empat kolom keamanan grup yang hanya dapat dibaca oleh <code>root</code>.
     </p>
 
     <pre><code class="language-conf">developer:$6$7QUIhUX1WdO6$H7kOYgsboLkDseFHpk04lwAtweSUQHipoxIgo83QNDxYtYwgmZTCU0qSCuCkErmyR263rvHiLctZVDR7Ya9Ai1::</code></pre>
@@ -272,7 +356,7 @@
       <thead>
         <tr>
           <th>Kolom</th>
-          <th>Nama Field</th>
+          <th>Nama Bidang</th>
           <th>Penjelasan</th>
         </tr>
       </thead>
@@ -280,17 +364,17 @@
         <tr>
           <td>1</td>
           <td><strong>Group name</strong></td>
-          <td>Nama grup.</td>
+          <td>Nama grup yang bersangkutan.</td>
         </tr>
         <tr>
           <td>2</td>
           <td><strong>Encrypted password</strong></td>
-          <td>Password terenkripsi grup (jarang dipakai di sistem modern). Jika diawali tanda <code>!</code>, akses menggunakan mekanisme password grup dinonaktifkan.</td>
+          <td>Kata sandi terenkripsi grup; awalan <code>!</code> menonaktifkan akses berbasis kata sandi grup.</td>
         </tr>
         <tr>
           <td>3</td>
           <td><strong>Group administrators</strong></td>
-          <td>Daftar pengguna (dipisah koma) yang ditunjuk sebagai administrator grup, misalnya untuk mengelola keanggotaan dan password grup.</td>
+          <td>Daftar pengguna (dipisah koma) yang berwenang mengelola keanggotaan dan kata sandi grup.</td>
         </tr>
         <tr>
           <td>4</td>
@@ -300,10 +384,93 @@
       </tbody>
     </table>
 
-    <h2>E.2.2. Menambah Akun User (<code>useradd</code>) dan Memeriksa Identitas (<code>id</code>)</h2>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <ul>
+        <li><strong>Antarmuka grafis:</strong> Selain utilitas baris perintah, banyak distribusi Linux menyediakan aplikasi grafis khusus untuk mengelola keempat berkas akun secara lebih langsung.</li>
+        <li><strong>Kata sandi grup di sistem modern:</strong> Kolom kedua pada <code>/etc/gshadow</code> jarang dipakai pada sistem Linux modern dan biasanya diawali tanda seru (<code>!</code>).</li>
+      </ul>
+    </div>
+
+    <div class="worked-example">
+      <div class="we-header">Worked Example — Mengaudit Status Akun dari Berkas /etc/passwd dan /etc/shadow</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Dengan Alasan Tiap Langkah)</span>
+        <p>
+          <strong>Data:</strong> Perhatikan dua baris milik <code>frank</code> berikut:
+        </p>
+        <pre><code class="language-conf">/etc/passwd: frank:x:1001:1001:Frank Smith:/home/frank:/bin/bash
+/etc/shadow: frank:$6$i9gjM4.../:18029:0:99999:7:::</code></pre>
+        <ol>
+          <li><strong>Cek UID &amp; Primary GID:</strong> Baca kolom 3 dan 4 di <code>/etc/passwd</code> &rarr; UID <code>1001</code>, Primary GID <code>1001</code>. <em>Alasan:</em> Pemisah titik dua selalu menempatkan UID di posisi ke-3 dan GID di posisi ke-4.</li>
+          <li><strong>Cek status kunci:</strong> Baca kolom 2 di <code>/etc/shadow</code> &rarr; diawali <code>$6$</code> (tanpa <code>!</code>), berarti akun aktif dan tidak terkunci. <em>Alasan:</em> Tanda <code>!</code> di depan hash adalah penanda akun terkunci.</li>
+          <li><strong>Cek batas usia kata sandi:</strong> Baca kolom 5 di <code>/etc/shadow</code> &rarr; <code>99999</code> hari. <em>Alasan:</em> Kolom ke-5 selalu menyimpan <em>maximum password age</em>.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded Example)</span>
+        <p>
+          <strong>Data (contoh ilustratif):</strong> Amati entri akun <code>nina</code> berikut:
+        </p>
+        <pre><code class="language-conf">/etc/passwd: nina:x:1040:1002:Nina Sari:/home/nina:/bin/bash
+/etc/group:  developer:x:1002:carol,frank
+/etc/shadow: nina:!$6$abc123...:0:0:90:7:::</code></pre>
+        <p>
+          Lengkapi hasil audit berikut: (a) Nama <em>primary group</em> milik <code>nina</code> adalah <code>___</code>; (b) Apakah <code>nina</code> dapat login dengan kata sandi saat ini? <code>___</code>; (c) Apa arti angka <code>0</code> pada kolom ke-3 <code>/etc/shadow</code>? <code>___</code>.
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 2</summary>
+          <div class="answer-content">
+            <p>(a) <code>developer</code> (cocokkan GID <code>1002</code> dari kolom 4 <code>/etc/passwd</code> ke <code>/etc/group</code>); (b) <strong>Tidak dapat</strong> karena kolom ke-2 <code>/etc/shadow</code> diawali tanda <code>!</code> (terkunci); (c) Pengguna wajib mengganti kata sandi pada percobaan login berikutnya setelah akun dibuka.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Data (contoh ilustratif):</strong> Baris <code>/etc/shadow</code> milik <code>budi</code> tertulis <code>budi:$6$xyz789...:0:7:60:5:::</code>. Jelaskan dua aturan kebijakan kata sandi yang langsung terbaca dari kolom ke-3 dan kolom ke-5 baris tersebut!
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 3</summary>
+          <div class="answer-content">
+            <p>Kolom ke-3 bernilai <code>0</code> berarti <code>budi</code> wajib mengganti kata sandinya saat login berikutnya. Kolom ke-5 bernilai <code>60</code> berarti masa berlaku maksimum kata sandinya adalah <code>60</code> hari.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.2.1</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa kolom kedua di <code>/etc/passwd</code> pada sistem Linux modern berisi huruf <code>x</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Bagaimana cara mengetahui apakah sebuah akun sedang terkunci hanya dengan membaca satu baris di <code>/etc/shadow</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Huruf <code>x</code> menandakan <em>shadow passwords</em> aktif sehingga hash kata sandi disimpan di <code>/etc/shadow</code> yang hanya dapat dibaca oleh <code>root</code>, mencegah pengguna biasa mengakses hash tersebut.</li>
+            <li>Periksa kolom kedua (<em>encrypted password</em>); jika nilainya diawali tanda seru (<code>!</code>), akun tersebut dalam kondisi terkunci.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Kini kita telah memahami struktur keempat berkas penyimpanan akun; langkah selanjutnya adalah mempelajari perintah resmi untuk menambah pengguna dan grup baru ke dalamnya.
+    </p>
+
+    <h2>E.2.2. Bagaimana <code>useradd</code>, <code>/etc/skel</code>, dan <code>groupadd</code> Membangun Akun serta Grup Baru</h2>
 
     <p>
-      Untuk membuat akun pengguna baru melalui terminal, administrator memakai perintah <code>useradd</code>, lalu menetapkan password-nya dengan <code>passwd</code>. Kedua perintah ini membutuhkan hak akses <code>root</code>:
+      Setiap kali pegawai atau mahasiswa baru bergabung, administrator harus menyiapkan akun, direktori <em>home</em>, profil shell standar, dan grup yang sesuai. Menulis berkas secara manual sangat lambat sekaligus rawan salah format. Linux mengotomatiskan seluruh proses tersebut lewat perintah <code>useradd</code>, direktori kerangka <code>/etc/skel</code>, berkas bawaan <code>/etc/login.defs</code>, dan perintah <code>groupadd</code>.
+    </p>
+
+    <p>
+      Untuk membuat akun baru bernama <code>john</code> lalu menetapkan kata sandinya, administrator menjalankan <code>useradd</code> dan <code>passwd</code> dengan hak akses <code>root</code>.
     </p>
 
     <pre><code class="language-output">$ sudo useradd john
@@ -314,24 +481,20 @@ Retype new UNIX password:
 passwd: all authentication tokens updated successfully.</code></pre>
 
     <p>
-      Saat <code>useradd</code> dijalankan, sistem memperbarui database user dan grup. Bergantung pada opsi serta konfigurasi bawaan, perintah ini juga dapat sekaligus membuat <em>home directory</em> serta grup baru bernama sama dengan akun tersebut.
-    </p>
-
-    <p>
-      Untuk memeriksa identitas akun yang sedang aktif—mulai dari UID, <em>primary GID</em>, hingga seluruh keanggotaan grup—gunakan perintah <code>id</code>. Anda juga dapat menambahkan nama user lain sebagai argumen:
+      Perintah <code>useradd</code> memperbarui database pengguna dan grup secara otomatis. Bergantung pada opsi dan pengaturan bawaan, perintah ini juga membuat direktori <em>home</em> serta grup baru bernama sama dengan akun tersebut. Anda dapat memverifikasi identitas akun dan seluruh grupnya menggunakan perintah <code>id</code> atau menyaring <code>/etc/passwd</code> memakai <code>grep</code>.
     </p>
 
     <pre><code class="language-output">$ id
 uid=1000(carol) gid=1000(carol) groups=1000(carol),1001(developer),1002(docker)
 
 $ id dave
-uid=1001(dave) gid=1001(dave) groups=1001(dave),1002(developers)</code></pre>
+uid=1001(dave) gid=1001(dave) groups=1001(dave),1002(developers)
+
+$ grep -E "^john:" /etc/passwd</code></pre>
 
     <p>
-      Keluaran <code>id</code> menampilkan tiga bagian sekaligus dalam satu baris: <code>uid</code> (UID dan username), <code>gid</code> (<em>primary group</em> sebagaimana tercatat di <code>/etc/passwd</code>), serta <code>groups</code> (seluruh grup yang diikuti, mencakup <em>primary group</em> maupun <em>secondary group</em>). Selain <code>id</code>, Anda juga selalu bisa menyaring entri akun tertentu langsung dari file database memakai <code>grep</code>:
+      Keluaran <code>id</code> memperlihatkan tiga informasi dalam satu tampilan ringkas: <code>uid</code> (UID dan nama pengguna), <code>gid</code> (<em>primary group</em> dari <code>/etc/passwd</code>), dan <code>groups</code> (seluruh grup, baik primer maupun sekunder). Perintah <code>id</code> sangat membantu untuk memeriksa perbedaan grup primer dan sekunder secara langsung.
     </p>
-
-    <pre><code class="language-bash">$ grep -E "^john:" /etc/passwd</code></pre>
 
     <h3>Opsi Penting pada <code>useradd</code></h3>
 
@@ -345,11 +508,11 @@ uid=1001(dave) gid=1001(dave) groups=1001(dave),1002(developers)</code></pre>
       <tbody>
         <tr>
           <td><code>-c</code></td>
-          <td>Mengisi komentar akun (kolom GECOS), umumnya nama lengkap atau deskripsi pengguna.</td>
+          <td>Mengisi kolom komentar akun (GECOS), lazimnya nama lengkap atau deskripsi pengguna.</td>
         </tr>
         <tr>
           <td><code>-d</code></td>
-          <td>Menentukan path <em>home directory</em> kustom pada <code>/etc/passwd</code>.</td>
+          <td>Menentukan path direktori <em>home</em> kustom di <code>/etc/passwd</code>.</td>
         </tr>
         <tr>
           <td><code>-e</code></td>
@@ -357,23 +520,23 @@ uid=1001(dave) gid=1001(dave) groups=1001(dave),1002(developers)</code></pre>
         </tr>
         <tr>
           <td><code>-f</code></td>
-          <td>Menetapkan jumlah hari tenggang setelah password kedaluwarsa sebelum akun dinonaktifkan.</td>
+          <td>Menetapkan jumlah hari tenggang setelah kata sandi kedaluwarsa sebelum akun dinonaktifkan.</td>
         </tr>
         <tr>
           <td><code>-g</code></td>
-          <td>Menentukan <em>primary group</em> (nama atau GID) bagi user baru.</td>
+          <td>Menentukan <em>primary group</em> (nama atau GID) untuk pengguna baru.</td>
         </tr>
         <tr>
           <td><code>-G</code></td>
-          <td>Menambahkan user ke satu atau beberapa <em>secondary group</em> (dipisah koma).</td>
+          <td>Menambahkan pengguna ke satu atau beberapa <em>secondary group</em> (dipisah koma).</td>
         </tr>
         <tr>
           <td><code>-m</code></td>
-          <td>Membuatkan <em>home directory</em> secara otomatis apabila belum ada.</td>
+          <td>Membuat direktori <em>home</em> secara otomatis apabila belum ada.</td>
         </tr>
         <tr>
           <td><code>-M</code></td>
-          <td>Membuat akun tanpa membuatkan <em>home directory</em>.</td>
+          <td>Membuat akun tanpa membuat direktori <em>home</em>.</td>
         </tr>
         <tr>
           <td><code>-s</code></td>
@@ -381,109 +544,198 @@ uid=1001(dave) gid=1001(dave) groups=1001(dave),1002(developers)</code></pre>
         </tr>
         <tr>
           <td><code>-u</code></td>
-          <td>Menetapkan nomor UID tertentu secara manual.</td>
+          <td>Menetapkan nomor UID spesifik pada akun.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Berikut contoh pembuatan akun <code>emma</code> lengkap dengan <em>home directory</em> otomatis, shell Bash, serta keterangan nama lengkap:
+      Contoh berikut membuat akun <code>emma</code> lengkap dengan direktori <em>home</em>, shell Bash, serta keterangan GECOS.
     </p>
 
     <pre><code class="language-bash">$ sudo useradd -m -s /bin/bash -c "Emma Doe" emma</code></pre>
 
-    <p>
-      Opsi <code>-m</code> memastikan direktori <code>/home/emma/</code> benar-benar dibuat. Jika Anda memakai <code>-d</code> untuk menetapkan lokasi kustom, opsi tersebut hanya menuliskan path-nya di <code>/etc/passwd</code>; direktorinya baru ikut dibuat apabila <code>-m</code> turut disertakan.
-    </p>
-
-    <div class="callout tip">
-      <p class="callout-title">Konfigurasi Bawaan di /etc/login.defs</p>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi — Opsi -d Tanpa -m pada useradd</p>
       <p>
-        Periksa file <code>/etc/login.defs</code> apabila ingin melihat atau menyesuaikan pengaturan bawaan saat pembuatan user dan grup. Di dalamnya tersimpan rentang UID/GID otomatis, apakah <em>home directory</em> otomatis dibuat tanpa mengetik <code>-m</code> (<code>CREATE_HOME</code>), hingga apakah sistem otomatis membuat grup pribadi untuk setiap akun baru (<code>USERGROUPS_ENAB</code>).
+        Banyak orang mengira opsi <code>-d</code> pada <code>useradd</code> otomatis membuat folder direktori <em>home</em> kustom di disk. Padahal opsi <code>-d</code> hanya mencatat alamat path di <code>/etc/passwd</code>, karena direktori fisiknya baru dibuat apabila opsi <code>-m</code> juga disertakan.
       </p>
     </div>
 
-    <h2>E.2.3. Skeleton Directory (<code>/etc/skel</code>) dan Manajemen Group (<code>groupadd</code>)</h2>
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 225" role="img" aria-label="Diagram alur kerja useradd -m yang membaca /etc/login.defs, memperbarui empat berkas akun, dan menyalin berkas dari /etc/skel">
+        <defs>
+          <marker id="e2-flow-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="e2-skel-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="225" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="25" fill="var(--text-heading)" font-size="13" font-weight="600">ALUR KERJA useradd -m SAAT MEMBUAT AKUN BARU</text>
+
+        <!-- Step 1: Config input -->
+        <rect x="20" y="48" width="165" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="32" y="68" fill="var(--col-yellow)" font-size="11" font-weight="600">/etc/login.defs</text>
+        <text x="32" y="85" fill="var(--text-muted)" font-size="9.5">Rentang UID/GID,</text>
+        <text x="32" y="99" fill="var(--text-muted)" font-size="9.5">CREATE_HOME, dll.</text>
+
+        <!-- Step 2: useradd command -->
+        <rect x="230" y="48" width="195" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="242" y="68" fill="var(--accent)" font-size="11.5" font-weight="600">sudo useradd -m emma</text>
+        <text x="242" y="86" fill="var(--text-primary)" font-size="10">1. Tulis 4 berkas /etc/</text>
+        <text x="242" y="102" fill="var(--text-primary)" font-size="10">2. Buat /home/emma/</text>
+
+        <!-- Step 3: /etc/skel -->
+        <rect x="20" y="140" width="165" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="32" y="160" fill="var(--col-green)" font-size="11" font-weight="600">/etc/skel/ (Kerangka)</text>
+        <text x="32" y="177" fill="var(--text-primary)" font-size="10">.bashrc  .profile</text>
+        <text x="32" y="193" fill="var(--text-primary)" font-size="10">.bash_logout</text>
+
+        <!-- Output 1: 4 files -->
+        <rect x="472" y="48" width="228" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="484" y="68" fill="var(--col-purple)" font-size="11" font-weight="600">Database Akun Diperbarui</text>
+        <text x="484" y="86" fill="var(--text-primary)" font-size="10">/etc/passwd &amp; /etc/shadow (!)</text>
+        <text x="484" y="102" fill="var(--text-primary)" font-size="10">/etc/group &amp; /etc/gshadow</text>
+
+        <!-- Output 2: Home dir -->
+        <rect x="472" y="140" width="228" height="68" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="484" y="160" fill="var(--col-green)" font-size="11" font-weight="600">Hasil: /home/emma/</text>
+        <text x="484" y="177" fill="var(--text-primary)" font-size="10">Terisi salinan berkas profil</text>
+        <text x="484" y="193" fill="var(--text-muted)" font-size="9.5">Cek dengan: ls -A /etc/skel</text>
+
+        <!-- Arrows -->
+        <line x1="185" y1="82" x2="226" y2="82" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e2-flow-arr)" />
+        <line x1="425" y1="82" x2="468" y2="82" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#e2-flow-arr)" />
+        <line x1="185" y1="174" x2="468" y2="174" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e2-skel-arr)" />
+        <text x="258" y="166" fill="var(--col-green)" font-size="10">Salin otomatis saat -m aktif</text>
+        <path d="M 328 116 L 328 148 L 468 158" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#e2-flow-arr)" />
+      </svg>
+      <figcaption><strong>Gambar E.2.2.</strong> Mekanisme pembuatan akun baru oleh <code>useradd -m</code> yang memadukan pengaturan <code>/etc/login.defs</code> dan berkas kerangka dari <code>/etc/skel/</code>.</figcaption>
+    </figure>
+
+    <h3>Direktori Kerangka (<code>/etc/skel</code>), <code>/etc/login.defs</code>, dan <code>groupadd</code></h3>
 
     <p>
-      Ketika <em>home directory</em> akun baru dibuat, Linux tidak membiarkannya kosong melompong. Seluruh file dan folder di dalam <strong><em>skeleton directory</em></strong>—secara bawaan berada di <code>/etc/skel</code>—akan disalin otomatis ke <em>home directory</em> pengguna baru tersebut. Jadi, apabila administrator ingin setiap akun baru langsung memiliki file konfigurasi standar atau folder kerja tertentu, cukup letakkan file maupun folder itu di <code>/etc/skel</code>.
+      Ketika direktori <em>home</em> akun baru dibuat, sistem otomatis menyalin seluruh berkas dan folder dari <strong><em>skeleton directory</em></strong> (direktori kerangka) di <code>/etc/skel</code>. Administrator cukup menaruh berkas atau folder standar ke dalam <code>/etc/skel</code> agar setiap akun baru langsung memilikinya.
     </p>
 
     <div class="callout tip">
-      <p class="callout-title">Melihat File Tersembunyi di /etc/skel</p>
+      <p class="callout-title">Konfigurasi Bawaan /etc/login.defs dan Isi Tersembunyi /etc/skel</p>
       <p>
-        File profil bawaan di dalam <code>/etc/skel</code> diawali tanda titik (tersembunyi). Gunakan opsi <code>-A</code> pada perintah <code>ls</code> untuk melihat seluruh isinya:
+        Berkas <code>/etc/login.defs</code> menentukan nilai bawaan pembuatan akun, seperti rentang UID/GID, pembuatan direktori <em>home</em> otomatis (<code>CREATE_HOME</code>), dan pembuatan grup pribadi per pengguna (<code>USERGROUPS_ENAB</code>). Sementara itu, berkas profil di <code>/etc/skel</code> bersifat tersembunyi sehingga perlu dilihat memakai <code>ls -A</code>:
       </p>
       <pre><code class="language-output">$ ls -A /etc/skel
 .bash_logout  .bashrc  .profile</code></pre>
     </div>
 
-    <h3>Membuat Group dengan <code>groupadd</code></h3>
-
     <p>
-      Untuk membuat grup baru, gunakan perintah <code>groupadd</code> dengan hak akses <code>root</code>. Anda dapat menetapkan nomor GID spesifik memakai opsi <code>-g</code>:
+      Untuk membuat grup baru, administrator memakai perintah <code>groupadd</code> dengan hak <code>root</code>. Opsi <code>-g</code> dipakai apabila Anda ingin menentukan nomor GID tertentu. Seperti akun pengguna, grup yang tidak lagi diperlukan dapat dihapus dari sistem.
     </p>
 
     <pre><code class="language-bash">$ sudo groupadd -g 1090 developer</code></pre>
 
-    <p>
-      Sama seperti akun pengguna, grup yang sudah tidak diperlukan juga dapat dihapus dari sistem.
-    </p>
-
     <div class="callout warning">
-      <p class="callout-title">Urutan Pembuatan dan Batasan Penghapusan Group</p>
+      <p class="callout-title">Urutan Pembuatan dan Batasan Penghapusan Grup</p>
       <p>
-        Saat menambahkan akun baru dengan opsi <code>-g</code> atau <code>-G</code>, baik <em>primary group</em> maupun <em>secondary group</em> yang dirujuk <strong>harus sudah ada terlebih dahulu</strong> sebelum <code>useradd</code> dijalankan. Selain itu, sebuah grup tidak dapat dihapus selama masih menjadi <em>primary group</em> dari akun pengguna mana pun.
+        Baik <em>primary group</em> (<code>-g</code>) maupun <em>secondary group</em> (<code>-G</code>) <strong>harus sudah ada terlebih dahulu</strong> sebelum menjalankan <code>useradd</code>. Selain itu, Anda tidak dapat menghapus sebuah grup selama masih dipakai sebagai <em>primary group</em> oleh akun pengguna mana pun.
       </p>
     </div>
 
-    <h2>E.2.4. Mengelola Password dengan <code>passwd</code></h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.2.2</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Administrator ingin setiap akun baru otomatis memiliki berkas panduan <code>README.txt</code> di direktori <em>home</em>-nya. Di direktori mana berkas tersebut harus diletakkan?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa perintah <code>sudo useradd -g web_admin carol</code> akan gagal jika grup <code>web_admin</code> belum dibuat sebelumnya?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Letakkan di direktori kerangka <code>/etc/skel</code> agar disalin otomatis setiap kali direktori <em>home</em> akun baru dibuat.</li>
+            <li>Karena baik <em>primary group</em> maupun <em>secondary group</em> yang dirujuk opsi <code>-g</code> atau <code>-G</code> harus sudah ada di sistem sebelum <code>useradd</code> dijalankan.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Akun baru yang dibuat lewat <code>useradd</code> awalnya masih terkunci sehingga perlu pengaturan kata sandi dan kebijakan akses melalui perintah <code>passwd</code>.
+    </p>
+
+    <h2>E.2.3. Bagaimana <code>passwd</code> Mengatur Masa Berlaku dan Penguncian Kata Sandi</h2>
 
     <p>
-      Perintah <code>passwd</code> dipakai terutama untuk mengganti password akun. Setiap pengguna biasa hanya boleh mengganti password miliknya sendiri, sedangkan <code>root</code> dapat mengganti password akun siapa pun sekaligus mengatur status validitasnya melalui opsi berikut:
+      Saat seorang pengguna berhenti sementara atau akunnya diduga mencurigakan, menghapus akun langsung berisiko melenyapkan data miliknya. Administrator membutuhkan cara cepat untuk membekukan akses tanpa menghapus akun ataupun berkasnya. Perintah <strong><code>passwd</code></strong> menangani perubahan kata sandi sekaligus kendali status akun tersebut.
+    </p>
+
+    <p>
+      Pengguna biasa hanya boleh menjalankan <code>passwd</code> untuk mengganti kata sandinya sendiri. Sebaliknya, akun <code>root</code> dapat mengganti kata sandi siapa pun serta memakai lima opsi administrasi berikut:
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Opsi <code>passwd</code> (Khusus <code>root</code>)</th>
-          <th>Efek pada Akun</th>
+          <th>Efek pada Akun Pengguna</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>-d</code></td>
-          <td>Menghapus password akun (mengosongkan password sehingga akun menjadi <em>passwordless</em>).</td>
+          <td>Menghapus kata sandi akun sehingga menjadi kosong (<em>passwordless account</em>).</td>
         </tr>
         <tr>
           <td><code>-e</code></td>
-          <td>Memaksa akun mengganti password (membuat password langsung kedaluwarsa).</td>
+          <td>Memaksa pengguna mengganti kata sandinya pada login berikutnya.</td>
         </tr>
         <tr>
           <td><code>-l</code></td>
-          <td>Mengunci akun pengguna dengan menyisipkan awalan tanda seru (<code>!</code>) di depan hash password pada <code>/etc/shadow</code>.</td>
+          <td>Mengunci akun dengan menyisipkan awalan tanda seru (<code>!</code>) di depan hash pada <code>/etc/shadow</code>.</td>
         </tr>
         <tr>
           <td><code>-u</code></td>
-          <td>Membuka kunci akun pengguna dengan menghapus awalan tanda seru (<code>!</code>).</td>
+          <td>Membuka kunci akun dengan menghapus tanda seru (<code>!</code>) di depan hash kata sandi.</td>
         </tr>
         <tr>
           <td><code>-S</code></td>
-          <td>Menampilkan ringkasan status password untuk akun tertentu.</td>
+          <td>Menampilkan informasi status kata sandi untuk akun tertentu.</td>
         </tr>
       </tbody>
     </table>
 
-    <h2>E.2.5. Memantau Aktivitas dan Riwayat Login (<code>last</code>, <code>wtmpdb</code>, <code>who</code>, <code>w</code>)</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.2.3</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan efek antara <code>sudo passwd -l dave</code> dan <code>sudo passwd -d dave</code>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Opsi <code>passwd</code> manakah yang dipakai <code>root</code> untuk memaksa pengguna mengganti kata sandinya?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Opsi <code>-l</code> mengunci akun dengan menambahkan awalan <code>!</code> pada hash di <code>/etc/shadow</code>, sedangkan <code>-d</code> menghapus kata sandi sehingga akun tidak memakai kata sandi.</li>
+            <li>Opsi <code>-e</code> (misalnya <code>sudo passwd -e &lt;username&gt;</code>).</li>
+          </ol>
+        </div>
+      </details>
+    </div>
 
-    <p>
-      Memeriksa data pengguna dan sesi login merupakan rutinitas yang kerap dilakukan saat menelusuri kendala hak akses, memverifikasi keanggotaan grup, atau mengaudit siapa saja yang mengakses server. Informasi dasar pengguna umumnya tidak bersifat rahasia sehingga sebagian perintah seperti <code>id</code> dapat dijalankan pula oleh pengguna biasa.
+    <p class="transition-note">
+      Setelah akun, grup, dan kata sandi terkelola dengan baik, administrator perlu memantau siapa yang sedang login serta menelusuri riwayat akses sistem.
     </p>
 
-    <h3>Melihat Riwayat Login dengan <code>last</code> dan <code>wtmpdb</code></h3>
+    <h2>E.2.4. Bagaimana <code>last</code>, <code>wtmpdb</code>, <code>who</code>, dan <code>w</code> Memantau Sesi dan Riwayat Login</h2>
 
     <p>
-      Perintah <code>last</code> menampilkan riwayat sesi login terbaru beserta waktu login/logout, terminal yang digunakan, alamat IP sumber, hingga kejadian sistem seperti <em>reboot</em> dan <em>shutdown</em>. Secara tradisional, <code>last</code> membaca catatan login dari file biner <code>/var/log/wtmp</code>:
+      Ketika menelusuri kendala izin akses atau memeriksa dugaan login tidak sah, administrator perlu menjawab dua pertanyaan berbeda. Pertanyaan pertama menanyakan siapa yang <em>pernah</em> masuk ke sistem pada waktu lampau. Pertanyaan kedua menanyakan siapa yang <em>sedang</em> aktif memakai sistem saat ini.
+    </p>
+
+    <h3>Menelusuri Riwayat Login dengan <code>last</code>, <code>wtmpdb</code>, dan <code>lastb</code></h3>
+
+    <p>
+      Perintah <code>last</code> menampilkan riwayat sesi login terbaru beserta waktu masuk, waktu keluar, terminal, alamat IP sumber, serta kejadian <em>reboot</em> dan <em>shutdown</em>. Secara tradisional, <code>last</code> membaca catatan login dari berkas biner <code>/var/log/wtmp</code>.
     </p>
 
     <pre><code class="language-output">$ last
@@ -496,30 +748,30 @@ reboot   system boot  5.0.9-100.fc28.x Sun May 12 14:32 - 14:46  (00:14)
 root     tty2                          Fri May 10 21:55 - 21:55  (00:00)</code></pre>
 
     <p>
-      Dari cuplikan di atas, kita bisa membaca beberapa hal penting:
+      Dari cuplikan keluaran <code>last</code> di atas, tiga informasi penting langsung terlihat:
     </p>
 
     <ul>
-      <li>User <code>emma</code> login lewat jaringan (menggunakan <em>pseudo TTY</em> <code>pts/3</code>) dan masih aktif login.</li>
-      <li>Waktu <em>boot</em> terakhir tercatat lengkap bersama versi kernel yang dijalankan (<code>5.0.17-300.fc30</code>).</li>
-      <li>Akun <code>root</code> pernah login singkat melalui konsol virtual lokal (<code>tty2</code>) pada pertengahan Mei.</li>
+      <li>Pengguna <code>emma</code> masuk melalui jaringan (<em>pseudo TTY</em> <code>pts/3</code>) dan masih aktif login.</li>
+      <li>Waktu <em>boot</em> terakhir tercatat lengkap bersama versi kernel yang berjalan (<code>5.0.17-300.fc30</code>).</li>
+      <li>Akun <code>root</code> sempat login singkat lewat konsol virtual lokal (<code>tty2</code>) pada pertengahan Mei.</li>
     </ul>
 
     <p>
-      Pada sebagian sistem Linux modern, catatan login mulai ditangani oleh mekanisme alternatif seperti <strong><code>wtmpdb</code></strong> (dipanggil misalnya lewat <code>wtmpdb last</code>). Alat ini menyimpan riwayat login di dalam basis data SQLite dan dirancang agar aman dari <strong><em>Year 2038 problem</em></strong>—keterbatasan sistem penanda waktu 32-bit yang akan mengalami <em>overflow</em> setelah 19 Januari 2038. Meski <code>last</code> tradisional membaca file log biner lama yang belum tentu mengatasi batas tersebut, <code>last</code> tetap menjadi perintah standar yang paling umum dijumpai.
+      Pada sebagian sistem modern, riwayat login mulai dikelola oleh <strong><code>wtmpdb</code></strong> (dipanggil melalui <code>wtmpdb last</code>). Alat ini menyimpan data di basis data SQLite agar aman dari <strong><em>Year 2038 problem</em></strong>, yakni luapan (<em>overflow</em>) penanda waktu 32-bit setelah 19 Januari 2038. Meski demikian, perintah <code>last</code> tetap menjadi utilitas standar yang paling luas dijumpai.
     </p>
 
     <div class="callout tip">
-      <p class="callout-title">Mendeteksi Percobaan Login Gagal dengan lastb</p>
+      <p class="callout-title">Memeriksa Percobaan Login Gagal dengan lastb</p>
       <p>
-        Varian lain dari <code>last</code> adalah perintah <code>lastb</code>, yang khusus menampilkan daftar percobaan login yang gagal (<em>bad logins</em>). Perintah ini sangat berguna untuk mengidentifikasi upaya akses tidak sah, terutama pada server yang terhubung ke jaringan publik.
+        Varian perintah <code>last</code> bernama <code>lastb</code> khusus menampilkan daftar percobaan login yang gagal (<em>bad logins</em>). Alat ini membantu administrator mendeteksi upaya akses tidak sah, terutama pada mesin yang terhubung ke jaringan publik.
       </p>
     </div>
 
-    <h3>Melihat Pengguna yang Sedang Aktif dengan <code>who</code> dan <code>w</code></h3>
+    <h3>Memantau Sesi yang Sedang Aktif dengan <code>who</code> dan <code>w</code></h3>
 
     <p>
-      Berbeda dari <code>last</code> yang membaca riwayat lampau, perintah <code>who</code> dan <code>w</code> hanya menampilkan sesi pengguna yang <strong>sedang aktif login saat ini</strong>:
+      Berbeda dari <code>last</code> yang membaca riwayat lampau, perintah <code>who</code> dan <code>w</code> hanya menampilkan sesi pengguna yang <strong>sedang aktif saat ini</strong>.
     </p>
 
     <pre><code class="language-output">$ who
@@ -531,33 +783,49 @@ USER     TTY      LOGIN@   IDLE   JCPU   PCPU WHAT
 emma     pts/3    04:28    1:14m  0.04s  0.04s -bash</code></pre>
 
     <p>
-      Keduanya sama-sama memperlihatkan bahwa <code>emma</code> sedang aktif di <code>pts/3</code> sejak pukul <code>04:28</code>. Namun, <code>w</code> menyajikan informasi tambahan yang lebih kaya di bagian tajuk dan kolom tabelnya:
+      Keduanya sama-sama memperlihatkan bahwa <code>emma</code> aktif pada <code>pts/3</code> sejak pukul <code>04:28</code>. Namun, perintah <code>w</code> menambahkan tajuk ringkasan sistem yang lebih lengkap:
     </p>
 
     <ul>
-      <li>Waktu sistem saat ini serta berapa lama sistem telah menyala (<em>uptime</em>).</li>
+      <li>Waktu sistem saat ini dan lama mesin telah menyala (<em>uptime</em>).</li>
       <li>Jumlah pengguna yang sedang terhubung.</li>
-      <li>Nilai rata-rata beban sistem (<em>load average</em>) selama 1, 5, dan 15 menit terakhir, serta perintah yang sedang dijalankan tiap pengguna (kolom <code>WHAT</code>).</li>
+      <li>Rata-rata beban sistem (<em>load average</em>) selama 1, 5, dan 15 menit terakhir.</li>
     </ul>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure: Siklus Onboarding, Offboarding &amp; Audit Sesi</p>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
       <p>
-        Di lingkungan operasional IT, manajemen akun mengikuti siklus jelas. Saat <em>onboarding</em> engineer baru, tim menyiapkan akun terstandar lewat <code>useradd</code> (atau playbook otomasi) dengan template profil <code>/etc/skel</code> dan memasukkan akun ke <em>secondary group</em> sesuai peran. Sebaliknya, saat <em>offboarding</em> atau investigasi insiden keamanan, langkah tercepat dan teraman bukanlah langsung menghapus akun beserta filenya, melainkan menguncinya lewat <code>passwd -l</code> lalu menelusuri riwayat akses memakai <code>last</code>, <code>lastb</code>, dan <code>w</code>.
+        Informasi dasar pengguna umumnya tidak bersifat rahasia. Pengguna biasa pun dapat menjalankan <code>id</code> dalam konteks terbatas untuk memeriksa UID, grup, atau akses sumber daya bersama. Perintah <code>who</code> dan <code>w</code> juga menyediakan opsi tambahan pada halaman manual.
       </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.2.4</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Informasi sistem tambahan apa yang ditampilkan oleh perintah <code>w</code> dibandingkan dengan perintah <code>who</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa sebagian distribusi Linux modern mengadopsi <code>wtmpdb</code> sebagai alternatif penyimpanan catatan login tradisional?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Perintah <code>w</code> menambahkan waktu sistem saat ini, durasi menyala (<em>uptime</em>), jumlah pengguna terhubung, serta <em>load average</em> 1, 5, dan 15 menit terakhir.</li>
+            <li>Utilitas <code>wtmpdb</code> menyimpan catatan di basis data SQLite agar aman dari <em>Year 2038 problem</em> yang mengancam penanda waktu 32-bit setelah 19 Januari 2038.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li>Manajemen user dan group mengatur bagaimana banyak pengguna berbagi sistem Linux secara aman dan terisolasi.</li>
-        <li>Sistem mengenali pengguna dan grup melalui nomor identitas unik berupa UID dan GID, dengan pembagian <em>primary group</em> dan <em>secondary group</em>.</li>
-        <li>Data akun tersimpan di empat file utama: <code>/etc/passwd</code> (7 kolom), <code>/etc/group</code> (4 kolom), <code>/etc/shadow</code> (9 kolom, khusus <code>root</code>), dan <code>/etc/gshadow</code> (4 kolom, khusus <code>root</code>), sedangkan <code>/etc/skel/</code> menjadi kerangka isi <em>home directory</em> akun baru.</li>
-        <li>Identitas pengguna serta sesi aktif dapat dicek menggunakan <code>id</code>, <code>who</code>, dan <code>w</code>.</li>
-        <li>Riwayat login dan <em>reboot</em> dapat ditelusuri memakai <code>last</code> (atau <code>wtmpdb</code> yang aman terhadap batas Tahun 2038), serta <code>lastb</code> untuk percobaan login gagal.</li>
-        <li>Pembuatan akun dan grup dilakukan melalui <code>useradd</code> dan <code>groupadd</code>, dengan aturan bawaan di <code>/etc/login.defs</code>.</li>
-        <li>Pengubahan password, pemaksaan ganti password, hingga penguncian akun dilakukan melalui perintah <code>passwd</code>.</li>
+        <li>Manajemen pengguna dan grup mengatur cara banyak pengguna berbagi satu sistem Linux secara teratur melalui identitas unik UID dan GID.</li>
+        <li>Empat berkas inti akun terletak di <code>/etc/</code>: <code>/etc/passwd</code> (7 kolom), <code>/etc/group</code> (4 kolom), <code>/etc/shadow</code> (9 kolom, khusus <code>root</code>), dan <code>/etc/gshadow</code> (4 kolom, khusus <code>root</code>).</li>
+        <li>Setiap akun memiliki satu <em>primary group</em> dan boleh bergabung ke banyak <em>secondary group</em> untuk memperoleh hak akses tambahan.</li>
+        <li>Pembuatan akun dan grup dilakukan dengan <code>useradd</code> dan <code>groupadd</code> mengikuti aturan bawaan <code>/etc/login.defs</code> serta berkas kerangka dari <code>/etc/skel/</code>.</li>
+        <li>Perintah <code>passwd</code> mengelola kata sandi serta opsi khusus <code>root</code> (<code>-d</code>, <code>-e</code>, <code>-l</code>, <code>-u</code>, <code>-S</code>).</li>
+        <li>Pemantauan akun dan sesi dilakukan memakai <code>id</code>, <code>who</code>, <code>w</code>, <code>last</code>, <code>lastb</code>, dan <code>wtmpdb</code>.</li>
       </ul>
     </div>
 
@@ -568,7 +836,7 @@ emma     pts/3    04:28    1:14m  0.04s  0.04s -bash</code></pre>
     <div class="exercise-box">
       <ol>
         <li>
-          Untuk setiap baris entri berikut, sebutkan di file manakah baris tersebut berasal:
+          Untuk setiap baris entri berikut, sebutkan berkas tempat baris tersebut muncul:
           <ul>
             <li><code>developer:x:1010:frank,grace,emma</code></li>
             <li><code>root:x:0:0:root:/root:/bin/bash</code></li>
@@ -577,7 +845,7 @@ emma     pts/3    04:28    1:14m  0.04s  0.04s -bash</code></pre>
           </ul>
         </li>
         <li>
-          Amati empat keluaran perintah berikut, lalu jawab ketujuh pertanyaannya:
+          Amati empat keluaran berikut, lalu jawab ketujuh pertanyaannya: <span class="verify-tag">[PERLU VERIFIKASI: pada cuplikan sumber asli LPI ini, GID primer dave di /etc/passwd adalah 1050 sedangkan entri grup dave di /etc/group tertulis ber-GID 1019]</span>
           <pre><code class="language-output">$ tail -3 /etc/passwd
 dave:x:1050:1050:User Dave:/home/dave:/bin/bash
 carol:x:1051:1015:User Carol:/home/carol:/bin/sh
@@ -601,10 +869,10 @@ dave:!::</code></pre>
             <li>Berapakah UID dan GID milik <code>carol</code>?</li>
             <li>Shell apa yang ditetapkan untuk <code>dave</code> dan <code>henry</code>?</li>
             <li>Apa nama <em>primary group</em> milik <code>henry</code>?</li>
-            <li>Siapa saja anggota grup <code>web_developer</code>, dan siapa di antara mereka yang menjadi administrator grup?</li>
+            <li>Siapa saja anggota grup <code>web_developer</code>, dan siapa yang menjadi administrator grupnya?</li>
             <li>Pengguna manakah yang tidak dapat login ke sistem?</li>
-            <li>Pengguna manakah yang wajib mengganti password saat login berikutnya?</li>
-            <li>Berapa hari maksimum yang boleh berlalu sebelum <code>carol</code> wajib mengganti password?</li>
+            <li>Pengguna manakah yang harus mengganti kata sandi saat login berikutnya?</li>
+            <li>Berapa hari maksimum yang harus berlalu sebelum <code>carol</code> wajib mengganti kata sandi?</li>
           </ul>
         </li>
       </ol>
@@ -615,7 +883,7 @@ dave:!::</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Identifikasi file berdasarkan jumlah kolom dan polanya:
+            Identifikasi berkas dari jumlah kolom dan pola isinya:
             <ul>
               <li><code>developer:x:1010:frank,grace,emma</code> &rarr; <code>/etc/group</code> (4 kolom).</li>
               <li><code>root:x:0:0:root:/root:/bin/bash</code> &rarr; <code>/etc/passwd</code> (7 kolom).</li>
@@ -624,15 +892,15 @@ dave:!::</code></pre>
             </ul>
           </li>
           <li>
-            Pembahasan dari keluaran empat file database:
+            Pembahasan tujuh pertanyaan dari keluaran keempat berkas:
             <ul>
               <li><strong>UID dan GID <code>carol</code>:</strong> UID <code>1051</code> dan GID <code>1015</code> (kolom ke-3 dan ke-4 di <code>/etc/passwd</code>).</li>
               <li><strong>Shell <code>dave</code> dan <code>henry</code>:</strong> <code>dave</code> memakai <code>/bin/bash</code>, sedangkan <code>henry</code> memakai <code>/bin/tcsh</code> (kolom ke-7 di <code>/etc/passwd</code>).</li>
-              <li><strong>Primary group <code>henry</code>:</strong> <code>web_admin</code> — dicocokkan dari GID <code>1005</code> pada <code>/etc/passwd</code> dengan kolom ke-1 dan ke-3 di <code>/etc/group</code>.</li>
-              <li><strong>Anggota &amp; admin <code>web_developer</code>:</strong> Anggotanya adalah <code>grace</code>, <code>kevin</code>, dan <code>christian</code> (kolom ke-4 di <code>/etc/group</code>), sedangkan administrator grupnya hanya <code>kevin</code> (kolom ke-3 di <code>/etc/gshadow</code>).</li>
-              <li><strong>User yang tidak bisa login:</strong> <code>henry</code>, karena hash password-nya di <code>/etc/shadow</code> diawali tanda seru (<code>!</code>) yang menandakan akun terkunci.</li>
-              <li><strong>User yang wajib ganti password pada login berikutnya:</strong> <code>dave</code>, karena kolom ke-3 (tanggal ganti password terakhir) di <code>/etc/shadow</code> bernilai <code>0</code>.</li>
-              <li><strong>Batas hari ganti password <code>carol</code>:</strong> <code>60</code> hari (kolom ke-5 di <code>/etc/shadow</code>).</li>
+              <li><strong>Primary group <code>henry</code>:</strong> <code>web_admin</code> (GID <code>1005</code> di <code>/etc/passwd</code> cocok dengan kolom ke-1 dan ke-3 di <code>/etc/group</code>).</li>
+              <li><strong>Anggota &amp; admin <code>web_developer</code>:</strong> Anggotanya adalah <code>grace</code>, <code>kevin</code>, dan <code>christian</code> (kolom ke-4 <code>/etc/group</code>); administratornya hanya <code>kevin</code> (kolom ke-3 <code>/etc/gshadow</code>).</li>
+              <li><strong>Pengguna yang tidak bisa login:</strong> <code>henry</code>, karena hash kata sandinya di <code>/etc/shadow</code> diawali tanda seru (<code>!</code>) yang menandakan akun terkunci.</li>
+              <li><strong>Pengguna yang wajib ganti kata sandi berikutnya:</strong> <code>dave</code>, karena kolom ke-3 (tanggal ganti kata sandi terakhir) di <code>/etc/shadow</code> bernilai <code>0</code>.</li>
+              <li><strong>Batas hari ganti kata sandi <code>carol</code>:</strong> <code>60</code> hari (kolom ke-5 di <code>/etc/shadow</code>).</li>
             </ul>
           </li>
         </ol>
@@ -643,11 +911,11 @@ dave:!::</code></pre>
 
     <div class="exercise-box">
       <ol>
-        <li>Bekerja sebagai <code>root</code>, jalankan perintah <code>useradd -m dave</code> untuk menambah akun baru. Operasi apa saja yang dijalankan perintah tersebut? Asumsikan <code>CREATE_HOME</code> dan <code>USERGROUPS_ENAB</code> pada <code>/etc/login.defs</code> bernilai <code>yes</code>.</li>
-        <li>Setelah akun <code>dave</code> selesai dibuat, apakah pengguna tersebut sudah bisa langsung login ke sistem?</li>
-        <li>Identifikasi UID dan GID milik <code>dave</code>, beserta seluruh anggota grup <code>dave</code>.</li>
-        <li>Buatlah tiga grup bernama <code>sys_admin</code>, <code>web_admin</code>, dan <code>db_admin</code>, lalu periksa GID masing-masing.</li>
-        <li>Tambahkan akun user baru bernama <code>carol</code> dengan UID <code>1035</code>, <em>primary group</em> <code>sys_admin</code>, serta <em>secondary group</em> <code>web_admin</code> dan <code>db_admin</code>.</li>
+        <li>Bekerja sebagai <code>root</code>, jalankan perintah <code>useradd -m dave</code> untuk menambah akun baru. Operasi apa saja yang dijalankan perintah tersebut jika <code>CREATE_HOME</code> dan <code>USERGROUPS_ENAB</code> di <code>/etc/login.defs</code> bernilai <code>yes</code>?</li>
+        <li>Setelah akun <code>dave</code> selesai dibuat, apakah pengguna tersebut sudah dapat login ke sistem?</li>
+        <li>Identifikasi UID dan GID milik <code>dave</code> beserta semua anggota grup <code>dave</code>.</li>
+        <li>Buatlah grup <code>sys_admin</code>, <code>web_admin</code>, dan <code>db_admin</code>, lalu identifikasi GID masing-masing.</li>
+        <li>Tambahkan akun baru bernama <code>carol</code> dengan UID <code>1035</code>, <em>primary group</em> <code>sys_admin</code>, serta <em>secondary group</em> <code>web_admin</code> dan <code>db_admin</code>.</li>
       </ol>
     </div>
 
@@ -656,13 +924,13 @@ dave:!::</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Perintah tersebut menambahkan akun baru bernama <code>dave</code> ke daftar pengguna sistem, membuat <em>home directory</em> bawaan (<code>/home/dave</code>), menyalin seluruh file dan direktori dari <code>/etc/skel</code> ke dalam <code>/home/dave</code>, serta membuat grup baru bernama <code>dave</code> sebagai <em>primary group</em>-nya.
+            Perintah tersebut menambahkan akun <code>dave</code> ke daftar pengguna sistem dan membuat direktori <em>home</em> bawaan (<code>/home/dave</code>). Selanjutnya, seluruh berkas dan direktori dari <code>/etc/skel</code> disalin ke <code>/home/dave</code>, lalu dibuat grup baru bernama <code>dave</code>.
           </li>
           <li>
-            <strong>Belum bisa</strong>, karena akun <code>dave</code> masih dalam kondisi terkunci (ditandai <code>!</code> pada kolom password di <code>/etc/shadow</code>):
+            <strong>Belum bisa</strong>, karena akun <code>dave</code> masih terkunci (terlihat tanda <code>!</code> di <code>/etc/shadow</code>):
             <pre><code class="language-output">$ sudo grep -E "^dave:" /etc/shadow
 dave:!:18015:0:99999:7:::</code></pre>
-            Akun baru akan terbuka kuncinya setelah Anda menetapkan password menggunakan <code>passwd</code>:
+            Akun akan terbuka setelah Anda menetapkan kata sandi memakai <code>passwd</code>:
             <pre><code class="language-output">$ sudo passwd dave
 Changing password for user dave.
 New UNIX password:
@@ -670,18 +938,20 @@ Retype new UNIX password:
 passwd: all authentication tokens updated successfully.</code></pre>
           </li>
           <li>
-            Periksa menggunakan <code>id</code>:
+            Periksa menggunakan <code>id</code> atau <code>grep</code>:
             <pre><code class="language-output">$ id dave
-uid=1015(dave) gid=1019(dave) groups=1019(dave)</code></pre>
-            <p>Atau langsung menyaring file <code>/etc/passwd</code> dan <code>/etc/group</code>:</p>
-            <pre><code class="language-output">$ grep -E "^dave:" /etc/passwd
+uid=1015(dave) gid=1019(dave) groups=1019(dave)
+
+$ grep -E "^dave:" /etc/passwd
 dave:x:1015:1019::/home/dave:/bin/sh
 $ grep -E ":1019:" /etc/group
 dave:x:1019:</code></pre>
-            Pada contoh keluaran tersebut, UID <code>dave</code> adalah <code>1015</code>, GID utamanya <code>1019</code>, dan grup <code>dave</code> tidak memiliki anggota tambahan (kolom ke-4 di <code>/etc/group</code> kosong).
+            <p>
+              Pada contoh tersebut, UID <code>dave</code> adalah <code>1015</code> dan GID-nya <code>1019</code>, sedangkan kolom keempat di <code>/etc/group</code> kosong (sumber LPI menyebut grup <code>dave</code> tidak memiliki anggota). <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI menyatakan grup dave "has no members" karena kolom keempat /etc/group kosong, padahal dave tetap menjadi anggota grup dave sebagai primary group sebagaimana terlihat pada id dave; yang kosong sebenarnya adalah daftar anggota sekunder]</span>
+            </p>
           </li>
           <li>
-            Jalankan <code>groupadd</code> untuk ketiga grup lalu periksa entri GID-nya di <code>/etc/group</code>:
+            Buat ketiga grup dengan <code>groupadd</code> lalu periksa GID-nya di <code>/etc/group</code>:
             <pre><code class="language-output"># groupadd sys_admin
 # groupadd web_admin
 # groupadd db_admin
@@ -689,10 +959,10 @@ dave:x:1019:</code></pre>
 sys_admin:x:1020:
 web_admin:x:1021:
 db_admin:x:1022:</code></pre>
-            Pada contoh di atas, GID untuk <code>sys_admin</code>, <code>web_admin</code>, dan <code>db_admin</code> berturut-turut adalah <code>1020</code>, <code>1021</code>, dan <code>1022</code>.
+            <p>Pada contoh di atas, GID untuk <code>sys_admin</code>, <code>web_admin</code>, dan <code>db_admin</code> berturut-turut adalah <code>1020</code>, <code>1021</code>, dan <code>1022</code>.</p>
           </li>
           <li>
-            Gunakan opsi <code>-u</code> untuk UID, <code>-g</code> untuk <em>primary group</em> (bisa memakai GID <code>1020</code> maupun nama <code>sys_admin</code>), dan <code>-G</code> untuk <em>secondary group</em>, lalu verifikasi dengan <code>id</code>:
+            Gunakan opsi <code>-u</code> untuk UID, <code>-g</code> untuk <em>primary group</em>, dan <code>-G</code> untuk <em>secondary group</em>, lalu verifikasi dengan <code>id</code>:
             <pre><code class="language-output"># useradd -u 1035 -g 1020 -G web_admin,db_admin carol
 # id carol
 uid=1035(carol) gid=1020(sys_admin) groups=1020(sys_admin),1021(web_admin),1022(db_admin)</code></pre>

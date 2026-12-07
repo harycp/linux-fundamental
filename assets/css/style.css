@@ -1727,6 +1727,276 @@ details.answer-box[open] summary {
   margin-bottom: 0;
 }
 
+/* ==========================================================================
+   Instructional Design & Academic Book Components (Zed Hairline Aesthetic)
+   ========================================================================== */
+
+/* Bloom Taxonomy Micro-Badge */
+.bloom-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 1px 6px;
+  margin-right: 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-editor);
+  color: var(--accent);
+  vertical-align: middle;
+}
+
+.bloom-badge.c1 { color: var(--text-muted); border-color: var(--border-strong); }
+.bloom-badge.c2 { color: var(--accent); border-color: var(--focus-border); }
+.bloom-badge.c3 { color: var(--col-green); border-color: var(--col-green); }
+.bloom-badge.c4 { color: var(--col-purple); border-color: var(--col-purple); }
+
+/* Chapter Signposting Map */
+.chapter-map {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  margin: 0 0 26px;
+}
+
+.chapter-map-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+
+.chapter-map ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.92em;
+}
+
+.chapter-map li {
+  margin-bottom: 3px;
+}
+
+/* Analogy Box + Explicit Analogy Boundary */
+.analogy-box {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--col-cyan);
+  border-radius: var(--radius-sm);
+}
+
+.analogy-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--col-cyan);
+  margin: 0 0 7px;
+}
+
+.analogy-limit {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.93em;
+  color: var(--text-muted);
+}
+
+.analogy-limit strong {
+  color: var(--col-yellow);
+}
+
+/* Misconception Alert Box ("Banyak orang mengira X. Padahal Y, karena Z.") */
+.misconception-box {
+  margin: 18px 0 22px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--col-red);
+  border-radius: var(--radius-sm);
+}
+
+.misconception-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--col-red);
+  margin: 0 0 7px;
+}
+
+.misconception-box p:last-child {
+  margin-bottom: 0;
+}
+
+/* Enrichment / Pengayaan Box */
+.enrichment-box {
+  margin: 18px 0 22px;
+  padding: 13px 16px;
+  background: var(--col-purple-bg);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--col-purple);
+  border-radius: var(--radius-sm);
+  font-size: 0.94em;
+}
+
+.enrichment-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--col-purple);
+  margin: 0 0 6px;
+}
+
+.enrichment-box p:last-child,
+.enrichment-box ul:last-child {
+  margin-bottom: 0;
+}
+
+/* Worked Examples (Staged: Complete -> Faded -> Independent) */
+.worked-example {
+  margin: 20px 0 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.we-header {
+  padding: 8px 14px;
+  background: var(--bg-code-header);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.we-stage {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.we-stage:last-child {
+  border-bottom: none;
+}
+
+.we-stage-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-heading);
+  background: var(--bg-editor);
+  border: 1px solid var(--border-strong);
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  margin: 0 0 10px;
+}
+
+.we-stage p:last-child,
+.we-stage ol:last-child {
+  margin-bottom: 0;
+}
+
+.we-stage details.answer-box {
+  margin: 10px 0 0;
+}
+
+/* Sub-section Retrieval Practice Box */
+.retrieval-box {
+  margin: 22px 0 28px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.retrieval-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+
+.retrieval-box > ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 0.95em;
+}
+
+.retrieval-box details.answer-box {
+  margin: 8px 0 0;
+}
+
+/* Dual Coding: Theme-Adaptive Zed SVG Figures */
+.visual-figure {
+  margin: 20px 0 24px;
+  padding: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.visual-figure svg.zed-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+}
+
+.visual-figure figcaption {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.visual-figure figcaption strong {
+  color: var(--text-primary);
+}
+
+/* Verification Marker */
+.verify-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--col-yellow);
+  background: var(--col-yellow-bg);
+  border: 1px solid var(--col-yellow);
+  border-radius: var(--radius-xs);
+  padding: 1px 6px;
+}
+
+/* Transition Cue between sections */
+.transition-note {
+  margin: 14px 0 0;
+  font-size: 0.94em;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* Chapter Completion & Bottom Pager */
 .chapter-complete-bar {
   display: flex;

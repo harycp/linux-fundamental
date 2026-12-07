@@ -17,28 +17,40 @@
     <h1>B.3. File, Direktori &amp; Path</h1>
 
     <p>
-      Seluruh data di sistem Linux tersusun rapi di dalam hierarki file dan direktori. Saat bekerja di terminal tanpa bantuan tampilan folder grafis, Anda perlu selalu tahu di mana posisi saat ini, bagaimana cara berpindah dengan cepat, bagaimana membedakan <em>absolute path</em> dan <em>relative path</em>, serta bagaimana menemukan file tertentu di tumpukan direktori. Semua itu kita bahas tuntas di bab ini.
+      Filesystem (sistem berkas) Linux menyusun seluruh data secara terstruktur melalui file dan direktori. Saat bekerja di terminal tanpa antarmuka grafis, Anda perlu selalu mengetahui lokasi aktif, cara berpindah antar direktori, dan cara menemukan berkas. Bab ini membahas struktur pohon direktori, <em>absolute path</em>, <em>relative path</em>, opsi <code>ls</code>, rekursi, serta pencarian file memakai <code>find</code>.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 012.3)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 012.3)</h3>
       <ul>
-        <li>Konsep file, direktori, aturan penamaan, dan daftar isi rekursif (<code>ls</code>, <code>tree</code>)</li>
-        <li>File dan direktori tersembunyi (<em>hidden files</em>) serta opsi umum <code>ls</code></li>
-        <li>Struktur direktori root (<code>/</code>), <code>/home</code>, dan simbol <code>~</code></li>
-        <li><em>Absolute path</em>, <em>relative path</em>, navigasi dengan <code>cd</code>, serta simbol <code>.</code> dan <code>..</code></li>
-        <li>Pencarian file berdasarkan nama menggunakan <code>find</code></li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan struktur file, direktori induk (<em>parent directory</em>), subdirektori, aturan penamaan, serta peran direktori <em>root</em> (<code>/</code>) dan <code>/home</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Memeriksa lokasi aktif (<code>pwd</code>) dan berpindah direktori (<code>cd</code>) menggunakan <em>absolute path</em>, <em>relative path</em>, <code>.</code>, <code>..</code>, dan <code>~</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menampilkan file tersembunyi, metadata, dan urutan daftar isi direktori memakai opsi <code>ls</code> (<code>-a</code>, <code>-l</code>, <code>-h</code>, <code>-d</code>, <code>-t</code>, <code>-r</code>, <code>-u</code>, <code>-c</code>, <code>-X</code>, <code>-S</code>, <code>-R</code>).</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan cara kerja penelusuran rekursif (<em>recursion</em>) pada perintah <code>ls -R</code> dan <code>find</code>.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menemukan file berdasarkan nama secara <em>case-sensitive</em> (<code>-name</code>), <em>case-insensitive</em> (<code>-iname</code>), dan memakai <em>wildcard</em> dengan <code>find</code>.</li>
       </ul>
     </div>
 
-    <h2>B.3.1. File, Direktori, dan Aturan Penamaan di Linux</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Memahami hierarki file, direktori, dan aturan penamaan di Linux (B.3.1).</li>
+        <li>Mengecek lokasi aktif dan berpindah direktori memakai <code>pwd</code>, <code>ls</code>, dan <code>cd</code> (B.3.2).</li>
+        <li>Membedakan <em>absolute path</em>, <em>relative path</em>, serta simbol <code>.</code> dan <code>..</code> (B.3.3).</li>
+        <li>Mengenali peran direktori <em>root</em> (<code>/</code>), <code>/home</code>, dan pintasan <code>~</code> (B.3.4).</li>
+        <li>Menggunakan opsi <code>ls</code> untuk melihat file tersembunyi, metadata, dan daftar rekursif (B.3.5).</li>
+        <li>Mencari file berdasarkan pola nama secara rekursif menggunakan <code>find</code> (B.3.6).</li>
+      </ol>
+    </div>
+
+    <h2>B.3.1. Bagaimana File, Direktori, dan Aturan Penamaan Menyusun Filesystem Linux</h2>
 
     <p>
-      Sama seperti sistem operasi lain, filesystem Linux tersusun dari <strong>file</strong> dan <strong>direktori</strong>. File menyimpan data—bisa berupa teks yang terbaca manusia, program eksekutabel, maupun data biner untuk komputer. Direktori bertugas menata struktur tersebut; di dalam satu direktori dapat tersimpan file maupun direktori lain yang disebut <em>subdirectories</em>.
+      Filesystem Linux mengatur seluruh data ke dalam dua unsur dasar, yaitu <strong>file</strong> dan <strong>direktori</strong>. File menyimpan data, baik berupa teks terbaca manusia, program eksekutabel, maupun data biner untuk komputer. Direktori menata susunan data tersebut dengan menampung file serta direktori lain yang disebut <strong>subdirektori</strong> (<em>subdirectories</em>).
     </p>
 
     <p>
-      Untuk melihat susunan direktori dan file dalam bentuk pohon, kita dapat menggunakan perintah <code>tree</code> pada <em>home directory</em> (<code>~</code>) dengan opsi <code>-F</code> agar direktori ditandai garis miring (<code>/</code>):
+      Perintah <code>tree</code> dengan opsi <code>-F</code> (penanda garis miring <code>/</code> pada direktori) membantu kita melihat susunan pohon <em>home directory</em> (<code>~</code>) secara visual <span class="verify-tag">[PERLU VERIFIKASI: Output sumber untuk tree ~ -F langsung menampilkan Documents/ tanpa baris direktori induk /home/user]</span>:
     </p>
 
     <pre><code class="language-bash">$ tree ~ -F</code></pre>
@@ -49,155 +61,385 @@
     └── report2026.txt</code></pre>
 
     <p>
-      Pada struktur di atas, direktori <code>Documents</code> berisi satu file (<code>Mission-Statement.txt</code>) dan satu subdirektori (<code>Reports</code>) yang menyimpan <code>report2026.txt</code>. Dalam hierarki ini, <code>Documents</code> disebut sebagai <em>parent directory</em> dari <code>Reports</code>.
+      Pada struktur tersebut, direktori <code>Documents</code> memuat satu file (<code>Mission-Statement.txt</code>) dan satu subdirektori (<code>Reports</code>). Di dalam <code>Reports</code> tersimpan berkas <code>report2026.txt</code>. Dalam hubungan hierarki ini, <code>Documents</code> disebut sebagai <strong><em>parent directory</em></strong> (direktori induk) dari <code>Reports</code>.
     </p>
-
-    <div class="callout tip">
-      <p class="callout-title">Tips: Menggunakan <code>tree</code></p>
-      <p>
-        Perintah <code>tree</code> sangat membantu untuk memvisualisasikan struktur folder. Jika belum tersedia di sistem Anda, paket <code>tree</code> dapat dipasang lewat <em>package manager</em> distribusi Linux yang dipakai.
-      </p>
-    </div>
 
     <h3>Aturan Penamaan File dan Direktori</h3>
 
     <p>
-      Nama file dan direktori di Linux boleh berisi huruf kecil, huruf besar, angka, spasi, maupun karakter khusus. Meski diperbolehkan, sebaiknya hindari spasi dan karakter khusus karena banyak karakter tersebut punya arti khusus di <em>shell</em>. Jika nama direktori mengandung spasi, Anda harus mendahului spasi dengan <em>escape character</em> <code>\</code> (atau membungkusnya dengan tanda kutip):
+      Nama file dan direktori di Linux boleh memakai huruf kecil, huruf besar, angka, spasi, serta karakter khusus. Namun, banyak karakter khusus memiliki arti tersendiri di <em>shell</em> sehingga sebaiknya Anda menghindari spasi dan simbol khusus. Apabila sebuah nama direktori mengandung spasi, dahului spasi tersebut dengan karakter <em>escape</em> <code>\</code>:
     </p>
 
     <pre><code class="language-bash">$ cd My\ Images</code></pre>
 
     <p>
-      Nama file juga sering memiliki akhiran (<em>suffix</em>) setelah tanda titik, seperti <code>.txt</code> pada <code>report2026.txt</code>. Berbeda dengan Windows, ekstensi di Linux tidak memiliki arti khusus bagi sistem operasi—tujuannya semata-mata membantu manusia mengenali jenis datanya. Secara teknis, file berekstensi <code>.txt</code> tetap bisa berisi jenis data apa pun.
+      Nama file juga sering memiliki akhiran (<em>suffix</em>) sesudah tanda titik, misalnya <code>.txt</code> pada <code>report2026.txt</code>. Berbeda dengan Windows, akhiran tersebut tidak memiliki arti khusus bagi sistem operasi Linux dan semata-mata membantu manusia mengenali perkiraan isi berkas.
     </p>
 
-    <h2>B.3.2. Navigasi Dasar Filesystem (<code>pwd</code>, <code>ls</code>, <code>cd</code>)</h2>
-
-    <div class="callout info">
-      <p class="callout-title">Catatan Konvensi Prompt</p>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
       <p>
-        Karena bab ini berfokus pada <em>path</em> dan perpindahan direktori, sebagian besar contoh menggunakan prompt lengkap seperti <code>user@hostname ~/Documents/Reports $</code> agar perubahan lokasi terlihat jelas. Di luar kebutuhan itu, prompt disingkat menjadi <code>$</code> (pengguna biasa) atau <code>#</code> (superuser <code>root</code>).
+        Banyak orang mengira akhiran seperti <code>.txt</code> menentukan jenis data atau membatasi isi berkas pada sistem Linux. Padahal akhiran nama berkas tidak memiliki arti khusus bagi sistem Linux, karena berkas berekstensi <code>.txt</code> secara teknis tetap dapat menyimpan jenis data apa pun.
       </p>
     </div>
 
-    <h3>Melihat Lokasi Saat Ini dengan <code>pwd</code></h3>
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Memasang Perintah <code>tree</code></p>
+      <p>
+        Perintah <code>tree</code> sangat berguna untuk memvisualisasikan struktur direktori bertingkat. Apabila perintah ini belum tersedia pada sistem Anda, pasang paket <code>tree</code> melalui <em>package manager</em> distribusi Linux yang digunakan.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Pada struktur <code>Documents/Reports/report2026.txt</code>, direktori mana yang menjadi <em>parent directory</em> dari <code>Reports</code>?</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa penamaan direktori seperti <code>My Images</code> sebaiknya dihindari di Linux, dan bagaimana cara mengaksesnya jika sudah terlanjur ada?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Direktori <code>Documents</code> adalah <em>parent directory</em> dari <code>Reports</code>.</li>
+            <li>Spasi dianggap pemisah argumen oleh <em>shell</em>. Jika sudah ada, akses memakai <em>escape character</em> (<code>cd My\ Images</code>) atau tanda kutip (<code>cd "My Images"</code>).</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah memahami bentuk hierarki direktori, sekarang kita pelajari tiga perintah dasar untuk mengecek posisi dan bergerak di dalam pohon direktori tersebut.
+    </p>
+
+    <h2>B.3.2. Bagaimana Mengetahui Lokasi Aktif dan Berpindah Direktori dengan pwd, ls, dan cd</h2>
 
     <p>
-      Biasanya <em>command prompt</em> sudah memberi petunjuk direktori aktif saat ini:
+      Karena <em>shell</em> bekerja sepenuhnya dalam mode teks, Anda tidak melihat jendela folder seperti pada antarmuka grafis. Tanpa kebiasaan memeriksa posisi aktif, pengguna mudah salah menjalankan perintah pada direktori yang keliru. Linux menyediakan tiga perintah utama untuk navigasi dasar: <code>pwd</code>, <code>ls</code>, dan <code>cd</code>.
+    </p>
+
+    <div class="callout info">
+      <p class="callout-title">Catatan Konvensi Prompt pada Bab Ini</p>
+      <p>
+        Karena bab ini membahas jalur dan perpindahan direktori, banyak contoh memakai <em>prompt</em> lengkap seperti <code>user@hostname ~/Documents/Reports $</code> agar perubahan lokasi tampak jelas. Jika tidak diperlukan, <em>prompt</em> disingkat menjadi <code>$</code> (pengguna biasa) atau <code>#</code> (<code>root</code>).
+      </p>
+    </div>
+
+    <h3>Mengetahui Lokasi Aktif dengan <code>pwd</code></h3>
+
+    <p>
+      <em>Command prompt</em> biasanya sudah menampilkan petunjuk direktori aktif Anda saat ini:
     </p>
 
     <pre><code class="language-output">user@hostname ~/Documents/Reports $</code></pre>
 
     <p>
-      Dari prompt tersebut, kita tahu pengguna <code>user</code> di host <code>hostname</code> sedang berada di direktori <code>Reports</code>. Untuk mencetak lokasi lengkap secara pasti, jalankan perintah <code>pwd</code> (<em>print working directory</em>):
+      Untuk mencetak jalur lengkap lokasi kerja saat ini secara pasti, jalankan perintah <strong><code>pwd</code></strong> (<em>print working directory</em>):
     </p>
 
-    <pre><code class="language-bash">$ pwd</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ pwd</code></pre>
 
     <pre><code class="language-output">/home/user/Documents/Reports</code></pre>
 
     <p>
-      Hubungan antar direktori dipisahkan oleh garis miring depan (<code>/</code>): <code>Reports</code> berada di dalam <code>Documents</code>, di dalam <code>user</code>, di dalam <code>home</code>, dan induk paling atas dari <code>home</code> adalah direktori <em>root</em> yang dilambangkan oleh tanda <code>/</code> pertama. Perhatikan juga bahwa pada prompt, bagian <code>/home/user</code> diringkas menjadi simbol tilde (<code>~</code>) yang mewakili <em>home directory</em> pengguna aktif.
+      Garis miring depan (<code>/</code>) memisahkan tiap tingkat direktori: <code>Reports</code> berada di dalam <code>Documents</code>, di dalam <code>user</code>, di dalam <code>home</code>. Induk paling atas dari <code>home</code> ialah direktori <em>root</em> yang dilambangkan oleh tanda <code>/</code> pertama. Perhatikan pula bahwa pada <em>prompt</em>, awalan <code>/home/user</code> diringkas menjadi simbol tilde (<code>~</code>) yang mewakili <em>home directory</em> pengguna aktif.
     </p>
 
     <h3>Melihat Isi Direktori dengan <code>ls</code></h3>
 
     <p>
-      Untuk melihat daftar file dan subdirektori di lokasi aktif, gunakan perintah <code>ls</code> (<em>list</em>):
+      Perintah <strong><code>ls</code></strong> (<em>list</em>) menampilkan daftar file dan subdirektori yang terlihat pada direktori aktif:
     </p>
 
-    <pre><code class="language-bash">$ ls</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ ls</code></pre>
 
     <pre><code class="language-output">report2026.txt</code></pre>
 
     <p>
-      Tanpa opsi tambahan, <code>ls</code> hanya menampilkan file yang terlihat di direktori saat ini—tidak menampilkan informasi direktori induk maupun isi subdirektori di dalamnya.
+      Tanpa opsi tambahan, <code>ls</code> hanya menampilkan file dan subdirektori yang tidak tersembunyi di lokasi saat ini. Perintah ini tidak memperlihatkan direktori induk maupun isi di dalam subdirektori.
     </p>
 
     <h3>Berpindah Direktori dengan <code>cd</code></h3>
 
     <p>
-      Perpindahan lokasi dilakukan memakai perintah <code>cd</code> (<em>change directory</em>). Dari <code>/home/user/Documents/Reports</code>, kita bisa berpindah ke <code>/home/user/Documents</code> lalu memeriksa posisi dan isinya:
+      Perintah <strong><code>cd</code></strong> (<em>change directory</em>) mengubah direktori kerja aktif ke jalur tujuan. Dari <code>/home/user/Documents/Reports</code>, mari kita berpindah ke <code>/home/user/Documents</code> lalu kembali masuk ke <code>Reports</code>:
     </p>
 
-    <pre><code class="language-bash">$ cd /home/user/Documents
-$ pwd
-$ ls</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ cd /home/user/Documents
+user@hostname ~/Documents $ pwd
+user@hostname ~/Documents $ ls</code></pre>
 
     <pre><code class="language-output">/home/user/Documents
 Mission-Statement.txt  Reports</code></pre>
 
-    <p>
-      Dari <code>Documents</code>, Anda bisa melihat file <code>Mission-Statement.txt</code> dan subdirektori <code>Reports</code>, tetapi belum melihat isi di dalam <code>Reports</code>. Untuk masuk kembali ke <code>Reports</code>, cukup sebutkan nama subdirektorinya:
-    </p>
-
-    <pre><code class="language-bash">$ cd Reports
-$ pwd
-$ ls</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents $ cd Reports
+user@hostname ~/Documents/Reports $ pwd
+user@hostname ~/Documents/Reports $ ls</code></pre>
 
     <pre><code class="language-output">/home/user/Documents/Reports
 report2026.txt</code></pre>
 
-    <h2>B.3.3. Absolute Path, Relative Path, dan Simbol Khusus</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa keluaran <code>pwd</code> menampilkan <code>/home/user/Documents/Reports</code>, sedangkan <em>prompt</em> hanya menampilkan <code>~/Documents/Reports</code>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda berada di <code>/home/user/Documents</code> yang berisi subdirektori <code>Reports</code>. Tuliskan dua perintah berurutan untuk masuk ke <code>Reports</code> lalu memeriksa isi direktori tersebut.</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><em>Prompt</em> meringkas <em>home directory</em> pengguna (<code>/home/user</code>) dengan simbol <code>~</code>, sedangkan <code>pwd</code> selalu mencetak jalur absolut lengkap dari <code>/</code>.</li>
+            <li>Jalankan <code>cd Reports</code> lalu <code>ls</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Perhatikan bahwa tadi kita memakai dua gaya alamat berbeda: <code>/home/user/Documents</code> dan <code>Reports</code>. Bagian selanjutnya menjelaskan prinsip di balik kedua jenis jalur tersebut.
+    </p>
+
+    <h2>B.3.3. Bagaimana Memilih Absolute Path, Relative Path, serta Simbol Titik (. dan ..)</h2>
 
     <p>
-      Perhatikan dua cara berpindah yang baru saja kita lakukan: <code>cd /home/user/Documents</code> dan <code>cd Reports</code>. Keduanya mewakili dua jenis penulisan alamat direktori di Linux:
+      Perintah <code>cd /home/user/Documents</code> dan <code>cd Reports</code> sama-sama memindahkan posisi kerja, tetapi cara penulisannya berbeda secara mendasar. Mengetik jalur penuh dari awal selalu akurat dari mana saja, namun terasa panjang untuk pekerjaan berulang. Di sisi lain, jalur pendek sangat cepat diketik tetapi bergantung pada lokasi Anda berdiri saat itu.
     </p>
 
     <ul>
       <li>
-        <strong><em>Absolute path</em></strong> — Mencantumkan seluruh langkah dari puncak filesystem (<code>/</code>) sampai ke tujuan akhir, misalnya <code>/home/user/Documents/Reports</code>. Ciri utamanya: <strong>selalu diawali tanda <code>/</code></strong>. <em>Absolute path</em> selalu merujuk ke lokasi yang sama tidak peduli dari direktori mana perintah dijalankan, meski agak panjang untuk diketik.
+        <strong><em>Absolute path</em> (jalur absolut)</strong> mencantumkan seluruh langkah dari puncak filesystem (<code>/</code>) hingga lokasi sasaran, misalnya <code>/home/user/Documents/Reports</code>. Ciri utamanya: <strong>selalu diawali tanda <code>/</code></strong> dan merujuk lokasi yang sama dari mana pun perintah dijalankan.
       </li>
       <li>
-        <strong><em>Relative path</em></strong> — Ditulis relatif terhadap lokasi direktori saat ini, misalnya <code>cd Reports</code>. Jauh lebih singkat, tetapi hanya berlaku dari posisi yang tepat.
+        <strong><em>Relative path</em> (jalur relatif)</strong> ditulis bertolak dari direktori aktif saat ini, misalnya <code>Reports</code>. Bentuk ini jauh lebih singkat, tetapi hanya sah ketika dijalankan dari lokasi yang tepat.
       </li>
     </ul>
 
-    <pre><code class="language-output">/
-└── home/
-    └── user/
-        └── Documents/
-            └── Reports/</code></pre>
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi: Petunjuk "Di Sebelah Rumah" vs Alamat Lengkap</p>
+      <p>
+        Sesuai analogi sumber LPI, jika seseorang sudah tahu lokasi rumah Anda, Anda cukup berkata teman Anda tinggal "di sebelah rumah" (mirip <em>relative path</em>). Namun, kepada orang asing yang tidak tahu posisi Anda, Anda wajib memberi alamat lengkap dari negara sampai nomor rumah (mirip <em>absolute path</em>).
+      </p>
+      <p class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika Anda memakai arah mundur terstruktur seperti <code>../..</code>. Alamat jalan nyata tidak bernaung di bawah satu titik akar tunggal seperti <code>/</code> pada Linux.
+      </p>
+    </div>
+
+    <h3>Mempersingkat Navigasi dengan Simbol <code>.</code> dan <code>..</code></h3>
 
     <p>
-      Bayangkan analogi alamat rumah: kepada orang yang sudah tahu di mana Anda tinggal, Anda cukup bilang teman Anda tinggal "di sebelah rumah" (<em>relative path</em>). Namun kepada orang asing, informasi itu tidak cukup—Anda harus memberikan alamat lengkap dari negara, kota, sampai nomor rumah (<em>absolute path</em>).
+      <em>Shell</em> menyediakan dua simbol khusus untuk jalur relatif yang terlihat saat Anda menjalankan <code>ls -a</code> (menampilkan semua entri termasuk yang tersembunyi):
     </p>
 
-    <h3>Simbol Khusus <code>.</code> dan <code>..</code></h3>
-
-    <p>
-      <em>Shell</em> menyediakan dua simbol khusus untuk mempersingkat <em>relative path</em>. Keduanya terlihat saat Anda menjalankan <code>ls -a</code> (yang menampilkan seluruh entri termasuk yang tersembunyi):
-    </p>
-
-    <pre><code class="language-bash">$ ls -a</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ ls -a</code></pre>
 
     <pre><code class="language-output">.  ..  report2026.txt</code></pre>
 
-    <p>
-      Dua entri tambahan tersebut bukan file baru, melainkan penunjuk ke direktori yang sudah ada:
-    </p>
-
     <ul>
-      <li><strong><code>.</code> (satu titik)</strong> — Merepresentasikan <em>current directory</em> (dalam contoh ini: <code>Reports</code>). Umumnya Anda tidak perlu mengetik <code>./report2026.txt</code> jika <code>report2026.txt</code> sudah cukup jelas, namun simbol <code>.</code> tetap berguna pada berbagai perintah seperti <code>find .</code>.</li>
-      <li><strong><code>..</code> (dua titik)</strong> — Merepresentasikan <em>parent directory</em> (dalam contoh ini: <code>Documents</code>).</li>
+      <li><strong><code>.</code> (satu titik)</strong> menunjuk <em>current directory</em> (direktori saat ini, yakni <code>Reports</code>). Anda jarang perlu menulis <code>./report2026.txt</code> untuk membaca file, tetapi simbol <code>.</code> berguna pada perintah seperti <code>find .</code>.</li>
+      <li><strong><code>..</code> (dua titik)</strong> menunjuk <em>parent directory</em> (direktori induk, yakni <code>Documents</code>).</li>
     </ul>
 
     <p>
-      Dengan <code>..</code>, naik satu tingkat direktori menjadi jauh lebih cepat daripada mengetik <em>absolute path</em>. Anda juga bisa menggabungkannya dengan <code>/</code> untuk naik beberapa tingkat sekaligus:
+      Simbol <code>..</code> dapat digabungkan dengan <code>/</code> untuk naik beberapa tingkat sekaligus secara cepat:
     </p>
 
-    <pre><code class="language-bash">$ cd ..
-$ pwd
-$ cd ../..
-$ pwd</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ cd ..
+user@hostname ~/Documents $ pwd
+user@hostname ~/Documents $ cd ../..
+user@hostname /home $ pwd</code></pre>
 
     <pre><code class="language-output">/home/user/Documents
 /home</code></pre>
 
-    <h2>B.3.4. Direktori Root (<code>/</code>), <code>/home</code>, dan Simbol Tilde (<code>~</code>)</h2>
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 350" role="img" aria-label="Diagram pohon direktori Linux dari root / hingga /home/user/Documents/Reports beserta perbandingan jalur absolut dan jalur relatif dengan simbol titik dan dua titik">
+        <defs>
+          <marker id="b3-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="b3-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+          <marker id="b3-arr-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-yellow)" />
+          </marker>
+        </defs>
+
+        <!-- Left panel: Directory Tree -->
+        <rect x="14" y="12" width="414" height="326" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="28" y="33" fill="var(--text-muted)" font-size="11" font-weight="600">POHON DIREKTORI LINUX (BERAKAR DI /)</text>
+
+        <!-- Root / -->
+        <rect x="176" y="46" width="84" height="30" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="218" y="65" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="600">/ (root)</text>
+
+        <!-- Level 1 edges -->
+        <line x1="218" y1="76" x2="218" y2="92" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="68" y1="92" x2="368" y2="92" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="68" y1="92" x2="68" y2="106" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="162" y1="92" x2="162" y2="106" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="268" y1="92" x2="268" y2="106" stroke="var(--accent)" stroke-width="1.5" />
+        <line x1="368" y1="92" x2="368" y2="106" stroke="var(--border-strong)" stroke-width="1.2" />
+
+        <!-- Level 1 nodes -->
+        <rect x="34" y="106" width="68" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="68" y="124" text-anchor="middle" fill="var(--text-muted)" font-size="11">bin/</text>
+
+        <rect x="128" y="106" width="68" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="162" y="124" text-anchor="middle" fill="var(--text-muted)" font-size="11">etc/</text>
+
+        <rect x="230" y="106" width="76" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="268" y="124" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="600">home/</text>
+
+        <rect x="334" y="106" width="68" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="368" y="124" text-anchor="middle" fill="var(--text-muted)" font-size="11">var/</text>
+
+        <!-- Level 2 under /home -->
+        <line x1="268" y1="134" x2="268" y2="148" stroke="var(--accent)" stroke-width="1.4" />
+        <line x1="176" y1="148" x2="348" y2="148" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="176" y1="148" x2="176" y2="162" stroke="var(--accent)" stroke-width="1.4" />
+        <line x1="348" y1="148" x2="348" y2="162" stroke="var(--border-strong)" stroke-width="1.2" />
+
+        <rect x="120" y="162" width="112" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.4" />
+        <text x="176" y="180" text-anchor="middle" fill="var(--col-purple)" font-size="11" font-weight="600">user/ (~)</text>
+
+        <rect x="300" y="162" width="96" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="348" y="180" text-anchor="middle" fill="var(--text-muted)" font-size="11">michael/</text>
+
+        <!-- Level 3: Documents -->
+        <line x1="176" y1="190" x2="176" y2="214" stroke="var(--accent)" stroke-width="1.4" />
+        <rect x="116" y="214" width="120" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.4" />
+        <text x="176" y="232" text-anchor="middle" fill="var(--col-yellow)" font-size="11" font-weight="600">Documents/</text>
+
+        <!-- Level 4: Mission-Statement.txt & Reports -->
+        <line x1="176" y1="242" x2="176" y2="256" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="100" y1="256" x2="264" y2="256" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="100" y1="256" x2="100" y2="270" stroke="var(--border-strong)" stroke-width="1.2" />
+        <line x1="264" y1="256" x2="264" y2="270" stroke="var(--col-green)" stroke-width="1.5" />
+
+        <rect x="26" y="270" width="150" height="26" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="101" y="287" text-anchor="middle" fill="var(--text-muted)" font-size="10">Mission-Statement.txt</text>
+
+        <rect x="190" y="270" width="148" height="30" rx="3" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.6" />
+        <text x="264" y="289" text-anchor="middle" fill="var(--col-green)" font-size="11" font-weight="600">Reports/ (aktif .)</text>
+
+        <!-- Curved up arrow for .. -->
+        <path d="M 338 282 C 386 276 386 228 242 228" fill="none" stroke="var(--col-yellow)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#b3-arr-yellow)" />
+        <text x="366" y="256" text-anchor="middle" fill="var(--col-yellow)" font-size="10.5" font-weight="600">cd ..</text>
+
+        <!-- Child file report2026.txt -->
+        <line x1="264" y1="300" x2="264" y2="310" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="264" y="325" text-anchor="middle" fill="var(--text-primary)" font-size="10">report2026.txt</text>
+
+        <!-- Right panel: Path comparison -->
+        <rect x="442" y="12" width="264" height="326" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="456" y="33" fill="var(--text-muted)" font-size="11" font-weight="600">PERBANDINGAN JALUR</text>
+
+        <!-- Box 1: Absolute -->
+        <rect x="456" y="48" width="236" height="82" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="468" y="68" fill="var(--accent)" font-size="11" font-weight="600">Absolute Path (awali /)</text>
+        <text x="468" y="88" fill="var(--text-heading)" font-size="10.5">/home/user/Documents/Reports</text>
+        <text x="468" y="106" fill="var(--text-muted)" font-size="10">Selalu dimulai dari root /.</text>
+        <text x="468" y="120" fill="var(--text-muted)" font-size="10">Sah dari direktori mana pun.</text>
+
+        <!-- Box 2: Relative -->
+        <rect x="456" y="144" width="236" height="96" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="468" y="164" fill="var(--col-green)" font-size="11" font-weight="600">Relative Path (dari Reports)</text>
+        <text x="468" y="184" fill="var(--text-primary)" font-size="10.5">.      -&gt; Reports (aktif)</text>
+        <text x="468" y="201" fill="var(--col-yellow)" font-size="10.5">..     -&gt; Documents (induk)</text>
+        <text x="468" y="218" fill="var(--text-primary)" font-size="10.5">../..  -&gt; /home/user (~)</text>
+        <text x="468" y="233" fill="var(--text-muted)" font-size="9.5">Bergantung pada posisi aktif.</text>
+
+        <!-- Box 3: Tilde -->
+        <rect x="456" y="254" width="236" height="70" rx="4" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="468" y="274" fill="var(--col-purple)" font-size="11" font-weight="600">Pintasan Home (~)</text>
+        <text x="468" y="294" fill="var(--text-primary)" font-size="10.5">cd ~  atau  cd</text>
+        <text x="468" y="311" fill="var(--text-muted)" font-size="10">Langsung pulang ke /home/user</text>
+      </svg>
+      <figcaption><strong>Gambar B.3.1.</strong> Struktur pohon direktori berakar di <code>/</code> beserta perbedaan jalur absolut, jalur relatif (<code>.</code> dan <code>..</code>), serta pintasan <em>home directory</em> (<code>~</code>).</figcaption>
+    </figure>
+
+    <div class="worked-example">
+      <div class="we-header">Worked Example Bertahap: Menelusuri Perpindahan Direktori dengan Relative Path</div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 1 — Contoh Lengkap (Contoh Ilustratif)</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Posisi awal Anda di <code>/home/user/Documents/Reports</code>. Tentukan keluaran <code>pwd</code> setelah menjalankan <code>cd ../../..</code> lalu <code>cd etc</code>.
+        </p>
+        <ol>
+          <li><strong>Langkah <code>..</code> pertama:</strong> Naik dari <code>Reports</code> ke direktori induknya, yaitu <code>/home/user/Documents</code>.</li>
+          <li><strong>Langkah <code>..</code> kedua:</strong> Naik satu tingkat lagi ke <code>/home/user</code>.</li>
+          <li><strong>Langkah <code>..</code> ketiga:</strong> Naik ke <code>/home</code>. (Perhatikan: kita belum mencapai <code>/</code>; baru naik 3 tingkat).</li>
+          <li><strong>Menjalankan <code>cd etc</code> dari <code>/home</code>:</strong> Karena tidak ada <code>/home/etc</code>, perintah <code>cd etc</code> gagal. Untuk mencapai <code>/etc</code>, kita perlu naik satu tingkat lagi ke <code>/</code> atau memakai jalur absolut <code>cd /etc</code>.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 2 — Lengkapi Langkah Rumpang (Contoh Ilustratif)</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Posisi awal Anda di <code>/home/user/Documents</code> dan Anda ingin berpindah ke <code>/home/michael/Music</code> memakai <em>relative path</em>. Lengkapi langkah berikut:
+        </p>
+        <ol>
+          <li>Naik satu tingkat (<code>..</code>) membawa Anda ke <code>[...]</code>.</li>
+          <li>Naik dua tingkat (<code>../..</code>) membawa Anda ke direktori bersama <code>[...]</code>.</li>
+          <li>Perintah <code>cd</code> relatif lengkapnya adalah <code>cd [...]</code>.</li>
+        </ol>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 2</summary>
+          <div class="answer-content">
+            <ol>
+              <li><code>/home/user</code>.</li>
+              <li><code>/home</code>.</li>
+              <li><code>cd ../../michael/Music</code>.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <p class="we-stage-label">Tahap 3 — Soal Mandiri (Contoh Ilustratif)</p>
+        <p>
+          <strong>Kasus ilustratif:</strong> Posisi awal Anda di <code>/home/michael/Documents</code>. Jika Anda menjalankan <code>cd ../Music</code> lalu <code>cd ../..</code>, apa hasil perintah <code>pwd</code>?
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 3</summary>
+          <div class="answer-content">
+            <p>
+              Hasil <code>pwd</code> adalah <code>/home</code>. Perintah <code>cd ../Music</code> naik ke <code>/home/michael</code> lalu masuk ke <code>/home/michael/Music</code>. Kemudian <code>cd ../..</code> naik dua tingkat dari <code>Music</code> ke <code>michael</code>, lalu ke <code>/home</code>.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa tanda pembeda paling cepat antara <em>absolute path</em> dan <em>relative path</em>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda sedang berada di <code>/home/user/Documents/Reports</code>. Tuliskan perintah <em>relative path</em> untuk naik langsung ke <code>/home/user</code>.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa perintah <code>cd Reports</code> berhasil saat Anda berada di <code>/home/user/Documents</code>, tetapi gagal saat Anda berada di <code>/home/user</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><em>Absolute path</em> selalu diawali garis miring (<code>/</code>), sedangkan <em>relative path</em> tidak diawali <code>/</code>.</li>
+            <li>Jalankan <code>cd ../..</code>.</li>
+            <li>Karena <code>Reports</code> merupakan <em>relative path</em> yang dicari di dalam direktori aktif; subdirektori <code>Reports</code> hanya ada di bawah <code>Documents</code>, bukan langsung di bawah <code>/home/user</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Kini Anda telah menguasai jalur absolut dan relatif. Mari kita lihat struktur direktori puncak <code>/</code> dan bagaimana <code>/home</code> memisahkan ruang kerja tiap pengguna.
+    </p>
+
+    <h2>B.3.4. Mengapa Direktori Root (/), /home, dan Simbol Tilde (~) Menjadi Jangkar Navigasi</h2>
 
     <p>
-      Direktori paling puncak pada Linux disebut <em>root directory</em> dan dituliskan sebagai satu garis miring (<code>/</code>). Bila dilihat satu tingkat di bawahnya dengan <code>tree -L 1 /</code>, susunannya biasanya tampak seperti berikut:
+      Seluruh file dan direktori di Linux bernaung di bawah satu direktori puncak bernama <strong><em>root directory</em></strong> (<code>/</code>). Bila kita melihat satu tingkat di bawah <code>/</code> memakai <code>tree -L 1 /</code>, tampak susunan baku berikut:
     </p>
 
     <pre><code class="language-bash">$ tree -L 1 /</code></pre>
@@ -223,11 +465,11 @@ $ pwd</code></pre>
 └── var</code></pre>
 
     <p>
-      Susunan direktori ini seragam di hampir seluruh sistem Linux—mulai dari superkomputer, server, sampai perangkat <em>embedded</em>—karena mengikuti <strong>Filesystem Hierarchy Standard (FHS)</strong>. Berkat standar ini, pengguna Linux langsung tahu bahwa perintah dasar seperti <code>ls</code> dapat ditemukan di <code>/bin</code>, file konfigurasi sistem berada di <code>/etc</code>, dan log sistem disimpan di <code>/var</code>.
+      Susunan ini seragam di hampir seluruh sistem Linux—dari superkomputer, server, hingga perangkat <em>embedded</em>—karena mengikuti <strong>Filesystem Hierarchy Standard (FHS)</strong>. Berkat standar ini, pengguna tahu bahwa perintah seperti <code>ls</code> berada di <code>/bin</code>, berkas konfigurasi sistem berada di <code>/etc</code>, dan log sistem tersimpan di <code>/var</code>.
     </p>
 
     <p>
-      Salah satu direktori utama di bawah <code>/</code> adalah <code>/home</code>, tempat tiap pengguna biasa memiliki ruang kerjanya sendiri:
+      Salah satu direktori utama di bawah <code>/</code> ialah <code>/home</code>. Di sinilah tiap pengguna biasa memiliki ruang kerjanya sendiri tanpa saling mengganggu:
     </p>
 
     <pre><code class="language-bash">$ tree -L 1 /home</code></pre>
@@ -236,10 +478,6 @@ $ pwd</code></pre>
 ├── user
 ├── michael
 └── lara</code></pre>
-
-    <p>
-      Di dalam <code>/home</code>, masing-masing pengguna (<code>user</code>, <code>michael</code>, dan <code>lara</code>) bebas membuat serta mengelola file tanpa mengganggu pengguna lain:
-    </p>
 
     <pre><code class="language-bash">$ tree /home</code></pre>
 
@@ -255,70 +493,92 @@ $ pwd</code></pre>
 │   └── Music
 └── lara</code></pre>
 
-    <p>
-      Direktori <code>/home</code> bisa diibaratkan sebuah gedung apartemen tempat setiap penghuni mempunyai unit terpisah, sementara pemeliharaan seluruh gedung dan utilitas utamanya ditangani oleh pengelola gedung, yaitu superuser <code>root</code>.
-    </p>
-
-    <h3>Simbol <code>~</code> dan Path Relatif Terhadap Home</h3>
+    <h3>Simbol <code>~</code> dan Kepulangan Cepat ke Home Directory</h3>
 
     <p>
-      Setiap kali Anda membuka sesi terminal baru, lokasi awal selalu berada di <em>home directory</em> yang dilambangkan dengan <code>~</code>:
+      Setiap sesi terminal baru selalu dibuka di <em>home directory</em> pengguna yang dilambangkan dengan tanda tilde (<code>~</code>). Nilai <code>~</code> berubah otomatis mengikuti akun yang login: <code>/home/user</code> untuk <code>user</code>, <code>/home/michael</code> untuk <code>michael</code>, dan <code>/home/lara</code> untuk <code>lara</code>.
     </p>
-
-    <pre><code class="language-output">user@hostname ~ $</code></pre>
 
     <p>
-      Makna <code>~</code> otomatis mengikuti akun yang sedang login: bagi <code>michael</code> nilainya <code>/home/michael</code>, bagi <code>lara</code> nilainya <code>/home/lara</code>, dan bagi <code>user</code> nilainya <code>/home/user</code>. Sejauh mana pun Anda masuk ke subdirektori, Anda dapat pulang langsung ke <em>home directory</em> memakai <code>cd ~</code> atau cukup <code>cd</code> tanpa argumen apa pun:
+      Sejauh apa pun Anda masuk ke subdirektori, Anda dapat langsung kembali ke <em>home directory</em> memakai <code>cd ~</code> atau cukup <code>cd</code> tanpa argumen:
     </p>
 
-    <pre><code class="language-bash">$ cd Documents
-$ cd Reports
-$ pwd
-$ cd ~
-$ pwd</code></pre>
-
-    <pre><code class="language-output">/home/user/Documents/Reports
-/home/user</code></pre>
-
-    <p>
-      Hasil yang persis sama juga diperoleh bila Anda mengetikkan <code>cd</code> saja tanpa argumen:
-    </p>
-
-    <pre><code class="language-bash">$ cd /home/user/Documents/Reports
-$ cd
-$ pwd</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ cd Documents
+user@hostname ~/Documents $ cd Reports
+user@hostname ~/Documents/Reports $ cd ~
+user@hostname ~ $ pwd</code></pre>
 
     <pre><code class="language-output">/home/user</code></pre>
 
-    <h2>B.3.5. File Tersembunyi, Opsi <code>ls</code>, dan Rekursi</h2>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ cd
+user@hostname ~ $ pwd</code></pre>
 
-    <h3>Hidden Files dan Direktori (<code>ls -a</code>)</h3>
+    <pre><code class="language-output">/home/user</code></pre>
 
-    <p>
-      Di Linux, file atau direktori yang namanya diawali karakter titik (<code>.</code>) dianggap tersembunyi (<em>hidden</em>) dan tidak muncul saat Anda menjalankan <code>ls</code> biasa. Gunakan opsi <code>-a</code> untuk menampilkan semuanya sekaligus, termasuk simbol <code>.</code> dan <code>..</code>:
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan: Analogi Gedung Apartemen untuk <code>/home</code></p>
+      <p>
+        Dalam materi LPI, direktori <code>/home</code> diibaratkan gedung apartemen tempat setiap penghuni mempunyai unit terpisah, sementara pemeliharaan gedung diurus oleh pengelola, yaitu superuser <code>root</code>. <strong>Batas analogi:</strong> berbeda dengan pengelola apartemen fisik yang terikat kunci kamar, akun <code>root</code> secara teknis memiliki akses penuh terhadap berkas di seluruh unit direktori sistem.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa susunan direktori seperti <code>/bin</code>, <code>/etc</code>, dan <code>/var</code> konsisten di berbagai sistem Linux?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Jika pengguna <code>lara</code> berada di <code>/etc</code>, jalur absolut mana yang dituju oleh perintah <code>cd ~</code> maupun <code>cd</code> tanpa argumen?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Karena distribusi Linux mengikuti standar bersama bernama Filesystem Hierarchy Standard (FHS).</li>
+            <li>Keduanya membawa <code>lara</code> ke <code>/home/lara</code>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah mahir berpindah ke direktori mana pun, kini saatnya memperdalam cara memeriksa isi direktori secara rinci dengan berbagai opsi <code>ls</code>.
     </p>
 
-    <pre><code class="language-bash">$ ls -a</code></pre>
+    <h2>B.3.5. Bagaimana Opsi ls Mengungkap File Tersembunyi, Metadata, dan Daftar Rekursif</h2>
+
+    <p>
+      Ketika menjalankan <code>ls</code> di <em>home directory</em>, Anda mungkin hanya melihat direktori <code>Documents</code>. Padahal di lokasi yang sama tersimpan banyak berkas konfigurasi Bash seperti <code>.bashrc</code> dan <code>.bash_history</code>. Berkas tersebut tidak tampak karena namanya diawali tanda titik (<code>.</code>) yang menandakan <strong><em>hidden files</em></strong> (file tersembunyi).
+    </p>
+
+    <h3>Menampilkan File Tersembunyi dengan <code>ls -a</code></h3>
+
+    <p>
+      Opsi <code>-a</code> memerintahkan <code>ls</code> menampilkan seluruh file dan direktori, termasuk yang diawali titik serta simbol <code>.</code> dan <code>..</code>:
+    </p>
+
+    <pre><code class="language-bash">user@hostname ~ $ ls -a</code></pre>
 
     <pre><code class="language-output">.  ..  .bash_history  .bash_logout  .bash_profile  .bashrc  Documents</code></pre>
 
     <p>
-      Secara bawaan, <em>home directory</em> pengguna memuat banyak <em>hidden files</em> yang menyimpan konfigurasi khusus pengguna (seperti pengaturan Bash). File-file ini sebaiknya hanya diubah ketika Anda sudah paham betul fungsinya.
+      Berkas tersembunyi di <em>home directory</em> umumnya menyimpan konfigurasi khusus pengguna dan sebaiknya hanya diubah oleh pengguna yang sudah berpengalaman.
     </p>
 
-    <h3>Format Daftar Panjang (<code>ls -l</code>)</h3>
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira awalan titik (<code>.</code>) pada file tersembunyi merupakan fitur keamanan untuk menyembunyikan data rahasia. Padahal tanda titik hanya menyaring tampilan bawaan perintah seperti <code>ls</code>, karena siapa pun yang menjalankan <code>ls -a</code> tetap dapat melihat seluruh nama file tersebut.
+      </p>
+    </div>
+
+    <h3>Membaca Metadata Lengkap dengan <code>ls -l</code></h3>
 
     <p>
-      Opsi <code>-l</code> menampilkan format <em>long list</em>—satu baris per file atau direktori, lengkap dengan metadata rincinya:
+      Opsi <code>-l</code> menampilkan format <em>long list</em> (daftar panjang), yaitu satu baris per objek lengkap dengan enam kolom metadata:
     </p>
 
-    <pre><code class="language-bash">$ ls -l</code></pre>
+    <pre><code class="language-bash">user@hostname ~/Documents/Reports $ ls -l</code></pre>
 
     <pre><code class="language-output">-rw-r--r-- 1 user staff      3606 Jan 13  2026 report2026.txt</code></pre>
-
-    <p>
-      Tiap kolom pada baris output <code>ls -l</code> menyimpan informasi spesifik:
-    </p>
 
     <table>
       <thead>
@@ -334,11 +594,11 @@ $ pwd</code></pre>
         </tr>
         <tr>
           <td><code>1</code></td>
-          <td>Jumlah <em>hard links</em> yang mengarah ke file tersebut.</td>
+          <td>Jumlah <em>hard links</em> yang menunjuk ke file tersebut.</td>
         </tr>
         <tr>
           <td><code>user staff</code></td>
-          <td>Kepemilikan file: <code>user</code> adalah pemilik (<em>owner</em>), sedangkan <code>staff</code> adalah grup yang terasosiasi dengannya.</td>
+          <td>Kepemilikan file: <code>user</code> adalah pemilik (<em>owner</em>) dan <code>staff</code> adalah grup terkait.</td>
         </tr>
         <tr>
           <td><code>3606</code></td>
@@ -355,10 +615,10 @@ $ pwd</code></pre>
       </tbody>
     </table>
 
-    <h3>Opsi Tambahan <code>ls</code> yang Sering Dipakai</h3>
+    <h3>Opsi Tambahan <code>ls</code> untuk Pengurutan dan Inspeksi</h3>
 
     <p>
-      Berbagai opsi <code>ls</code> bisa Anda kombinasikan sesuai kebutuhan inspeksi direktori:
+      Anda dapat menggabungkan opsi <code>ls</code> berikut untuk menyesuaikan cara tampilan dan pengurutan daftar berkas:
     </p>
 
     <table>
@@ -371,31 +631,31 @@ $ pwd</code></pre>
       <tbody>
         <tr>
           <td><code>ls -lh</code></td>
-          <td>Format panjang dengan ukuran file <em>human-readable</em>, menambahkan satuan seperti <code>K</code> (kibibyte) atau <code>M</code> (mebibyte).</td>
+          <td>Format panjang dengan ukuran <em>human-readable</em>, menambahkan akhiran seperti <code>K</code> (kibibyte) atau <code>M</code> (mebibyte).</td>
         </tr>
         <tr>
           <td><code>ls -d */</code></td>
-          <td>Opsi <code>-d</code> menampilkan direktori itu sendiri, bukan isinya. Dipadukan dengan <code>*/</code>, output hanya menampilkan daftar nama direktori pada level saat ini.</td>
+          <td>Opsi <code>-d</code> menampilkan direktori itu sendiri, bukan isinya; dipadukan dengan <code>*/</code>, output hanya menampilkan nama subdirektori pada level saat ini.</td>
         </tr>
         <tr>
           <td><code>ls -lt</code></td>
-          <td>Format panjang yang diurutkan berdasarkan <em>modification time</em>—file yang paling baru diubah berada di urutan paling atas.</td>
+          <td>Format panjang terurut berdasarkan <em>modification time</em>, dengan file paling baru diubah berada di urutan teratas.</td>
         </tr>
         <tr>
           <td><code>ls -lrt</code></td>
-          <td>Sama seperti <code>-lt</code>, ditambah <code>-r</code> (<em>reverse</em>) agar file paling baru berada di bagian paling bawah. Pengurutan waktu juga bisa memakai <em>access time</em> (<code>-u</code>) atau <em>status time</em> (<code>-c</code>).</td>
+          <td>Membalik urutan <code>-lt</code> memakai <code>-r</code> agar file paling baru berada di bagian terbawah. Pengurutan waktu juga mendukung <em>access time</em> (<code>-u</code>) atau <em>status time</em> (<code>-c</code>).</td>
         </tr>
         <tr>
           <td><code>ls -lX</code></td>
-          <td>Format panjang yang diurutkan berdasarkan ekstensi file (misalnya seluruh <code>.txt</code> dikelompokkan bersama, diikuti kelompok <code>.jpg</code>, dan seterusnya).</td>
+          <td>Format panjang terurut menurut akhiran/ekstensi file (misalnya kelompok <code>.txt</code> lalu <code>.jpg</code>).</td>
         </tr>
         <tr>
           <td><code>ls -S</code></td>
-          <td>Mengurutkan entri berdasarkan ukuran file (<em>size</em>), mulai dari yang paling besar ke yang paling kecil.</td>
+          <td>Mengurutkan berdasarkan ukuran file (<em>size</em>), dari yang paling besar ke paling kecil.</td>
         </tr>
         <tr>
           <td><code>ls -R</code></td>
-          <td>Menampilkan daftar secara rekursif (<em>recursive</em>), mencakup isi direktori aktif beserta seluruh subdirektorinya.</td>
+          <td>Menampilkan daftar secara rekursif (<em>recursive</em>), mencakup isi direktori aktif beserta semua subdirektorinya.</td>
         </tr>
       </tbody>
     </table>
@@ -403,10 +663,10 @@ $ pwd</code></pre>
     <h3>Memahami Rekursi (<em>Recursion</em>) di Bash</h3>
 
     <p>
-      Secara umum, <em>recursion</em> berarti sesuatu didefinisikan memakai dirinya sendiri. Di terminal Linux, maknanya jauh lebih membumi. Bandingkan output <code>tree</code> dengan <code>ls -R</code> pada <em>home directory</em> berikut:
+      Dalam ilmu komputer, <strong><em>recursion</em></strong> (rekursi) berarti sesuatu didefinisikan memakai dirinya sendiri. Di terminal Linux, penerapannya sangat konkret: menjalankan <code>ls -R</code> berarti menyuruh sistem menjalankan <code>ls</code> di sini, lalu mengulang perintah yang sama di setiap subdirektori yang ditemukan. Bandingkan keluaran <code>tree</code> dengan <code>ls -R</code> berikut <span class="verify-tag">[PERLU VERIFIKASI: Sumber menampilkan awalan /home/user/ pada output ls -R tanpa argumen, padahal tanpa argumen path ls -R umumnya mencetak awalan relatif . dan ./]</span>:
     </p>
 
-    <pre><code class="language-bash">$ tree</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ tree</code></pre>
 
     <pre><code class="language-output">user
 └── Documents
@@ -414,7 +674,7 @@ $ pwd</code></pre>
     └── Reports
         └── report2026.txt</code></pre>
 
-    <pre><code class="language-bash">$ ls -R</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ ls -R</code></pre>
 
     <pre><code class="language-output">/home/user/:
 Documents
@@ -426,62 +686,90 @@ Mission-Statement.txt  Reports
 report2026.txt</code></pre>
 
     <p>
-      Menjalankan <code>ls -R</code> ibarat memberi instruksi ke Bash: "Jalankan <code>ls</code> di sini, lalu ulangi perintah yang sama di setiap subdirektori yang kamu temui." Konsep rekursi ini nantinya juga dipakai pada perintah modifikasi file—misalnya saat Anda ingin menyalin atau menghapus sebuah direktori beserta seluruh subdirektorinya.
+      Konsep rekursi ini kelak juga sangat penting pada perintah modifikasi file, misalnya saat menyalin atau menghapus sebuah direktori beserta seluruh subdirektorinya.
     </p>
 
-    <h2>B.3.6. Mencari File Berdasarkan Nama dengan <code>find</code></h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Pada baris <code>ls -l</code>, bagaimana cara membedakan file biasa dari direktori melalui kolom pertama?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Kombinasi opsi <code>ls</code> apa yang menampilkan format panjang dengan ukuran <em>human-readable</em> dan file terbaru di baris terbawah?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa perintah <code>ls -lrt</code> dan <code>ls -lt</code> menampilkan urutan baris yang saling berkebalikan?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>File biasa diawali tanda hubung (<code>-</code>), sedangkan direktori diawali huruf <code>d</code>.</li>
+            <li>Gunakan <code>ls -lhrt</code> (atau <code>ls -lh -rt</code>).</li>
+            <li>Opsi <code>-t</code> menempatkan file terbaru di paling atas, sedangkan tambahan opsi <code>-r</code> (<em>reverse</em>) membalik urutan sehingga file terbaru tampil di paling bawah.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Opsi <code>ls -R</code> menampilkan semua file di subdirektori, tetapi hasilnya terlalu panjang jika Anda hanya mencari satu nama berkas tertentu. Untuk itu, Linux menyediakan perintah <code>find</code>.
+    </p>
+
+    <h2>B.3.6. Bagaimana Perintah find Menelusuri File Secara Rekursif Berdasarkan Nama</h2>
 
     <p>
-      Saat struktur folder sudah dalam dan banyak, perintah <code>find</code> menjadi alat andalan untuk mencari file maupun direktori berdasarkan berbagai kriteria, termasuk nama file. Pola dasarnya seperti ini:
+      Saat folder memiliki puluhan subdirektori bertingkat, memeriksa tiap folder satu per satu dengan <code>ls</code> tidak efisien. Perintah <strong><code>find</code></strong> menelusuri filesystem secara rekursif dari jalur awal tertentu untuk menemukan file dan direktori yang cocok dengan kriteria pencarian. Sintaks dasar pencarian menurut nama file adalah:
     </p>
 
     <pre><code class="language-output">find &lt;path&gt; -name "&lt;filename&gt;"</code></pre>
 
     <p>
-      Untuk mencari file bernama persis <code>notes.txt</code> mulai dari direktori <code>/home/user/Documents</code>:
+      Contoh berikut mencari file bernama persis <code>notes.txt</code> mulai dari direktori <code>/home/user/Documents</code>:
     </p>
 
-    <pre><code class="language-bash">$ find /home/user/Documents -name "notes.txt"</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ find /home/user/Documents -name "notes.txt"</code></pre>
 
     <p>
-      Secara bawaan, opsi <code>-name</code> membedakan huruf besar dan huruf kecil (<em>case-sensitive</em>), sehingga <code>Notes.txt</code> dan <code>notes.txt</code> dianggap berbeda. Jika ingin pencarian yang tidak membedakan kapitalisasi (<em>case-insensitive</em>), ganti dengan opsi <code>-iname</code>:
+      Secara bawaan, opsi <code>-name</code> bersifat <strong><em>case-sensitive</em></strong> (membedakan huruf besar dan kecil), sehingga <code>Notes.txt</code> dan <code>notes.txt</code> dianggap berbeda. Untuk pencarian yang mengabaikan perbedaan huruf besar-kecil (<em>case-insensitive</em>), gunakan opsi <code>-iname</code>:
     </p>
 
-    <pre><code class="language-bash">$ find /home/user/Documents -iname "notes.txt"</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ find /home/user/Documents -iname "notes.txt"</code></pre>
 
     <p>
-      Perintah <code>find</code> juga mendukung <em>wildcard</em> seperti <code>*</code> (cocok dengan urutan karakter apa pun) dan <code>?</code> (cocok dengan satu karakter). Contoh berikut mencari semua file berakhiran <code>.txt</code>:
+      Perintah <code>find</code> juga mendukung <em>wildcard</em> (karakter pencocokan pola) seperti <code>*</code> (cocok dengan urutan karakter apa pun) dan <code>?</code> (cocok dengan satu karakter). Contoh berikut mencari semua file berakhiran <code>.txt</code>, serta contoh kedua mencari <code>config.yaml</code> mulai dari direktori saat ini (<code>.</code>):
     </p>
 
-    <pre><code class="language-bash">$ find /home/user/Documents -name "*.txt"</code></pre>
+    <pre><code class="language-bash">user@hostname ~ $ find /home/user/Documents -name "*.txt"
+user@hostname ~ $ find . -name "config.yaml"</code></pre>
 
     <p>
-      Jika Anda ingin memulai pencarian dari direktori aktif saat ini beserta seluruh subdirektorinya, gunakan tanda titik (<code>.</code>) sebagai argumen <em>path</em>:
+      Karena <code>find</code> selalu bekerja secara rekursif ke seluruh subdirektori di bawah jalur awal, pencarian pada pohon direktori yang sangat besar dapat memakan waktu. Selain itu, saat melewati direktori berizin terbatas, <code>find</code> dapat menampilkan pesan <code>permission denied</code> yang dapat diabaikan atau dialihkan (<em>redirect</em>) bila diperlukan.
     </p>
 
-    <pre><code class="language-bash">$ find . -name "config.yaml"</code></pre>
-
-    <p>
-      Perlu diingat bahwa <code>find</code> selalu menelusuri direktori secara rekursif ke semua subdirektori di bawah <em>path</em> awal, sehingga bisa memakan waktu pada pohon direktori berukuran besar. Selain itu, saat menelusuri direktori yang hak aksesnya terbatas, <code>find</code> dapat memunculkan pesan <code>permission denied</code> yang bisa diabaikan atau dialihkan (<em>redirect</em>) bila diperlukan.
-    </p>
-
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure</p>
-      <p>
-        Dalam operasional server harian, kombinasi <code>ls -lrt</code> dan <code>ls -lh</code> sangat membantu saat memeriksa direktori <code>/var/log</code> karena file log yang paling baru aktif langsung tampak di bagian paling bawah bersama ukuran sebenarnya. Sementara itu, <code>find /etc -name "*.conf"</code> atau pencarian berbasis ukuran dengan <code>find</code> mempercepat pelacakan file konfigurasi layanan maupun file besar yang menghabiskan kapasitas disk.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Tuliskan perintah <code>find</code> untuk mencari semua file bernama <code>readme.txt</code> (tanpa membedakan huruf besar/kecil) mulai dari direktori saat ini.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa menjalankan <code>find / -name "notes.txt"</code> oleh pengguna biasa sering memunculkan pesan <code>permission denied</code>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>find . -iname "readme.txt"</code>.</li>
+            <li>Karena <code>find</code> menelusuri seluruh direktori di bawah <code>/</code> secara rekursif, termasuk direktori sistem terbatas yang tidak dapat dibaca oleh pengguna biasa.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li>Filesystem Linux menyusun data ke dalam hierarki <em>parent directory</em> dan <em>subdirectories</em> yang berawal dari direktori root (<code>/</code>) mengikuti standar FHS.</li>
-        <li><em>Absolute path</em> selalu diawali <code>/</code> dan berlaku dari lokasi mana pun, sedangkan <em>relative path</em> bergantung pada posisi direktori aktif.</li>
+        <li>Filesystem Linux menata data dalam hierarki file, <em>parent directory</em>, dan subdirektori yang berawal dari direktori <em>root</em> (<code>/</code>) sesuai Filesystem Hierarchy Standard (FHS).</li>
+        <li><em>Absolute path</em> selalu diawali <code>/</code> dan berlaku dari lokasi mana pun, sedangkan <em>relative path</em> bergantung pada lokasi direktori aktif.</li>
         <li>Simbol <code>.</code> menunjuk direktori saat ini, <code>..</code> menunjuk direktori induk, dan <code>~</code> menunjuk <em>home directory</em> pengguna aktif.</li>
-        <li>Gunakan <code>pwd</code> untuk mengecek lokasi saat ini, <code>cd</code> untuk berpindah direktori, dan <code>ls</code> beserta opsinya (<code>-a</code>, <code>-l</code>, <code>-h</code>, <code>-t</code>, <code>-r</code>, <code>-X</code>, <code>-S</code>, <code>-R</code>, <code>-d</code>) untuk memeriksa isi direktori.</li>
-        <li>File dan direktori yang diawali titik (<code>.</code>) bersifat tersembunyi dan dapat dilihat dengan <code>ls -a</code>.</li>
-        <li>Perintah <code>find</code> mencari file secara rekursif berdasarkan pola nama (<code>-name</code> untuk <em>case-sensitive</em>, <code>-iname</code> untuk <em>case-insensitive</em>).</li>
+        <li>Perintah <code>pwd</code> menampilkan posisi aktif, <code>cd</code> berpindah direktori, dan <code>ls</code> (dengan opsi <code>-a</code>, <code>-l</code>, <code>-h</code>, <code>-d</code>, <code>-t</code>, <code>-r</code>, <code>-u</code>, <code>-c</code>, <code>-X</code>, <code>-S</code>, <code>-R</code>) memeriksa isi direktori.</li>
+        <li>Berkas dan direktori berawalan titik (<code>.</code>) bersifat tersembunyi pada <code>ls</code> bawaan dan tampak lewat <code>ls -a</code>.</li>
+        <li>Perintah <code>find</code> mencari berkas secara rekursif memakai <code>-name</code> (<em>case-sensitive</em>), <code>-iname</code> (<em>case-insensitive</em>), serta <em>wildcard</em> <code>*</code> dan <code>?</code>.</li>
       </ul>
     </div>
 
@@ -502,9 +790,9 @@ report2026.txt</code></pre>
           </ul>
         </li>
         <li>
-          Tuliskan perintah tersingkat untuk setiap perpindahan direktori berikut:
+          Tuliskan perintah tersingkat untuk setiap perpindahan direktori berikut <span class="verify-tag">[PERLU VERIFIKASI: Pada butir ketiga, soal sumber tidak menyebutkan nama pengguna aktif; jika pengguna yang login adalah user, perintah tersingkat sebenarnya adalah cd atau cd ~, bukan cd /home/user]</span>:
           <ul>
-            <li>Posisi saat ini di root (<code>/</code>). Pindah ke direktori <code>/etc/default/</code>.</li>
+            <li>Posisi saat ini di <em>root</em> (<code>/</code>). Pindah ke direktori <code>/etc/default/</code>.</li>
             <li>Posisi saat ini di <code>/home/user/Documents/</code>. Pindah ke direktori <code>/etc/</code>.</li>
             <li>Posisi saat ini di <code>/etc/systemd/system/</code>. Pindah ke direktori <code>/home/user/</code>.</li>
           </ul>
@@ -518,7 +806,7 @@ $ cd ..
 $ pwd</code></pre>
         </li>
         <li>
-          Perhatikan output <code>ls -lh</code> berikut (direktori diawali huruf <code>d</code> pada awal baris):
+          Perhatikan output <code>ls -lh</code> berikut (direktori diawali huruf <code>d</code> di awal baris):
           <pre><code class="language-output">drwxrwxrwx  5 eric eric  4.0K Apr 26  2011 China/
 -rwxrwxrwx  1 eric eric  1.5M Jul 18  2011 img_0066.jpg
 -rwxrwxrwx  1 eric eric   46K Jul 18  2011 scary.jpg
@@ -529,7 +817,7 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
           Jika Anda menjalankan perintah <code>ls -lrS</code>, file mana yang berada di urutan paling awal?
         </li>
         <li>
-          Anda perlu menemukan semua file konfigurasi berekstensi <code>.conf</code> di dalam direktori <code>/etc</code> beserta seluruh subdirektorinya menggunakan <code>find</code>. Bagaimana perintah yang tepat?
+          Anda perlu menemukan semua berkas konfigurasi berakhiran <code>.conf</code> di dalam direktori <code>/etc</code> dan seluruh subdirektorinya menggunakan <code>find</code>. Tuliskan perintah yang tepat.
         </li>
       </ol>
     </div>
@@ -539,7 +827,7 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Klasifikasi <em>absolute</em> vs <em>relative path</em> (patokannya: diawali <code>/</code> berarti <em>absolute</em>):
+            Klasifikasi <em>absolute</em> dan <em>relative path</em> (patokannya: diawali <code>/</code> berarti <em>absolute</em>):
             <table>
               <thead>
                 <tr>
@@ -557,7 +845,7 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
             </table>
           </li>
           <li>
-            Perintah tersingkat untuk tiap skenario:
+            Perintah tersingkat sesuai kunci jawaban LPI:
             <ul>
               <li>Dari <code>/</code> ke <code>/etc/default/</code>: <code>cd etc/default</code></li>
               <li>Dari <code>/home/user/Documents/</code> ke <code>/etc/</code>: <code>cd /etc</code></li>
@@ -565,10 +853,10 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
             </ul>
           </li>
           <li>
-            Output <code>pwd</code> terakhir adalah <strong><code>/etc/systemd</code></strong>. Penelusurannya: mulai dari <code>/etc/udev/rules.d</code>, perintah <code>cd ../../systemd/user</code> naik dua tingkat ke <code>/etc</code> lalu masuk ke <code>/etc/systemd/user</code>, dan <code>cd ..</code> naik satu tingkat menjadi <code>/etc/systemd</code>.
+            Output <code>pwd</code> terakhir adalah <strong><code>/etc/systemd</code></strong>. Dari <code>/etc/udev/rules.d</code>, perintah <code>cd ../../systemd/user</code> naik dua tingkat ke <code>/etc</code> lalu masuk ke <code>/etc/systemd/user</code>, dan <code>cd ..</code> naik satu tingkat ke <code>/etc/systemd</code>.
           </li>
           <li>
-            Opsi <code>-rS</code> mengurutkan dari ukuran terkecil ke terbesar. Ketiga direktori (<code>China/</code>, <code>Tokyo/</code>, <code>Wallpapers/</code>) sama-sama berukuran <code>4.0K</code> (paling kecil secara keseluruhan). Untuk kategori <strong>file</strong>, jawaban yang benar adalah <strong><code>scary.jpg</code></strong> (46K).
+            Opsi <code>-rS</code> mengurutkan dari ukuran terkecil ke terbesar. Ketiga direktori (<code>China/</code>, <code>Tokyo/</code>, <code>Wallpapers/</code>) berukuran <code>4.0K</code>. Sesuai kunci LPI, untuk kategori file jawabannya adalah <strong><code>scary.jpg</code></strong> (46K) <span class="verify-tag">[PERLU VERIFIKASI: Secara harfiah, baris paling awal keluaran ls -lrS adalah direktori berukuran 4.0K, sedangkan scary.jpg (46K) adalah file biasa pertama setelah direktori tersebut]</span>.
           </li>
           <li>
             Perintah <code>find</code> yang tepat:
@@ -589,7 +877,7 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
           Buat sebuah file yang namanya mengandung spasi, lalu tampilkan dengan perintah <code>ls</code>. Jelaskan mengapa <em>quoting</em> diperlukan.
         </li>
         <li>
-          Anda ingin menemukan semua file di direktori saat ini dan di bawahnya yang berukuran lebih besar dari 1 MiB. Perintah apa yang bisa dipakai?
+          Anda ingin menemukan semua file di direktori saat ini dan di bawahnya yang berukuran lebih besar dari 1 MiB. Perintah apa yang dapat dipakai?
         </li>
       </ol>
     </div>
@@ -599,10 +887,10 @@ drwxrwxrwx  2 eric eric  4.0K Jun  5  2016 Wallpapers/</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Perintah <code>ls -Rlh</code> menampilkan daftar seluruh file dan subdirektori secara rekursif dalam format panjang (<em>long list</em>) dengan ukuran file yang mudah dibaca manusia (<em>human-readable</em>). Perlu dicatat bahwa perintah ini tidak menghitung total ukuran isi dari masing-masing direktori.
+            Perintah <code>ls -Rlh</code> menampilkan seluruh file dan subdirektori secara rekursif dalam format panjang dengan ukuran <em>human-readable</em>. Perlu dicatat bahwa perintah ini tidak menghitung ukuran total isi masing-masing direktori.
           </li>
           <li>
-            Contoh praktik membuat dan menampilkan file bernama <code>my file.txt</code>:
+            Contoh praktik membuat dan menampilkan file <code>my file.txt</code>:
             <pre><code class="language-bash">$ touch "my file.txt"
 $ ls my file.txt</code></pre>
             <pre><code class="language-output">ls: cannot access 'my': No such file or directory
@@ -610,11 +898,11 @@ ls: cannot access 'file.txt': No such file or directory</code></pre>
             <pre><code class="language-bash">$ ls "my file.txt"</code></pre>
             <pre><code class="language-output">my file.txt</code></pre>
             <p>
-              Tanpa tanda kutip, <em>shell</em> memperlakukan spasi sebagai pemisah argumen sehingga <code>ls my file.txt</code> ditafsirkan sebagai dua argumen terpisah. Menggunakan tanda kutip memastikan seluruh nama file dibaca sebagai satu argumen utuh.
+              Tanpa tanda kutip, <em>shell</em> menganggap spasi sebagai pemisah argumen sehingga <code>ls my file.txt</code> ditafsirkan sebagai dua argumen. Tanda kutip memastikan nama file tersebut dibaca sebagai satu argumen utuh.
             </p>
           </li>
           <li>
-            Gunakan opsi <code>-type f</code> (khusus file biasa) dan <code>-size +1M</code> (lebih besar dari 1 MiB):
+            Gunakan opsi <code>-type f</code> (file biasa) dan <code>-size +1M</code> (lebih besar dari 1 MiB):
             <pre><code class="language-bash">$ find . -type f -size +1M</code></pre>
           </li>
         </ol>

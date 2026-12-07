@@ -17,49 +17,75 @@
     <h1>E.1. Remote Login, Transfer File &amp; Eskalasi Hak Akses</h1>
 
     <p>
-      Keamanan dasar di Linux bertumpu pada model kontrol akses tradisional Unix. Lewat model ini, sistem mengatur secara tegas bagaimana setiap pengguna dan grup berinteraksi dengan file, direktori, serta sumber daya sistem lainnya melalui hak akses (<em>permissions</em>) dan kepemilikan (<em>ownership</em>).
+      Keamanan dasar di Linux bertumpu pada model kontrol akses tradisional Unix. Sistem operasi menetapkan dan menegakkan hak akses (<em>permissions</em>) serta kepemilikan (<em>ownership</em>) secara eksplisit. Melalui model ini, administrator menentukan pengguna dan grup mana yang boleh membaca, menulis, atau menjalankan sumber daya tertentu.
     </p>
 
     <p>
-      Pada lingkungan Linux desktop modern, proses pengelolaan akun dan pemberian akses ke sesi grafis, perangkat audio, atau layanan lokal memang banyak diotomatisasi saat Anda login. Meski begitu, mekanisme di balik layar tetap berlandaskan aturan kontrol akses yang sama. Di sisi administrasi server, Anda juga perlu menguasai cara eskalasi hak akses secara aman serta akses jarak jauh (<em>remote login</em>) memakai SSH dan autentikasi berbasis kunci.
+      Pengelolaan server modern juga menuntut kemampuan mengakses mesin jarak jauh secara aman. Administrator memanfaatkan protokol jaringan terenkripsi untuk login dan menyalin berkas antarserver. Bab ini membahas struktur akun Linux, eskalasi hak akses terkontrol, serta akses jarak jauh berbasis kata sandi maupun kunci kriptografi.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 015.1)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 015.1)</h3>
       <ul>
-        <li>Membedakan akun <code>root</code>, akun pengguna standar (<em>standard users</em>), akun sistem (<em>system users</em>), dan akun layanan (<em>service users</em>).</li>
-        <li>Memahami cara menjalankan perintah dengan hak akses lebih tinggi (<em>privilege escalation</em>) memakai <code>sudo</code> dan <code>su</code>, beserta file <code>/etc/sudoers</code> dan <code>/etc/sudoers.d</code>.</li>
-        <li>Melakukan <em>remote login</em> dan eksekusi perintah jarak jauh secara aman dengan <code>ssh</code>, serta menyalin file antar sistem dengan <code>scp</code>.</li>
-        <li>Membuat pasangan kunci SSH menggunakan <code>ssh-keygen</code>, memasang kunci publik ke <code>~/.ssh/authorized_keys</code> memakai <code>ssh-copy-id</code>, dan menerapkan autentikasi berbasis kunci.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Membedakan atribut dan peran akun <code>root</code>, akun pengguna standar (<em>standard user</em>), akun sistem (<em>system account</em>), serta akun layanan (<em>service account</em>).</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menjalankan perintah berhak akses tinggi secara aman menggunakan <code>sudo</code> dan <code>su --login</code> sesuai prinsip hak akses minimum.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Melakukan login jarak jauh, eksekusi perintah jarak jauh dengan <code>ssh</code>, serta transfer berkas terenkripsi menggunakan <code>scp</code>.</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Merancang dan mengevaluasi keamanan autentikasi berbasis kunci SSH memakai <code>ssh-keygen</code>, <code>ssh-copy-id</code>, <em>passphrase</em>, dan <code>~/.ssh/authorized_keys</code>.</li>
       </ul>
     </div>
 
-    <h2>E.1.1. Mengenal Akun, UID, dan GID</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Mengapa Linux memisahkan identitas pengguna dan program lewat UID, GID, serta empat jenis akun.</li>
+        <li>Mengapa <code>sudo</code> lebih aman daripada <code>su</code> saat melakukan eskalasi hak akses sementara.</li>
+        <li>Bagaimana <code>ssh</code> dan <code>scp</code> melindungi sesi login serta penyalinan berkas melewati jaringan.</li>
+        <li>Bagaimana autentikasi kunci SSH memverifikasi identitas tanpa pernah mengirimkan kata sandi atau kunci privat.</li>
+        <li>Rangkuman poin kunci serta latihan terpandu dan latihan eksplorasi LPI.</li>
+      </ol>
+    </div>
+
+    <h2>E.1.1. Mengapa Linux Memisahkan Identitas lewat UID, GID, dan Empat Jenis Akun</h2>
 
     <p>
-      Setiap pengguna di sistem Linux memiliki akun tersendiri. Akun tersebut menyimpan informasi login—seperti <em>username</em> dan <em>password</em>—sekaligus menentukan batas wilayah kerja (<em>boundaries</em>): file mana saja yang boleh diakses serta tindakan apa yang diizinkan pada sistem.
+      Bayangkan satu server Linux yang dipakai bersama oleh lima mahasiswa dan tiga aplikasi latar belakang sekaligus. Tanpa pembatas identitas, kesalahan satu pengguna atau celah pada satu aplikasi dapat merusak data milik semua pihak. Oleh karena itu, Linux memberi setiap pengguna sebuah akun tersendiri.
     </p>
 
     <p>
-      Di level sistem, akun tidak dikenali dari teks namanya semata, melainkan dari penanda numerik berupa <strong>UID</strong> (<em>User Identifier</em>) dan <strong>GID</strong> (<em>Group Identifier</em>). Pada implementasi Unix generasi awal, nilai UID dan GID terbatas pada bilangan bulat 16-bit (rentang <code>0</code> sampai <code>65535</code>). Sistem Linux modern kini sudah mendukung UID dan GID 64-bit. Penomoran user dan group berjalan secara terpisah (independen), sehingga angka yang sama bisa dipakai sebagai UID sebuah akun sekaligus GID sebuah grup.
+      Sebuah akun bekerja seperti kartu identitas yang mendefinisikan kredensial masuk sekaligus batas wilayah kerja (<em>boundaries</em>). Kredensial tersebut mencakup nama pengguna (<em>username</em>) dan kata sandi (<em>password</em>). Batas wilayah menentukan berkas apa saja yang boleh diakses serta tindakan apa yang diizinkan oleh sistem.
     </p>
 
     <p>
-      Setiap pengguna hanya memiliki satu UID, tetapi dapat bergabung ke banyak grup—misalnya satu grup untuk departemen dan grup lain untuk proyek tertentu. Dari semua grup tersebut, setiap akun pasti memiliki satu grup utama yang disebut <strong><em>primary GID</em></strong>. Banyak distribusi Linux menerapkan skema <em>user private group</em> secara bawaan: saat akun baru bernama <code>alice</code> dibuat, sistem sekaligus membuatkan grup utama bernama <code>alice</code> (GID-nya kerap disamakan dengan UID) yang awalnya belum memiliki anggota lain. Namun, pendekatan ini tidak selalu seragam; beberapa distribusi menempatkan akun baru ke dalam satu grup utama bersama seperti <code>users</code> yang lazimnya memakai GID <code>100</code>.
+      Secara formal, kernel Linux mengenali akun bukan dari teks namanya, melainkan dari angka identitas unik. Penanda numerik tersebut adalah <strong>UID</strong> (<em>User Identifier</em>) untuk pengguna dan <strong>GID</strong> (<em>Group Identifier</em>) untuk grup. Penomoran pengguna dan grup berjalan terpisah, sehingga satu bilangan dapat menjadi UID sekaligus GID secara bersamaan.
     </p>
 
-    <h2>E.1.2. Jenis-Jenis Akun di Linux</h2>
+    <p>
+      Setiap pengguna hanya memiliki satu UID, tetapi dapat bergabung ke banyak grup sesuai departemen atau proyek. Dari semua grup tersebut, setiap akun wajib memiliki satu grup utama atau <strong><em>primary GID</em></strong>. Banyak distribusi Linux memakai skema <em>user private group</em> secara bawaan.
+    </p>
 
     <p>
-      Selain akun yang dipakai manusia untuk login sehari-hari, Linux juga menyediakan akun khusus bagi sistem operasi maupun aplikasi yang berjalan di latar belakang. Memahami perbedaannya akan sangat membantu saat Anda membaca daftar akun di server.
+      Dalam skema <em>user private group</em>, pembuatan akun baru <code>alice</code> otomatis menghasilkan grup utama bernama <code>alice</code>. Nomor GID grup tersebut sering disamakan dengan UID milik <code>alice</code> dan awalnya belum memiliki anggota lain. Namun, beberapa distribusi lain menempatkan akun baru ke grup utama bersama seperti <code>users</code> yang lazimnya memakai GID <code>100</code>.
+    </p>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi — Penomoran UID dan GID</p>
+      <p>
+        Banyak orang mengira angka UID dan GID berasal dari satu daftar penomoran yang sama sehingga tidak boleh bernilai kembar. Padahal angka yang sama sah dipakai sebagai UID sekaligus GID, karena Linux menomori daftar pengguna dan daftar grup secara independen.
+      </p>
+    </div>
+
+    <h3>Empat Kategori Akun di Sistem Linux</h3>
+
+    <p>
+      Selain akun milik manusia, Linux menyediakan akun khusus bagi sistem operasi dan aplikasi latar belakang. Pembagian ini memastikan setiap proses berjalan dengan wewenang seminimal mungkin. Tabel berikut merangkum empat jenis akun utama beserta atribut pembedanya.
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Tipe Akun</th>
-          <th>Rentang UID / GID Umum</th>
-          <th>Home Directory</th>
+          <th>Rentang UID / GID</th>
+          <th>Direktori Home</th>
           <th>Login Shell</th>
           <th>Peran Utama</th>
         </tr>
@@ -68,69 +94,95 @@
         <tr>
           <td><strong>Superuser (<code>root</code>)</strong></td>
           <td>Selalu <code>0</code> (UID <code>0</code>, GID <code>0</code>)</td>
-          <td><code>/root</code> (hanya bisa diakses <code>root</code>)</td>
+          <td><code>/root</code> (hanya dapat diakses <code>root</code>)</td>
           <td>Ada (mis. <code>/bin/bash</code>)</td>
           <td>Administrator sistem dengan kendali penuh tanpa batas atas seluruh sistem dan akun lain.</td>
         </tr>
         <tr>
           <td><strong>Standard User Account</strong></td>
-          <td>Mulai dari <code>1000</code> (sistem lama mulai <code>500</code>)</td>
-          <td>Umumnya di bawah <code>/home/&lt;user&gt;</code></td>
-          <td>Ada (umumnya <code>/bin/bash</code>)</td>
-          <td>Akun milik pengguna manusia untuk login dan bekerja sehari-hari.</td>
+          <td>Mulai <code>1000</code> (sistem lama mulai <code>500</code>)</td>
+          <td>Umumnya subdirektori di bawah <code>/home</code></td>
+          <td>Ada (bawaan umumnya <code>/bin/bash</code>)</td>
+          <td>Akun pengguna manusia untuk masuk dan bekerja sehari-hari.</td>
         </tr>
         <tr>
           <td><strong>System Account</strong></td>
           <td><code>1–99</code> (&lt; 100) atau <code>500–999</code></td>
           <td>Tidak ada, atau di luar <code>/home</code></td>
           <td>Tidak ada (umumnya <code>/usr/sbin/nologin</code>)</td>
-          <td>Menjalankan fasilitas, program, dan layanan OS tanpa memakai hak <code>root</code>; umumnya dibuat saat instalasi OS/paket atau saat boot.</td>
+          <td>Menjalankan fasilitas dan layanan sistem operasi tanpa hak <code>root</code>; dibuat saat instalasi atau <em>boot</em>.</td>
         </tr>
         <tr>
           <td><strong>Service Account</strong></td>
-          <td><code>&gt; 1000</code> (bukan akun manusia biasa; sebagian distro masih memakai &lt; 100)</td>
-          <td>Tidak ada, atau di luar <code>/home</code> (mis. <code>/var/www/html/</code>)</td>
+          <td><code>&gt; 1000</code> (bukan akun standar manusia)</td>
+          <td>Tidak ada, atau di luar <code>/home</code></td>
           <td>Tidak ada (umumnya <code>/usr/sbin/nologin</code>)</td>
-          <td>Dibuat saat layanan tambahan diinstal dan dikonfigurasi agar prosesnya tidak berjalan sebagai <code>root</code>.</td>
+          <td>Menjalankan layanan tambahan yang dipasang dan dikonfigurasi agar terpisah dari hak <code>root</code>.</td>
         </tr>
       </tbody>
     </table>
 
-    <div class="callout info">
-      <p class="callout-title">Catatan Istilah: Standard User vs System &amp; Service Account</p>
-      <p>
-        Secara teknis, semua akun selain <code>root</code> adalah akun reguler. Namun, dalam pembahasan administrasi Linux sehari-hari (termasuk bab ini), istilah <em>user account</em> merujuk khusus pada akun pengguna standar milik manusia. Sementara itu, banyak dokumentasi kerap menyamakan istilah <em>system account</em> dan <em>service account</em>. Contoh menariknya ada pada Fedora dan Red Hat: akun web server Apache memiliki UID dan GID <code>48</code> dengan <em>home directory</em> di <code>/usr/share/httpd</code> atau <code>/var/www/html/</code>—meski dibuat untuk layanan, UID di bawah 100 membuatnya tergolong <em>system account</em> juga.
-      </p>
+    <p>
+      Perbedaan rentang UID antara akun sistem dan akun layanan pada sumber acuan memerlukan catatan kritis. <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI menetapkan rentang system account 1–99 atau 500–999 serta service account &gt;1000, sehingga rentang 100–499 tidak dijelaskan dan rentang &gt;1000 bertumpuk dengan standard user]</span> Secara teknis, semua akun selain <code>root</code> adalah akun reguler, tetapi bab ini memakai istilah <em>user account</em> khusus bagi akun pengguna standar.
+    </p>
+
+    <p>
+      Ketiadaan <em>login shell</em> yang valid pada akun sistem dan akun layanan merupakan langkah keamanan penting. Pengaturan shell ke <code>/usr/sbin/nologin</code> mencegah siapa pun membuka sesi shell interaktif memakai akun layanan. Proses milik akun sistem biasanya dipisahkan (<em>forked</em>) ke lingkungannya sendiri dengan hak akses sangat terbatas atau tanpa hak tambahan.
+    </p>
+
+    <p>
+      Sebagian besar akun pengguna standar memiliki direktori <em>home</em> yang terdefinisi di bawah <code>/home</code>. Direktori <em>home</em> lazimnya menjadi satu-satunya lokasi dengan jaminan hak tulis (<em>write access</em>) bagi pengguna, selain area berkas sementara. Demi keamanan, akun tertentu dapat sengaja dikonfigurasi tanpa hak tulis bahkan pada direktori <em>home</em> miliknya sendiri.
+    </p>
+
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
+      <ul>
+        <li><strong>Evolusi ukuran UID/GID:</strong> Implementasi Unix awal membatasi UID dan GID pada bilangan bulat 16-bit (<code>0</code> sampai <code>65535</code>), sedangkan sistem Linux modern mendukung UID dan GID 64-bit.</li>
+        <li><strong>Desktop modern:</strong> Lingkungan desktop Linux modern sering mengotomatisasi pemberian akses sesi grafis, perangkat audio, dan layanan lokal saat login, namun tetap memakai mekanisme kontrol akses dasar yang sama.</li>
+        <li><strong>Pengecualian distro:</strong> Banyak dokumentasi menyamakan istilah akun sistem dan akun layanan. Pada Fedora dan Red Hat, akun server web Apache memakai UID dan GID <code>48</code> (di bawah <code>100</code>) dengan direktori <em>home</em> di <code>/usr/share/httpd</code> atau <code>/var/www/html/</code>.</li>
+        <li><strong>Pilihan shell lain:</strong> Meskipun <em>Bourne Again Shell</em> (<code>/bin/bash</code>) adalah shell bawaan pada sebagian besar distro, sistem juga dapat menyediakan C shell (<code>csh</code>), Korn shell (<code>ksh</code>), atau Z shell (<code>zsh</code>).</li>
+      </ul>
     </div>
 
-    <p>
-      Proses yang berjalan di bawah <em>system account</em> biasanya dipisahkan (<em>forked</em>) ke lingkungan eksekusinya sendiri oleh pengelola sistem. Akun-akun non-manusia ini umumnya hanya diberi hak akses sangat terbatas—bahkan sering kali tanpa hak akses tambahan sama sekali—sehingga risiko kerusakan bisa ditekan apabila layanan tersebut mengalami celah keamanan.
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.1.1</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa akun sistem dan akun layanan umumnya diberi nilai shell <code>/usr/sbin/nologin</code>?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Apa risiko keamanan jika sebuah aplikasi server dijalankan memakai akun <code>root</code> alih-alih akun layanan khusus?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Nilai <code>/usr/sbin/nologin</code> adalah shell tidak valid sehingga tidak seorang pun dapat memakai akun tersebut untuk membuka sesi shell interaktif.</li>
+            <li>Akun <code>root</code> (UID <code>0</code>) memiliki kendali penuh atas seluruh sistem; jika aplikasi mengalami celah keamanan, penyerang dapat menguasai seluruh mesin, bukan terbatas pada ruang layanan saja.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Pemisahan akun standar dari <code>root</code> melindungi sistem dalam pemakaian harian, tetapi memunculkan pertanyaan baru: bagaimana pengguna biasa menjalankan tugas administratif secara aman?
     </p>
 
-    <h3>Login Shell dan Home Directory</h3>
+    <h2>E.1.2. Mengapa <code>sudo</code> Lebih Aman daripada <code>su</code> untuk Eskalasi Hak Akses</h2>
 
     <p>
-      Alasan utama <em>system account</em> dan <em>service account</em> tidak diberi <em>login shell</em> yang valid—melainkan diisi <code>/usr/sbin/nologin</code>—adalah keamanan. Tanpa shell yang valid di atribut akunnya, tidak seorang pun dapat memakai akun layanan tersebut untuk membuka sesi shell interaktif. Untuk akun pengguna standar, shell bawaan di sebagian besar distribusi Linux adalah <strong>Bash</strong> (<em>Bourne Again Shell</em>, <code>/bin/bash</code>), meskipun shell lain seperti C shell (<code>csh</code>), Korn shell (<code>ksh</code>), atau Z shell (<code>zsh</code>) juga bisa tersedia.
+      Suatu saat, pengguna <code>emma</code> ingin membaca nomor seri papan induk (<em>system board</em>) komputernya lewat terminal. Ketika ia menjalankan perintah <code>cat</code>, sistem langsung menolak dengan pesan <code>Permission denied</code>. Penolakan ini bukan kesalahan sistem, melainkan perlindungan akses terhadap data sensitif.
     </p>
 
     <p>
-      Terkait <em>home directory</em>, direktori inilah yang biasanya menjadi satu-satunya tempat di mana akun pengguna memiliki jaminan hak tulis (<em>write access</em>), di luar beberapa area khusus seperti direktori file sementara. Meski demikian, demi alasan keamanan, ada pula akun tertentu yang sengaja dikonfigurasi tanpa hak tulis bahkan pada <em>home directory</em>-nya sendiri.
-    </p>
-
-    <h2>E.1.3. Berpindah User dan Eskalasi Hak Akses (<code>su</code> &amp; <code>sudo</code>)</h2>
-
-    <p>
-      Linux menerapkan <strong><em>principle of least privilege</em></strong> (prinsip hak akses minimum). Artinya, setiap pengguna dan program seharusnya beroperasi hanya dengan izin seperlunya untuk menuntaskan tugas rutin. Prinsip ini melindungi sistem dari ketidaksengajaan sekaligus membatasi dampak apabila muncul <em>bug</em> aplikasi atau aktivitas berbahaya.
+      Linux menerapkan <strong><em>principle of least privilege</em></strong> (prinsip hak akses minimum). Pengguna dan program normalnya beroperasi hanya dengan izin seperlunya untuk pekerjaan rutin. Prinsip ini mencegah perubahan sistem tak disengaja sekaligus membatasi dampak cacat perangkat lunak (<em>bug</em>) atau tindakan berbahaya.
     </p>
 
     <p>
-      Meski demikian, pekerjaan administratif tertentu tetap memerlukan hak akses lebih tinggi—seperti memasang paket aplikasi, mengubah file konfigurasi sistem, mengelola akun pengguna, atau memulai dan menghentikan layanan. Untuk keperluan tersebut, Linux menyediakan mekanisme <strong><em>privilege escalation</em></strong> sementara melalui perintah <code>su</code> dan <code>sudo</code>.
+      Meski demikian, pekerjaan seperti memasang perangkat lunak, mengubah konfigurasi sistem, mengelola akun, atau memulai layanan memerlukan hak akses lebih tinggi. Linux menyediakan mekanisme <strong><em>privilege escalation</em></strong> (eskalasi hak akses) sementara untuk kebutuhan tersebut. Dua perintah utama yang dipakai adalah <code>su</code> dan <code>sudo</code>.
     </p>
 
-    <h3>Berpindah Akun dengan <code>su</code></h3>
+    <h3>Berpindah Akun Penuh dengan <code>su</code></h3>
 
     <p>
-      Perintah <code>su</code> digunakan untuk berpindah ke akun lain. Jika dijalankan tanpa menyebutkan nama user, <code>su</code> akan mencoba berpindah ke akun <code>root</code>. Perlu diingat, <code>su</code> meminta <strong>password milik akun target</strong> (bukan password akun yang sedang Anda pakai saat ini):
+      Perintah <code>su</code> memungkinkan pengguna berpindah menjadi akun lain di dalam sesi terminal. Jika dijalankan tanpa nama pengguna, <code>su</code> otomatis mencoba berpindah ke akun <code>root</code>. Perintah ini meminta <strong>kata sandi milik akun tujuan</strong>, bukan kata sandi akun yang sedang aktif.
     </p>
 
     <pre><code class="language-output">$ su -
@@ -138,11 +190,11 @@ Password:
 #</code></pre>
 
     <p>
-      Opsi <code>-</code> merupakan bentuk singkat dari <code>--login</code>. Opsi ini sangat dianjurkan karena membuka <em>login shell</em> yang bersih bagi akun target: variabel lingkungan, pengaturan shell, profil konfigurasi, dan direktori kerja akan disesuaikan sepenuhnya dengan milik akun tujuan.
+      Opsi <code>-</code> merupakan bentuk singkat dari <code>--login</code>. Opsi ini sangat dianjurkan karena membuka <em>login shell</em> yang bersih bagi akun target. Lingkungan kerja, pengaturan shell, profil konfigurasi, serta direktori aktif akan berubah sepenuhnya mengikuti milik akun target.
     </p>
 
     <p>
-      Bandingkan perbedaannya saat pengguna <code>carol</code> menjalankan <code>su</code> tanpa opsi <code>--login</code>:
+      Bandingkan perilaku <code>su</code> tanpa opsi <code>--login</code> saat dijalankan oleh pengguna <code>carol</code> berikut ini. Direktori kerjanya tetap tertinggal di folder milik <code>carol</code> meskipun sesi sudah beralih ke <code>root</code>.
     </p>
 
     <pre><code class="language-output">$ pwd
@@ -155,7 +207,7 @@ Password:
 /root</code></pre>
 
     <p>
-      Terlihat bahwa sesi memang berpindah ke <code>root</code>, tetapi direktori kerjanya masih tertinggal di <code>/home/carol/projects</code>. Sekarang bandingkan dengan memakai <code>su --login</code>:
+      Sekarang amati perbedaannya ketika <code>carol</code> menambahkan opsi <code>--login</code>. Sesi <code>root</code> langsung memuat direktori <code>/root</code> secara bersih tanpa mencampur lingkungan akun sebelumnya.
     </p>
 
     <pre><code class="language-output">$ pwd
@@ -168,24 +220,24 @@ Password:
 /root</code></pre>
 
     <p>
-      Perhatikan juga tanda akhir pada <em>prompt</em> terminal. Simbol dolar (<code>$</code>) menandakan shell pengguna biasa tanpa hak superuser, sedangkan tanda pagar (<code>#</code>) menandakan shell <code>root</code>. Konvensi ini dipahami secara universal di dunia Linux dan sangat disarankan untuk tidak pernah diubah.
+      Perhatikan perubahan tanda akhir pada <em>prompt</em> terminal dari <code>$</code> menjadi <code>#</code>. Tanda dolar (<code>$</code>) menandakan shell pengguna biasa tanpa hak superuser, sedangkan tanda pagar (<code>#</code>) menandakan shell <code>root</code>. Standar universal ini sangat disarankan untuk tidak pernah diubah agar administrator selalu sadar sedang berada di mode superuser.
     </p>
 
     <p>
-      Walaupun praktis, penggunaan <code>su</code> untuk berpindah ke <code>root</code> menyimpan kelemahan besar dari sisi keamanan karena mengharuskan password <code>root</code> dibagikan. Jika sesi akun pengguna biasa kebetulan disusupi penyerang, password <code>root</code> yang diketikkan bisa ikut terekam atau dicuri—dan otomatis memberi kendali penuh atas seluruh mesin.
+      Penggunaan <code>su</code> untuk berpindah ke <code>root</code> menyimpan kelemahan keamanan besar karena mengharuskan kata sandi <code>root</code> dibagikan. Apabila sesi pengguna biasa ternyata telah disusupi penyerang, kata sandi <code>root</code> yang diketik dapat terekam. Kebocoran tersebut langsung memberi penyerang kendali penuh atas seluruh mesin.
     </p>
 
-    <h3>Menjalankan Perintah Terkontrol dengan <code>sudo</code></h3>
+    <h3>Menjalankan Satu Perintah Terotorisasi dengan <code>sudo</code></h3>
 
     <p>
-      Karena kelemahan tersebut, sistem Linux modern jauh lebih menganjurkan penggunaan <code>sudo</code> dibanding <code>su</code>. Perintah <code>sudo</code> memungkinkan pengguna yang diizinkan untuk menjalankan <strong>satu perintah tertentu</strong> dengan hak akses tinggi tanpa perlu masuk ke sesi <code>root</code> secara penuh. Berbeda dengan <code>su</code>, <code>sudo</code> meminta <strong>password milik pengguna yang sedang aktif</strong>:
+      Sistem Linux modern menganjurkan penggunaan <code>sudo</code> dibandingkan <code>su</code>. Perintah <code>sudo</code> memungkinkan pengguna yang diizinkan menjalankan <strong>satu perintah tertentu</strong> dengan hak tinggi tanpa membuka sesi <code>root</code> penuh. Berbeda dari <code>su</code>, perintah <code>sudo</code> meminta <strong>kata sandi milik pengguna yang sedang aktif</strong>.
     </p>
 
     <pre><code class="language-output">$ sudo systemctl restart ssh
 [sudo] password for carol:</code></pre>
 
     <p>
-      Berikut contoh lain saat pengguna <code>emma</code> mencoba membaca nomor seri papan induk (<em>system board</em>) yang tergolong informasi terbatas:
+      Perhatikan kembali kasus <code>emma</code> saat membaca nomor seri papan induk komputernya. Setelah menambahkan <code>sudo</code> dan memasukkan kata sandinya sendiri, sistem memeriksa otorisasi lalu menjalankan perintah tersebut.
     </p>
 
     <pre><code class="language-output">$ cat /sys/devices/virtual/dmi/id/board_serial
@@ -195,51 +247,129 @@ $ sudo cat /sys/devices/virtual/dmi/id/board_serial
 [sudo] password for emma:
 /6789ABC/</code></pre>
 
-    <p>
-      Ketika <code>emma</code> mengetikkan password-nya sendiri, sistem memeriksa apakah akun tersebut diberi otorisasi pada file konfigurasi <code>/etc/sudoers</code> untuk menjalankan perintah beserta opsi yang dimaksud. Meski <code>sudo</code> secara teknis juga bisa dipakai berpindah ke user lain, praktik tersebut kurang baik; pengguna semestinya tetap login melalui terminal, konsol fisik, atau koneksi jaringan dengan akunnya sendiri.
-    </p>
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 265" role="img" aria-label="Diagram perbandingan alur eskalasi hak akses antara su --login dan sudo">
+        <defs>
+          <marker id="e1-arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-red)" />
+          </marker>
+          <marker id="e1-arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="265" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="26" fill="var(--text-heading)" font-size="13" font-weight="600">PERBANDINGAN ALUR ESKALASI HAK AKSES: su --login VS sudo</text>
 
-    <div class="callout tip">
-      <p class="callout-title">Masa Berlaku Autentikasi sudo</p>
+        <!-- Left panel: su -->
+        <rect x="20" y="42" width="330" height="205" rx="5" fill="var(--bg-surface)" stroke="var(--col-red)" stroke-width="1.2" />
+        <text x="36" y="64" fill="var(--col-red)" font-size="12" font-weight="600">JALUR 1: su --login (Sesi Root Penuh)</text>
+
+        <rect x="38" y="78" width="294" height="34" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="50" y="99" fill="var(--text-primary)" font-size="11">$ su --login (atau su -)</text>
+
+        <line x1="185" y1="112" x2="185" y2="132" stroke="var(--col-red)" stroke-width="1.5" marker-end="url(#e1-arr-red)" />
+
+        <rect x="38" y="134" width="294" height="38" rx="4" fill="var(--bg-editor)" stroke="var(--col-yellow)" />
+        <text x="50" y="150" fill="var(--col-yellow)" font-size="11">Autentikasi: Password akun TARGET (root)</text>
+        <text x="50" y="165" fill="var(--text-muted)" font-size="10">Risiko: password root harus dibagikan</text>
+
+        <line x1="185" y1="172" x2="185" y2="192" stroke="var(--col-red)" stroke-width="1.5" marker-end="url(#e1-arr-red)" />
+
+        <rect x="38" y="194" width="294" height="40" rx="4" fill="var(--bg-editor)" stroke="var(--col-red)" />
+        <text x="50" y="211" fill="var(--text-heading)" font-size="11">Hasil: Shell root penuh (prompt #)</text>
+        <text x="50" y="226" fill="var(--text-muted)" font-size="10">Semua perintah berjalan sebagai root</text>
+
+        <!-- Right panel: sudo -->
+        <rect x="370" y="42" width="330" height="205" rx="5" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="386" y="64" fill="var(--col-green)" font-size="12" font-weight="600">JALUR 2: sudo (Terkontrol &amp; Dianjurkan)</text>
+
+        <rect x="388" y="78" width="294" height="34" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="400" y="99" fill="var(--text-primary)" font-size="11">$ sudo systemctl restart ssh</text>
+
+        <line x1="535" y1="112" x2="535" y2="132" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e1-arr-green)" />
+
+        <rect x="388" y="134" width="294" height="38" rx="4" fill="var(--bg-editor)" stroke="var(--accent)" />
+        <text x="400" y="150" fill="var(--accent)" font-size="11">Autentikasi: Password USER AKTIF + Cek</text>
+        <text x="400" y="165" fill="var(--text-muted)" font-size="10">Aturan: /etc/sudoers &amp; /etc/sudoers.d</text>
+
+        <line x1="535" y1="172" x2="535" y2="192" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#e1-arr-green)" />
+
+        <rect x="388" y="194" width="294" height="40" rx="4" fill="var(--bg-editor)" stroke="var(--col-green)" />
+        <text x="400" y="211" fill="var(--text-heading)" font-size="11">Hasil: Eksekusi 1 perintah berizin</text>
+        <text x="400" y="226" fill="var(--text-muted)" font-size="10">Prompt segera kembali ke user biasa ($)</text>
+      </svg>
+      <figcaption><strong>Gambar E.1.1.</strong> Perbedaan mekanisme autentikasi dan ruang lingkup hak akses antara <code>su --login</code> dan <code>sudo</code>.</figcaption>
+    </figure>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi — Kata Sandi pada sudo</p>
       <p>
-        Secara bawaan, setelah satu perintah <code>sudo</code> berhasil diautentikasi, perintah <code>sudo</code> berikutnya dalam rentang waktu singkat tidak akan menanyakan password lagi. Durasi jeda ini dapat disesuaikan oleh administrator sistem.
+        Banyak orang mengira perintah <code>sudo</code> meminta kata sandi akun <code>root</code> sama seperti <code>su</code>. Padahal <code>sudo</code> meminta kata sandi pengguna yang sedang aktif, karena sistem perlu memverifikasi identitas pemanggil sebelum mengecek izinnya di <code>/etc/sudoers</code>.
       </p>
     </div>
 
     <p>
-      Aturan siapa saja yang boleh menggunakan <code>sudo</code> dan perintah apa yang diizinkan dikelola pada dua lokasi yang aksesnya dibatasi khusus untuk <code>root</code>:
+      Secara teknis, <code>sudo</code> juga dapat dipakai berpindah ke pengguna lain, namun praktik tersebut tidak dianjurkan. Setiap pengguna semestinya masuk menggunakan akunnya sendiri lewat konsol fisik, terminal, atau jaringan. Aturan otorisasi <code>sudo</code> tersimpan pada dua lokasi yang aksesnya dibatasi khusus bagi <code>root</code>:
     </p>
 
     <ul>
-      <li><code>/etc/sudoers</code> — file utama yang mengatur siapa saja yang diizinkan memakai <code>sudo</code> beserta ruang lingkup haknya.</li>
-      <li><code>/etc/sudoers.d</code> — direktori berisi file konfigurasi tambahan yang melengkapi aturan pada <code>/etc/sudoers</code>.</li>
+      <li><code>/etc/sudoers</code> — berkas utama yang menentukan siapa boleh memakai <code>sudo</code> serta perintah apa yang diizinkan.</li>
+      <li><code>/etc/sudoers.d</code> — direktori berisi berkas tambahan yang melengkapi aturan pada <code>/etc/sudoers</code>.</li>
     </ul>
 
-    <div class="callout warning">
-      <p class="callout-title">Jangan Pernah Mengedit /etc/sudoers Secara Langsung</p>
+    <div class="callout tip">
+      <p class="callout-title">Jeda Autentikasi Singkat pada sudo</p>
       <p>
-        Walaupun <code>/etc/sudoers</code> berbentuk file teks biasa, jangan pernah membukanya langsung dengan editor biasa seperti <code>nano</code> atau <code>vim</code>. Selalu gunakan utilitas <code>visudo</code> setiap kali perlu melakukan perubahan agar sintaksnya divalidasi sebelum disimpan.
+        Secara bawaan, perintah <code>sudo</code> pertama yang berhasil diautentikasi akan mengesahkan perintah <code>sudo</code> berikutnya dalam rentang waktu singkat. Administrator sistem dapat menyesuaikan durasi jeda tersebut sesuai kebijakan keamanan.
       </p>
     </div>
 
-    <h2>E.1.4. Remote Login dan Transfer File dengan SSH &amp; <code>scp</code></h2>
+    <div class="callout warning">
+      <p class="callout-title">Selalu Gunakan visudo untuk Mengubah /etc/sudoers</p>
+      <p>
+        Meskipun <code>/etc/sudoers</code> berbentuk berkas teks biasa, jangan pernah mengeditnya secara langsung dengan editor biasa. Selalu gunakan utilitas <code>visudo</code> setiap kali perlu mengubah isi berkas tersebut agar terhindar dari kesalahan konfigurasi.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.1.2</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan hasil lingkungan kerja antara menjalankan <code>su</code> tanpa opsi dengan <code>su --login</code>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengapa administrator harus memakai utilitas <code>visudo</code> alih-alih membuka <code>/etc/sudoers</code> secara langsung?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Perintah <code>su</code> tanpa opsi tetap meninggalkan direktori kerja dan sebagian pengaturan akun lama, sedangkan <code>su --login</code> membuka <em>login shell</em> bersih milik akun target.</li>
+            <li>Berkas <code>/etc/sudoers</code> sangat sensitif bagi keamanan eskalasi hak akses, sehingga perubahan harus dilakukan melalui <code>visudo</code> dan tidak boleh diedit langsung.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Pengelolaan hak akses lokal sudah jelas, tetapi sebagian besar server produksi berada jauh di ruang server atau lingkungan cloud sehingga memerlukan akses jaringan yang aman.
+    </p>
+
+    <h2>E.1.3. Bagaimana <code>ssh</code> dan <code>scp</code> Mengamankan Akses dan Transfer Berkas Jarak Jauh</h2>
 
     <p>
-      <strong>SSH</strong> (<em>Secure Shell</em>) adalah protokol jaringan yang digunakan untuk mengakses dan mengelola komputer jarak jauh secara aman. Seluruh lalu lintas data—mulai dari perintah yang Anda ketik, password, hingga file yang dikirim—dienkripsi selama perjalanan melewati jaringan. Dalam pekerjaan nyata, SSH beserta utilitas pendampingnya seperti <code>scp</code> dipakai hampir setiap hari untuk mengelola server di lingkungan <em>cloud</em> maupun <em>data center</em>.
+      Administrator sistem jarang duduk langsung di depan monitor server fisik, terutama pada lingkungan <em>cloud</em>. Mereka perlu mengirim perintah, mengetik kata sandi, dan memindahkan berkas melewati jaringan bersama. Jika lalu lintas jaringan dikirim secara terbuka, pihak lain di jaringan yang sama dapat menyadapnya.
     </p>
 
     <p>
-      SSH mendukung beberapa metode autentikasi. Dua metode yang paling lazim adalah autentikasi memakai <em>username</em> dan <em>password</em>, serta <strong><em>public key authentication</em> (PKA)</strong>. Pada PKA, pengguna memiliki sepasang kunci kriptografi: <strong><em>private key</em></strong> yang tetap disimpan rahasia di mesin lokal, dan <strong><em>public key</em></strong> yang disalin ke server remote (umumnya di dalam file <code>~/.ssh/authorized_keys</code>). Saat koneksi berlangsung, identitas pengguna diverifikasi tanpa pernah mengirimkan <em>private key</em> melalui jaringan.
+      Untuk mengatasi masalah tersebut, Linux mengandalkan <strong>SSH</strong> (<em>Secure Shell</em>). SSH adalah protokol jaringan yang menyediakan saluran komunikasi terenkripsi untuk mengakses dan mengelola komputer jarak jauh secara aman. Seluruh perintah, kata sandi, dan berkas dilindungi enkripsi selama berpindah melalui jaringan.
     </p>
 
     <p>
-      Sintaks dasar untuk membuka sesi remote dengan <code>ssh</code> adalah sebagai berikut:
+      Sintaks dasar perintah <code>ssh</code> menyebutkan nama akun tujuan diikuti tanda <code>@</code> dan alamat host remote. Setelah autentikasi berhasil, terminal menampilkan shell milik mesin remote sehingga Anda bekerja seolah berada di depan komputer tersebut.
     </p>
 
     <pre><code class="language-bash">$ ssh &lt;username&gt;@&lt;remote_host&gt;</code></pre>
 
     <p>
-      Saat Anda baru pertama kali terhubung ke sebuah server, SSH akan menampilkan sidik jari kunci host (<em>host key fingerprint</em>) dan meminta konfirmasi:
+      Pada koneksi pertama ke sebuah host, klien SSH belum mengenal identitas kriptografis server tersebut. Sistem menampilkan sidik jari kunci host (<em>host key fingerprint</em>) dan meminta konfirmasi pengguna sebelum melanjutkan. Langkah verifikasi ini memastikan Anda terhubung ke server yang benar dan membantu melindungi koneksi dari jenis serangan penyadapan tertentu.
     </p>
 
     <pre><code class="language-output">$ ssh emma@192.168.0.10
@@ -249,52 +379,187 @@ This key is not known by any other names.
 Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre>
 
     <p>
-      Peringatan ini membantu memastikan Anda benar-benar terhubung ke server yang dituju sekaligus melindungi koneksi dari jenis serangan penyadapan tertentu. Setelah Anda menyetujui dan berhasil login, terminal akan menampilkan shell milik mesin remote sehingga Anda bisa bekerja seolah duduk langsung di depan mesin tersebut.
+      Server SSH secara bawaan mendengarkan koneksi pada port <strong>22</strong>. Jika server berjalan pada port nonstandar, tentukan nomor port memakai opsi <code>-p</code>. Anda juga dapat menjalankan satu perintah tunggal di server remote tanpa membuka sesi shell interaktif.
     </p>
 
-    <p>
-      Secara bawaan, SSH berjalan pada port <strong>22</strong>. Apabila server SSH menggunakan port lain, tentukan nomor port memakai opsi <code>-p</code>:
-    </p>
+    <pre><code class="language-bash"># Terhubung ke server SSH pada port khusus 2222
+$ ssh -p 2222 emma@192.168.0.10
 
-    <pre><code class="language-bash">$ ssh -p 2222 emma@192.168.0.10</code></pre>
+# Menjalankan satu perintah jarak jauh tanpa membuka shell interaktif
+$ ssh emma@192.168.0.10 "ls -l /var/log"</code></pre>
 
-    <p>
-      Anda juga bisa menjalankan satu perintah tunggal di server remote tanpa perlu membuka sesi shell interaktif. Cukup sertakan perintahnya di akhir argumen <code>ssh</code>:
-    </p>
-
-    <pre><code class="language-bash">$ ssh emma@192.168.0.10 "ls -l /var/log"</code></pre>
-
-    <h3>Menyalin File Secara Aman dengan <code>scp</code></h3>
+    <h3>Menyalin Berkas dan Direktori Secara Aman dengan <code>scp</code></h3>
 
     <p>
-      Untuk memindahkan atau menyalin file antar sistem melalui jalur terenkripsi SSH, Linux menyediakan perintah <code>scp</code> (<em>secure copy</em>). Pola dasarnya sederhana:
+      Selain login interaktif, administrator sering perlu mengirim atau mengambil berkas dari server remote. Linux menyediakan perintah <strong><code>scp</code></strong> (<em>secure copy</em>) untuk menyalin berkas antarsistem melewati saluran terenkripsi SSH. Pola sintaks dasarnya menuliskan lokasi sumber (<em>source</em>) diikuti lokasi tujuan (<em>destination</em>).
     </p>
 
     <pre><code class="language-bash">$ scp [OPTIONS] &lt;source&gt; &lt;destination&gt;</code></pre>
 
     <p>
-      Baik <code>source</code> maupun <code>destination</code> boleh berupa path lokal atau path remote. Path pada mesin remote ditulis dengan format <code>&lt;username&gt;@&lt;host&gt;:&lt;path&gt;</code>. Berikut tiga pola penggunaan yang paling sering dipakai:
+      Baik sumber maupun tujuan dapat berupa path lokal atau path remote. Path pada mesin remote selalu ditulis dengan format <code>&lt;username&gt;@&lt;host&gt;:&lt;path&gt;</code>. Untuk menyalin direktori beserta seluruh isinya secara rekursif, tambahkan opsi <code>-r</code>.
     </p>
 
-    <pre><code class="language-bash"># 1. Menyalin file dari komputer lokal ke server remote
+    <pre><code class="language-bash"># 1. Menyalin berkas lokal ke server remote
 $ scp file.txt emma@192.168.0.10:/home/emma/
 
-# 2. Menyalin file dari server remote ke direktori lokal saat ini
+# 2. Menyalin berkas dari server remote ke direktori lokal saat ini
 $ scp emma@192.168.0.10:/home/emma/file.txt ./
 
-# 3. Menyalin direktori beserta seluruh isinya secara rekursif (-r)
+# 3. Menyalin direktori secara rekursif ke server remote
 $ scp -r directory/ emma@192.168.0.10:/home/emma/</code></pre>
 
-    <h2>E.1.5. Pembuatan Kunci SSH dan Autentikasi Berbasis Kunci</h2>
+    <div class="worked-example">
+      <div class="we-header">Worked Example — Menyusun Perintah ssh dan scp Bertahap</div>
 
-    <p>
-      Autentikasi berbasis kunci SSH meningkatkan keamanan sekaligus kenyamanan kerja karena Anda tidak lagi perlu mengetikkan dan mengirimkan password melewati jaringan setiap kali login.
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Dengan Alasan Tiap Langkah)</span>
+        <p>
+          <strong>Skenario:</strong> Anda ingin menyalin direktori lokal <code>directory/</code> ke <code>/home/emma/</code> di server <code>192.168.0.10</code> sebagai <code>emma</code>, lalu memeriksa isi <code>/var/log</code> tanpa sesi interaktif.
+        </p>
+        <ol>
+          <li><strong>Langkah 1 (Transfer direktori):</strong> Jalankan <code>scp -r directory/ emma@192.168.0.10:/home/emma/</code>. <em>Alasan:</em> Opsi <code>-r</code> wajib dipakai agar seluruh berkas dan subdirektori di dalam <code>directory/</code> ikut tersalin, sementara tujuan memakai format remote <code>user@host:path</code>.</li>
+          <li><strong>Langkah 2 (Eksekusi satu perintah):</strong> Jalankan <code>ssh emma@192.168.0.10 "ls -l /var/log"</code>. <em>Alasan:</em> Meletakkan perintah di dalam tanda kutip pada argumen terakhir <code>ssh</code> langsung mengeksekusinya di server lalu menutup koneksi otomatis.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded Example)</span>
+        <p>
+          <strong>Skenario (contoh ilustratif):</strong> Anda bekerja sebagai <code>carol</code> dan perlu login ke server <code>192.168.0.10</code> pada port <code>2222</code>, lalu mengunduh berkas remote <code>/home/carol/laporan.txt</code> ke direktori lokal saat ini (<code>./</code>). Lengkapi bagian bertanda <code>___</code>:
+        </p>
+        <pre><code class="language-bash">$ ssh ___ 2222 carol@192.168.0.10
+$ scp carol@192.168.0.10:/home/carol/laporan.txt ___</code></pre>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 2</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">$ ssh -p 2222 carol@192.168.0.10
+$ scp carol@192.168.0.10:/home/carol/laporan.txt ./</code></pre>
+            <p>Opsi <code>-p</code> menetapkan nomor port nonstandar pada <code>ssh</code>, sedangkan <code>./</code> menyatakan direktori lokal tempat Anda berada saat ini.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Skenario (contoh ilustratif):</strong> Tuliskan satu perintah <code>scp</code> untuk menyalin direktori lokal <code>arsip/</code> beserta seluruh isinya ke <code>/home/emma/</code> pada host <code>10.0.0.2</code> menggunakan akun <code>emma</code>.
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci Jawaban Tahap 3</summary>
+          <div class="answer-content">
+            <pre><code class="language-bash">$ scp -r arsip/ emma@10.0.0.2:/home/emma/</code></pre>
+            <p>Opsi <code>-r</code> menyalin direktori secara rekursif dari sumber lokal ke lokasi tujuan remote.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.1.3</p>
+      <ol>
+        <li><span class="bloom-badge c1">C1 Mengingat</span> Berapa nomor port bawaan layanan SSH, dan opsi apa yang dipakai untuk menentukan port berbeda pada <code>ssh</code>?</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengapa kita perlu memeriksa <em>host key fingerprint</em> saat pertama kali terhubung ke server SSH baru?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Port bawaan SSH adalah <code>22</code>, dan opsi untuk menentukan port lain adalah <code>-p</code> (misalnya <code>ssh -p 2222 ...</code>).</li>
+            <li>Verifikasi sidik jari memastikan kita benar-benar terhubung ke server yang dimaksud serta melindungi koneksi dari jenis serangan penyadapan tertentu.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Enkripsi saluran SSH melindungi data selama transit, tetapi login memakai kata sandi tetap rentan terhadap serangan tebakan massal dan merepotkan saat mengelola banyak server.
     </p>
 
-    <h3>Membuat Pasangan Kunci dengan <code>ssh-keygen</code></h3>
+    <h2>E.1.4. Bagaimana Autentikasi Kunci SSH Bekerja Tanpa Mengirim Kata Sandi</h2>
 
     <p>
-      Untuk membuat pasangan kunci baru, jalankan perintah <code>ssh-keygen</code> pada komputer lokal Anda:
+      Seorang administrator server <em>cloud</em> dapat membuka koneksi SSH puluhan kali dalam sehari. Mengetik kata sandi berulang kali tidak praktis sekaligus tetap mengekspos akun terhadap serangan tebakan kata sandi (<em>brute-force</em>). Sebagai solusi lebih aman, SSH menyediakan <strong><em>public key authentication</em> (PKA)</strong> atau autentikasi berbasis kunci.
+    </p>
+
+    <p>
+      Pada PKA, pengguna membuat sepasang kunci kriptografi yang saling berpasangan. <strong><em>Private key</em></strong> (kunci privat) disimpan rahasia di komputer klien lokal dan tidak pernah dikirim ke mana pun. Sebaliknya, <strong><em>public key</em></strong> (kunci publik) disalin ke server remote di dalam berkas <code>~/.ssh/authorized_keys</code> milik akun tujuan.
+    </p>
+
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi Konseptual — Gembok Terbuka dan Anak Kunci Rahasia</p>
+      <p>
+        Bayangkan <em>public key</em> sebagai sebuah gembok yang terbuka dan bebas Anda duplikasi lalu dipasang pada banyak pintu server (<code>~/.ssh/authorized_keys</code>). Sementara itu, <em>private key</em> adalah satu-satunya anak kunci rahasia yang selalu tersimpan di saku Anda di komputer lokal. Siapa pun boleh melihat gembok di pintu server, tetapi hanya pemegang anak kunci pasangan aslinya yang dapat membuka akses masuk.
+      </p>
+      <div class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika kita meninjau cara verifikasi di jaringan. Pada SSH, kunci privat tidak pernah dikirim ke server, melainkan dipakai secara lokal untuk pembuktian kriptografis. Selain itu, berkas kunci privat masih dapat dienkripsi ulang dengan <em>passphrase</em> di disk.
+      </div>
+    </div>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 275" role="img" aria-label="Diagram alur pembuatan dan autentikasi kunci SSH antara klien lokal dan server remote">
+        <defs>
+          <marker id="e1-arr-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+          <marker id="e1-arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="275" rx="6" fill="var(--bg-editor)" />
+        <text x="20" y="26" fill="var(--text-heading)" font-size="13" font-weight="600">ALUR AUTENTIKASI BERBASIS KUNCI SSH (PUBLIC KEY AUTHENTICATION)</text>
+
+        <!-- Client box -->
+        <rect x="20" y="44" width="270" height="212" rx="5" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="36" y="66" fill="var(--accent)" font-size="12" font-weight="600">MESIN KLIEN LOKAL</text>
+
+        <rect x="36" y="80" width="238" height="32" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" />
+        <text x="46" y="100" fill="var(--text-primary)" font-size="11">1. Jalankan: ssh-keygen</text>
+
+        <rect x="36" y="124" width="238" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--col-red)" />
+        <text x="46" y="142" fill="var(--col-red)" font-size="11" font-weight="600">Private Key (RAHASIA)</text>
+        <text x="46" y="158" fill="var(--text-primary)" font-size="10.5">~/.ssh/id_ed25519</text>
+        <text x="46" y="171" fill="var(--text-muted)" font-size="9.5">Tetap lokal; dilindungi passphrase</text>
+
+        <rect x="36" y="188" width="238" height="52" rx="4" fill="var(--bg-editor)" stroke="var(--col-green)" />
+        <text x="46" y="206" fill="var(--col-green)" font-size="11" font-weight="600">Public Key (DISALIN)</text>
+        <text x="46" y="222" fill="var(--text-primary)" font-size="10.5">~/.ssh/id_ed25519.pub</text>
+        <text x="46" y="235" fill="var(--text-muted)" font-size="9.5">Aman dipasang ke server tujuan</text>
+
+        <!-- Server box -->
+        <rect x="430" y="44" width="270" height="212" rx="5" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="446" y="66" fill="var(--col-purple)" font-size="12" font-weight="600">SERVER REMOTE (192.168.0.10)</text>
+
+        <rect x="446" y="88" width="238" height="66" rx="4" fill="var(--bg-editor)" stroke="var(--col-green)" />
+        <text x="456" y="106" fill="var(--col-green)" font-size="11" font-weight="600">Daftar Kunci Diizinkan</text>
+        <text x="456" y="123" fill="var(--text-primary)" font-size="10.5">~/.ssh/authorized_keys</text>
+        <text x="456" y="138" fill="var(--text-muted)" font-size="9.5">Wajib berizin ketat (restrictive)</text>
+
+        <rect x="446" y="176" width="238" height="64" rx="4" fill="var(--bg-editor)" stroke="var(--accent)" />
+        <text x="456" y="195" fill="var(--text-heading)" font-size="11" font-weight="600">Verifikasi Login SSH</text>
+        <text x="456" y="211" fill="var(--text-primary)" font-size="10">Cocokkan pasangan kunci tanpa</text>
+        <text x="456" y="226" fill="var(--text-primary)" font-size="10">pernah mengirim private key</text>
+
+        <!-- Arrow 1: ssh-copy-id -->
+        <path d="M 274 214 L 350 214 L 350 120 L 442 120" fill="none" stroke="var(--col-green)" stroke-width="1.6" marker-end="url(#e1-arr-ok)" />
+        <rect x="302" y="96" width="116" height="36" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" />
+        <text x="310" y="111" fill="var(--col-green)" font-size="10" font-weight="600">2. ssh-copy-id</text>
+        <text x="310" y="125" fill="var(--text-muted)" font-size="9.5">Salin .pub sekali</text>
+
+        <!-- Arrow 2: ssh login -->
+        <path d="M 274 150 L 355 150 L 355 206 L 442 206" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#e1-arr-accent)" />
+        <rect x="302" y="182" width="116" height="44" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" />
+        <text x="310" y="197" fill="var(--accent)" font-size="10" font-weight="600">3. ssh user@host</text>
+        <text x="310" y="210" fill="var(--text-muted)" font-size="9.5">Verifikasi kunci</text>
+        <text x="310" y="221" fill="var(--text-muted)" font-size="9.5">(tanpa password)</text>
+      </svg>
+      <figcaption><strong>Gambar E.1.2.</strong> Pemisahan peran kunci privat lokal dan kunci publik pada <code>~/.ssh/authorized_keys</code> di server remote.</figcaption>
+    </figure>
+
+    <h3>Langkah 1: Membuat Pasangan Kunci dengan <code>ssh-keygen</code></h3>
+
+    <p>
+      Pasangan kunci SSH baru dibuat di mesin lokal menggunakan perintah <code>ssh-keygen</code>. Pada sistem modern, perintah ini secara bawaan membuat pasangan kunci beralgoritma <strong>Ed25519</strong>. Berikut contoh keluaran proses pembuatannya pada akun <code>carol</code>.
     </p>
 
     <pre><code class="language-output">$ ssh-keygen
@@ -321,82 +586,72 @@ The key's randomart image is:
 +----[SHA256]-----+</code></pre>
 
     <p>
-      Pada sistem modern, <code>ssh-keygen</code> secara bawaan menghasilkan pasangan kunci dengan algoritma <strong>Ed25519</strong> dan menyimpan dua file berikut:
-    </p>
-
-    <ul>
-      <li><strong>Private key:</strong> <code>~/.ssh/id_ed25519</code></li>
-      <li><strong>Public key:</strong> <code>~/.ssh/id_ed25519.pub</code></li>
-    </ul>
-
-    <p>
-      Jika ingin menentukan algoritma kriptografi secara eksplisit, gunakan opsi <code>-t</code>, misalnya <code>ssh-keygen -t rsa</code>. Saat proses berlangsung, Anda juga bebas memilih nama file lain serta menambahkan <strong><em>passphrase</em></strong>. Jika <em>passphrase</em> diisi, <em>private key</em> akan dienkripsi di disk dan harus dibuka dulu memakai <em>passphrase</em> tersebut sebelum digunakan. Dengan begitu, seandainya file <em>private key</em> Anda jatuh ke tangan orang lain, kunci itu tetap tidak bisa dipakai tanpa mengetahui <em>passphrase</em>-nya.
-    </p>
-
-    <h3>Memasang Public Key dengan <code>ssh-copy-id</code></h3>
-
-    <p>
-      Agar server remote mengenali kunci Anda, isi <em>public key</em> perlu ditambahkan ke file <code>~/.ssh/authorized_keys</code> milik akun tujuan di server tersebut. File ini menyimpan daftar kunci publik yang diizinkan untuk melakukan autentikasi ke akun yang bersangkutan.
+      Secara bawaan, <code>ssh-keygen</code> menyimpan <em>private key</em> pada <code>~/.ssh/id_ed25519</code> dan <em>public key</em> pada <code>~/.ssh/id_ed25519.pub</code>. Anda dapat menentukan algoritma kriptografi lain secara eksplisit memakai opsi <code>-t</code>, misalnya <code>ssh-keygen -t rsa</code>. Anda juga bebas memilih nama berkas lain serta menambahkan <strong><em>passphrase</em></strong>.
     </p>
 
     <p>
-      Cara paling mudah dan direkomendasikan adalah menggunakan utilitas <code>ssh-copy-id</code>:
+      Penetapan <em>passphrase</em> mengenkripsi berkas <em>private key</em> ketika tersimpan di disk lokal. Kunci tersebut harus dibuka dulu memakai <em>passphrase</em> sebelum dapat dipakai untuk login. Jadi, seandainya seseorang mencuri berkas <em>private key</em> Anda, kunci itu tetap tidak bisa digunakan tanpa mengetahui <em>passphrase</em>-nya.
+    </p>
+
+    <h3>Langkah 2: Memasang Public Key dengan <code>ssh-copy-id</code></h3>
+
+    <p>
+      Agar server remote mengenali identitas kunci Anda, isi <em>public key</em> wajib ditambahkan ke berkas <code>~/.ssh/authorized_keys</code> di akun remote. Cara yang paling mudah dan dianjurkan adalah menjalankan utilitas <code>ssh-copy-id</code>.
     </p>
 
     <pre><code class="language-bash">$ ssh-copy-id emma@192.168.0.10</code></pre>
 
     <p>
-      Perintah ini akan masuk terlebih dahulu memakai autentikasi password, lalu melakukan empat hal secara otomatis di server remote:
+      Perintah <code>ssh-copy-id</code> masuk ke server remote memakai autentikasi kata sandi satu kali saja, lalu menjalankan empat tugas otomatis berikut:
     </p>
 
     <ol>
-      <li>Membuat direktori <code>~/.ssh</code> di akun remote apabila belum tersedia.</li>
-      <li>Menyalin <em>public key</em> bawaan dari mesin lokal (seperti <code>~/.ssh/id_ed25519.pub</code>) ke server remote.</li>
-      <li>Menambahkan isi kunci tersebut ke bagian akhir file <code>~/.ssh/authorized_keys</code>.</li>
-      <li>Mengatur hak akses (<em>permissions</em>) yang tepat pada direktori <code>~/.ssh</code> maupun file <code>authorized_keys</code>.</li>
+      <li>Membuat direktori <code>~/.ssh</code> pada akun remote apabila belum tersedia.</li>
+      <li>Menyalin berkas <em>public key</em> bawaan lokal (seperti <code>~/.ssh/id_ed25519.pub</code>) menuju server remote.</li>
+      <li>Menambahkan isi kunci publik ke bagian akhir berkas <code>~/.ssh/authorized_keys</code> di server.</li>
+      <li>Mengatur hak akses yang sesuai pada direktori <code>~/.ssh</code> dan berkas <code>authorized_keys</code> di server.</li>
     </ol>
 
-    <h3>Menggunakan dan Menjaga Keamanan SSH Key</h3>
+    <h3>Langkah 3: Menggunakan dan Menjaga Keamanan Kunci SSH</h3>
 
     <p>
-      Begitu <em>public key</em> terpasang di server, Anda dapat langsung login tanpa password akun remote:
-    </p>
-
-    <pre><code class="language-bash">$ ssh emma@192.168.0.10</code></pre>
-
-    <p>
-      Jika tadi Anda memberi <em>passphrase</em> saat membuat kunci, sistem tetap akan meminta <em>passphrase</em> tersebut untuk membuka enkripsi <em>private key</em> lokal.
+      Setelah kunci publik terpasang, Anda dapat login langsung memakai <code>ssh emma@192.168.0.10</code> tanpa memasukkan kata sandi akun remote. Jika sebelumnya Anda menetapkan <em>passphrase</em>, sistem lokal tetap memintanya untuk membuka enkripsi <em>private key</em>. Autentikasi berbasis kunci lebih kuat menghadapi serangan <em>brute-force</em> sekaligus meniadakan pengiriman kata sandi lewat jaringan.
     </p>
 
     <div class="callout warning">
-      <p class="callout-title">Lindungi Private Key dan Hak Akses authorized_keys</p>
+      <p class="callout-title">Lindungi Private Key dan Izin authorized_keys</p>
       <p>
-        File <em>private key</em> (seperti <code>~/.ssh/id_ed25519</code>) harus dijaga kerahasiaannya dan <strong>tidak boleh pernah dibagikan atau disalin ke server remote</strong>. Jika file tersebut dicuri dari laptop yang kurang aman, penyerang bisa login ke seluruh server yang mempercayai kunci itu dengan identitas Anda. Di sisi server, file <code>~/.ssh/authorized_keys</code> juga wajib memiliki hak akses ketat—jika terlalu longgar, SSH dapat menolak autentikasi atau membuka celah keamanan.
+        Jangan pernah membagikan atau menyalin berkas <em>private key</em> (seperti <code>~/.ssh/id_ed25519</code>) ke server remote. Jika kunci privat pada laptop tidak aman dicuri, penyerang dapat masuk ke server memakai identitas Anda. Di sisi server, <code>~/.ssh/authorized_keys</code> juga harus memakai hak akses ketat agar SSH tidak menolaknya atau menimbulkan celah keamanan.
       </p>
     </div>
 
-    <p>
-      Secara umum, autentikasi berbasis kunci jauh lebih aman dibandingkan autentikasi password. Kunci kriptografi yang kuat lebih tahan terhadap serangan tebakan massal (<em>brute-force</em>), sekaligus menghilangkan kebutuhan mengirim password melintasi jaringan.
-    </p>
-
-    <div class="callout infra">
-      <p class="callout-title">Konteks IT Infrastructure: SSH Key &amp; sudo di Server Produksi</p>
-      <p>
-        Dalam pengelolaan infrastruktur server dan cloud—termasuk saat menjalankan otomasi seperti Ansible—login langsung sebagai <code>root</code> dan login berbasis password biasanya dinonaktifkan. Setiap engineer masuk dengan akun pribadinya memakai <em>SSH key</em> (dilindungi <em>passphrase</em>), lalu menjalankan perintah administratif melalui <code>sudo</code> yang diatur rapi per peran di <code>/etc/sudoers.d/</code>. Pola ini memudahkan pelacakan audit sekaligus mencegah satu akun <code>root</code> dipakai bersama-sama.
-      </p>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman — Subbagian E.1.4</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Dari dua berkas <code>~/.ssh/id_ed25519</code> dan <code>~/.ssh/id_ed25519.pub</code>, berkas manakah yang dipasang ke server remote dan di lokasi mana isinya disimpan?</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa pemberian <em>passphrase</em> tetap penting meskipun <em>private key</em> tidak pernah dikirimkan melewati jaringan?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Berkas <em>public key</em> (<code>~/.ssh/id_ed25519.pub</code>) yang dipasang ke server remote, lalu isinya ditambahkan ke <code>~/.ssh/authorized_keys</code>.</li>
+            <li><em>Passphrase</em> mengenkripsi berkas <em>private key</em> di disk lokal, sehingga pencuri berkas tidak dapat memakainya untuk login tanpa mengetahui <em>passphrase</em> tersebut.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
 
     <div class="summary-box">
       <ul>
-        <li>Linux membedakan akun <code>root</code> (UID <code>0</code>), akun pengguna standar (UID mulai <code>1000</code>), akun sistem (UID <code>1–99</code> atau <code>500–999</code> tanpa login shell), serta akun layanan.</li>
-        <li>Eskalasi hak akses sementara (<em>privilege escalation</em>) mengikuti <em>principle of least privilege</em> dan dilakukan memakai perintah <code>sudo</code> atau <code>su</code>.</li>
-        <li><code>sudo</code> lebih disukai dibanding <code>su</code> demi keamanan karena tidak perlu membagikan password <code>root</code> dan membatasi eskalasi hanya pada perintah yang diizinkan di <code>/etc/sudoers</code> (diedit melalui <code>visudo</code>).</li>
-        <li>Perintah <code>ssh</code> digunakan untuk <em>remote login</em> dan menjalankan perintah jarak jauh melalui saluran terenkripsi (port bawaan 22).</li>
-        <li>Perintah <code>scp</code> digunakan untuk menyalin file dan direktori (<code>-r</code>) secara aman antar sistem melalui SSH.</li>
-        <li>Autentikasi berbasis kunci SSH menggunakan pasangan <em>private key</em> (disimpan rahasia di lokal) dan <em>public key</em> (dipasang di server) sehingga lebih aman daripada password.</li>
-        <li>Pasangan kunci SSH dibuat dengan <code>ssh-keygen</code> (bawaan modern Ed25519) dan dipasang ke file <code>~/.ssh/authorized_keys</code> di server remote menggunakan <code>ssh-copy-id</code>.</li>
+        <li>Linux membedakan akun <code>root</code> (UID <code>0</code>), akun pengguna standar (UID mulai <code>1000</code>), akun sistem (UID <code>1–99</code> atau <code>500–999</code> tanpa <em>login shell</em>), dan akun layanan.</li>
+        <li>Prinsip hak akses minimum mendorong eskalasi hak akses sementara lewat <code>sudo</code> atau <code>su</code> saat tugas administratif diperlukan.</li>
+        <li>Perintah <code>sudo</code> lebih aman daripada <code>su</code> karena meminta kata sandi pengguna aktif dan membatasi perintah sesuai <code>/etc/sudoers</code> (diedit melalui <code>visudo</code>).</li>
+        <li>Perintah <code>ssh</code> menyediakan login serta eksekusi perintah jarak jauh terenkripsi (port bawaan <code>22</code>), sedangkan <code>scp</code> menyalin berkas dan direktori (<code>-r</code>) melewati SSH.</li>
+        <li>Autentikasi berbasis kunci memakai <em>private key</em> lokal (rahasia) dan <em>public key</em> di <code>~/.ssh/authorized_keys</code> server agar lebih aman daripada kata sandi.</li>
+        <li>Pembuatan pasangan kunci dilakukan lewat <code>ssh-keygen</code> (bawaan Ed25519) dan pemasangannya ke server memakai <code>ssh-copy-id</code>.</li>
       </ul>
     </div>
 
@@ -407,10 +662,10 @@ The key's randomart image is:
     <div class="exercise-box">
       <ol>
         <li>Jika sebuah akun memiliki <em>User ID</em> (UID) di bawah 1000, termasuk jenis akun apakah akun tersebut?</li>
-        <li>Seorang administrator sistem perlu me-<em>restart</em> layanan SSH, tetapi tidak ingin membuka sesi <code>root</code> secara penuh. Tuliskan perintah yang tepat untuk menjalankan tugas tersebut dengan hak akses lebih tinggi.</li>
-        <li>Anda mengetahui password <code>root</code> dan perlu menjalankan beberapa tugas administratif sebagai <code>root</code>. Tuliskan perintah yang tepat untuk memulai <em>login shell</em> penuh sebagai <code>root</code>.</li>
-        <li>Anda sedang bekerja sebagai user <code>carol</code> dan ingin mengirim file lokal <code>/home/carol/prospects.txt</code> ke host remote <code>10.0.0.2</code> ke dalam direktori <code>/home/carol</code>. Perintah apa yang sesuai?</li>
-        <li>Sebagai user <code>carol</code>, Anda ingin membuat pasangan kunci SSH sekaligus mengaktifkan login tanpa password untuk user yang sama ke mesin remote <code>192.168.0.10</code>. Tuliskan dua perintah untuk membuat pasangan kunci dan memasang kunci publiknya ke server remote.</li>
+        <li>Seorang administrator sistem perlu memulai ulang (<em>restart</em>) layanan SSH tanpa membuka sesi <code>root</code> penuh. Tuliskan perintah yang tepat untuk menjalankan tugas tersebut dengan hak akses lebih tinggi.</li>
+        <li>Anda mengetahui kata sandi <code>root</code> dan perlu menjalankan beberapa tugas administratif sebagai <code>root</code>. Tuliskan perintah yang tepat untuk memulai <em>login shell</em> sebagai <code>root</code>.</li>
+        <li>Anda bekerja sebagai pengguna <code>carol</code> dan ingin mengirim berkas lokal <code>/home/carol/prospects.txt</code> ke host remote <code>10.0.0.2</code> di bawah direktori <code>/home/carol</code>. Perintah apa yang sesuai?</li>
+        <li>Sebagai pengguna <code>carol</code>, Anda ingin membuat pasangan kunci SSH sekaligus mengaktifkan login tanpa kata sandi untuk akun yang sama ke mesin remote <code>192.168.0.10</code>. Tuliskan dua perintah untuk membuat pasangan kunci dan memasang kunci publiknya ke server remote.</li>
       </ol>
     </div>
 
@@ -419,15 +674,15 @@ The key's randomart image is:
       <div class="answer-content">
         <ol>
           <li>
-            Akun dengan UID di bawah 1000 umumnya adalah <strong><em>system account</em></strong> (kecuali UID <code>0</code> yang khusus milik superuser <code>root</code>).
+            Menurut kunci jawaban LPI, akun dengan UID di bawah 1000 umumnya adalah <strong><em>system account</em></strong>. <span class="verify-tag">[PERLU VERIFIKASI: UID 0 berada di bawah 1000 tetapi merupakan akun superuser root, sedangkan sistem lama juga memulai akun standar pada UID 500]</span>
           </li>
           <li>
-            Gunakan <code>sudo</code> agar hanya perintah tersebut yang dijalankan dengan hak akses tinggi tanpa berpindah penuh ke sesi <code>root</code>:
+            Gunakan <code>sudo</code> untuk menjalankan satu perintah administratif dengan hak akses tinggi tanpa berpindah penuh ke akun <code>root</code>:
             <pre><code class="language-output">$ sudo systemctl restart ssh
 [sudo] password for carol:</code></pre>
           </li>
           <li>
-            Gunakan <code>su --login</code> untuk memuat <em>environment</em>, pengaturan shell, dan <em>home directory</em> milik <code>root</code> secara bersih:
+            Gunakan <code>su --login</code> agar sistem memuat lingkungan kerja, pengaturan shell, dan direktori <em>home</em> milik <code>root</code> secara bersih:
             <pre><code class="language-output">$ su --login
 Password:
 #</code></pre>
@@ -437,11 +692,11 @@ Password:
 #</code></pre>
           </li>
           <li>
-            Gunakan <code>scp</code> dengan sumber path lokal dan tujuan format <code>user@host:path</code>:
+            Gunakan <code>scp</code> dengan sumber path lokal dan tujuan berformat <code>user@host:path</code>:
             <pre><code class="language-bash">$ scp /home/carol/prospects.txt carol@10.0.0.2:/home/carol/</code></pre>
           </li>
           <li>
-            Dua perintah yang digunakan adalah <code>ssh-keygen</code> untuk membuat pasangan kunci dan <code>ssh-copy-id</code> untuk memasang kunci publik ke server remote:
+            Gunakan <code>ssh-keygen</code> untuk membuat pasangan kunci dan <code>ssh-copy-id</code> untuk memasang kunci publik ke server remote:
             <pre><code class="language-bash">$ ssh-keygen
 $ ssh-copy-id carol@192.168.0.10</code></pre>
           </li>
@@ -453,9 +708,9 @@ $ ssh-copy-id carol@192.168.0.10</code></pre>
 
     <div class="exercise-box">
       <ol>
-        <li>Mengapa <em>home directory</em> milik user <code>root</code> (<code>/root</code>) tidak diletakkan di dalam direktori <code>/home</code>?</li>
-        <li>Anda ingin terhubung ke sebuah server menggunakan file <em>private key</em> SSH kustom, bukan kunci bawaan. Bagaimana cara menentukan <em>private key</em> kustom saat menjalankan perintah <code>ssh</code>?</li>
-        <li>Gunakan <code>scp</code> untuk menyalin direktori lokal <code>Documents</code> beserta seluruh isinya milik user <code>carol</code> ke dalam <em>home directory</em> akun <code>carol</code> di server <code>server.example.net</code>.</li>
+        <li>Mengapa direktori <em>home</em> milik akun <code>root</code> (<code>/root</code>) tidak diletakkan di dalam direktori <code>/home</code>?</li>
+        <li>Anda ingin terhubung ke sebuah server memakai berkas <em>private key</em> SSH kustom, bukan kunci bawaan. Bagaimana cara menentukan <em>private key</em> kustom saat terhubung?</li>
+        <li>Gunakan <code>scp</code> untuk menyalin direktori lokal <code>Documents</code> beserta seluruh isinya milik pengguna <code>carol</code> ke direktori <em>home</em> akun <code>carol</code> di server <code>server.example.net</code>.</li>
       </ol>
     </div>
 
@@ -464,14 +719,14 @@ $ ssh-copy-id carol@192.168.0.10</code></pre>
       <div class="answer-content">
         <ol>
           <li>
-            Karena akun <code>root</code> dibutuhkan untuk melakukan <em>troubleshooting</em> dan memperbaiki gangguan sistem—termasuk apabila terjadi masalah filesystem yang menimpa partisi <code>/home</code>. Dengan menempatkan <code>/root</code> langsung di partisi root (<code>/</code>), akun <code>root</code> tetap dapat berfungsi penuh meskipun filesystem <code>/home</code> belum termuat atau tidak tersedia.
+            Akun <code>root</code> dibutuhkan untuk menelusuri dan memperbaiki kerusakan sistem, termasuk gangguan sistem berkas pada direktori <code>/home</code>. Dengan meletakkan <code>/root</code> langsung di bawah root (<code>/</code>), akun <code>root</code> tetap berfungsi penuh meski sistem berkas <code>/home</code> belum tersedia.
           </li>
           <li>
-            Gunakan opsi <code>-i</code> (<em>identity file</em>) pada perintah <code>ssh</code> untuk menunjuk lokasi <em>private key</em> kustom:
+            Gunakan perintah <code>ssh</code> dengan opsi <code>-i</code> untuk menunjuk lokasi berkas <em>private key</em> kustom:
             <pre><code class="language-bash">$ ssh -i ~/.ssh/&lt;custom_key&gt; &lt;user&gt;@&lt;remote_host&gt;</code></pre>
           </li>
           <li>
-            Tambahkan opsi <code>-r</code> agar <code>scp</code> menyalin direktori beserta seluruh file dan subdirektori di dalamnya secara rekursif:
+            Tambahkan opsi <code>-r</code> agar <code>scp</code> menyalin direktori beserta seluruh berkas dan subdirektori di dalamnya secara rekursif:
             <pre><code class="language-bash">$ scp -r Documents carol@server.example.net:~</code></pre>
           </li>
         </ol>

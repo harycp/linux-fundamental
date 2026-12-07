@@ -17,92 +17,208 @@
     <h1>A.4. Penggunaan Linux di Dunia Nyata</h1>
 
     <p>
-      Dahulu, memakai Linux di komputer desktop sempat dianggap merepotkan karena pilihannya belum serapi sistem operasi lain. Di masa awalnya, Linux lebih dulu mengutamakan aplikasi <em>command-line</em> sambil menyasar pengguna tingkat lanjut. Namun, masa itu sudah lama lewat. Kini lingkungan desktop Linux sangat matang, sementara sistem intinya yang luwes membuat Linux hadir di hampir seluruh kelas komputer—mulai dari laptop, server pusat data, perangkat <em>mobile</em>, mesin <em>embedded</em>, hingga superkomputer.
+      Pada masa awalnya, penggunaan Linux di desktop sempat dianggap sulit karena lebih dulu berfokus pada aplikasi baris perintah bagi pengguna mahir. Masa itu telah lama berlalu. Kini antarmuka desktop Linux sangat matang, sementara arsitekturnya yang luwes membuat Linux beroperasi pada laptop, server pusat data, perangkat seluler, sistem tertanam, hingga superkomputer.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 011.4)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 011.4)</h3>
       <ul>
-        <li>Memahami berbagai jenis komputer yang menjalankan Linux (desktop, laptop, perangkat <em>mobile</em>, server, <em>embedded systems</em>, dan <em>HPC clusters</em>).</li>
-        <li>Memahami peran virtualisasi, <em>containers</em>, dan <em>cloud computing</em> di lingkungan Linux.</li>
-        <li>Mengenal editor teks <em>command-line</em> umum (<code>vi</code>/<code>vim</code> dan <code>nano</code>), peran <em>client-server</em>, serta alat manajemen konfigurasi (<em>Infrastructure as Code</em>).</li>
-        <li>Memahami penanganan kredensial yang aman (kata sandi kuat, <em>password manager</em>, MFA, dan <em>passkeys</em>).</li>
-        <li>Memahami keamanan transfer dan penyimpanan data (TLS/HTTPS, enkripsi disk, dan penanganan aman perangkat USB).</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Mengidentifikasi karakteristik penerapan Linux pada komputer desktop, server, sistem tertanam (<em>embedded systems</em>), dan klaster <em>High Performance Computing</em> (HPC).</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Membedakan arsitektur, isolasi, serta efisiensi sumber daya antara server fisik (<em>bare-metal</em>), <em>virtual machines</em> (VM), <em>cloud instances</em>, dan <em>containers</em>.</li>
+        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan kegunaan editor teks baris perintah (<code>vi</code>/<code>vim</code> dan <code>nano</code>), peran <em>client-server</em> dalam jaringan, serta otomasi <em>configuration management</em> (IaC).</li>
+        <li><span class="bloom-badge c4">C4 Menganalisis</span> Membedakan mekanisme pengamanan transfer data (TLS/HTTPS), enkripsi penyimpanan (<em>stacked</em> vs <em>block device</em>), dan pengendalian perangkat USB.</li>
+        <li><span class="bloom-badge c3">C3 Menerapkan</span> Memilih strategi perlindungan kredensial menggunakan kata sandi kuat, <em>password manager</em>, <em>multi-factor authentication</em> (MFA), dan <em>passkeys</em>.</li>
       </ul>
     </div>
 
-    <h2>A.4.1. Jenis Komputer dan Lingkungan yang Menjalankan Linux</h2>
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li>Menjelajahi beragam perangkat pengguna Linux serta membandingkan arsitektur server fisik, VM, <em>cloud</em>, dan <em>container</em>.</li>
+        <li>Mengenal editor baris perintah, pola interaksi <em>client-server</em>, serta otomasi konfigurasi berbasis kode (IaC).</li>
+        <li>Mempelajari pengamanan data saat dikirim lewat jaringan, saat disimpan pada disk, dan saat memakai media USB.</li>
+        <li>Menerapkan langkah pengamanan akun melalui kata sandi kuat, <em>password manager</em>, MFA, hingga <em>passkeys</em>.</li>
+      </ol>
+    </div>
+
+    <h2>A.4.1. Mengapa Sifat Modular Membuat Linux Mampu Berjalan di Berbagai Jenis Komputer</h2>
 
     <p>
-      Pengguna bisa berinteraksi dengan Linux lewat antarmuka baris perintah (<em>command line</em>) maupun antarmuka grafis (GUI). Keunikan utama Linux terletak pada sifatnya yang <strong>modular dan fleksibel</strong>: inti sistem yang sama bisa dirampingkan menjadi lingkungan konsol minimal untuk perangkat bersumber daya kecil, atau dilengkapi antarmuka grafis penuh untuk komputer kerja harian.
+      Satu sistem operasi yang sama menjalankan router berukuran saku, laptop kerja grafis, ribuan server awan, hingga superkomputer riset. Kemampuan ini hadir karena sifat utama Linux yang <strong>modular dan fleksibel</strong>. Pengembang dapat menanggalkan antarmuka grafis agar sistem sangat ringkas di perangkat kecil, atau melengkapinya menjadi desktop penuh sesuai kebutuhan pengguna.
     </p>
 
     <h3>Desktop, Laptop, dan Perangkat Mobile</h3>
 
     <p>
-      Karena arsitekturnya modular, komponen antarmuka Linux dibangun oleh berbagai proyek berbeda. Tidak seperti Windows atau macOS yang membatasi pengguna pada satu tampilan bawaan, Linux membolehkan Anda memilih—bahkan memasang lebih dari satu—<strong><em>desktop environment</em></strong> sesuai selera dan kemampuan perangkat keras. Dua pilihan paling banyak digunakan adalah <strong>GNOME</strong> dan <strong>KDE Plasma</strong>, di samping opsi matang lain seperti <strong>Xfce</strong>, <strong>Cinnamon</strong>, <strong>MATE</strong>, dan <strong>LXQt</strong>.
+      Berbeda dari Windows atau macOS yang membatasi pengguna pada satu antarmuka bawaan, Linux memungkinkan Anda memilih bahkan memasang beberapa <strong><em>desktop environment</em></strong> (lingkungan desktop) sekaligus. Dua pilihan yang paling luas digunakan adalah <strong>GNOME</strong> dan <strong>KDE Plasma</strong>, di samping pilihan matang lain seperti <strong>Xfce</strong>, <strong>Cinnamon</strong>, <strong>MATE</strong>, dan <strong>LXQt</strong>.
     </p>
 
     <ul>
       <li>
-        <strong>GNOME:</strong> Menekankan kesederhanaan, konsistensi, dan kemudahan pemakaian. Rancangannya banyak dipengaruhi prinsip <strong>KISS</strong> ("<em>Keep it simple, stupid.</em>") sehingga mengutamakan alur kerja ringkas, tampilan bersih, dan setelan bawaan yang langsung nyaman tanpa banyak konfigurasi rumit.
+        <strong>GNOME:</strong> Menekankan kesederhanaan, konsistensi, dan kemudahan pemakaian. Rancangannya mengikuti prinsip <strong>KISS</strong> ("<em>Keep it simple, stupid.</em>") sehingga mengutamakan alur kerja ringkas, tampilan bersih, dan setelan bawaan yang langsung nyaman.
       </li>
       <li>
-        <strong>KDE Plasma:</strong> Mengutamakan fleksibilitas dan kustomisasi mendalam. Lingkungan ini hadir dengan koleksi aplikasi terintegrasi yang lengkap dan memberi pengguna kendali rinci atas hampir setiap bagian tampilan desktopnya.
+        <strong>KDE Plasma:</strong> Mengutamakan fleksibilitas dan kustomisasi mendalam. Lingkungan ini menyediakan koleksi aplikasi terintegrasi serta kendali rinci atas hampir setiap elemen antarmuka desktop.
       </li>
     </ul>
 
     <p>
-      Tidak ada yang mutlak lebih baik di antara keduanya; pilihan bergantung pada preferensi dan kebutuhan penggunaan. Selain di desktop dan laptop, Linux juga menggerakkan banyak perangkat <em>mobile</em> seperti <em>smartphone</em> (melalui sistem seperti Android), tablet, hingga perangkat <em>embedded</em>.
+      Tidak ada satu lingkungan desktop yang mutlak paling unggul; pilihannya bergantung pada selera dan kemampuan perangkat keras. Selain komputer pribadi, Linux juga menggerakkan perangkat seluler seperti ponsel pintar (melalui Android) dan komputer tablet.
     </p>
 
     <h3>Komputer Server</h3>
 
     <p>
-      Di lingkungan server, Linux menjadi tulang punggung banyak pusat data perusahaan, penyedia layanan internet, dan sistem terdistribusi berskala besar. Server Linux umumnya menyediakan layanan seperti <em>web hosting</em>, basis data, berbagi file, dan layanan jaringan.
+      Linux menjadi tulang punggung banyak pusat data perusahaan, penyedia layanan internet, dan sistem terdistribusi berskala besar. Komputer server Linux umumnya menyediakan layanan seperti <em>web hosting</em>, basis data, berbagi berkas, dan infrastruktur jaringan.
     </p>
 
     <p>
-      Berbeda dari desktop, server biasanya dijalankan <strong>tanpa antarmuka grafis (GUI)</strong> dan dikelola dari jarak jauh melalui alat <em>command-line</em> agar konsumsi sumber daya lebih hemat, lebih efisien, dan lebih aman. Keunggulan lainnya adalah ketangguhan menghadapi beban tinggi (<em>high concurrency</em>), waktu nyala panjang (<em>long uptime</em>), serta dukungan kuat untuk skrip, otomasi, dan manajemen konfigurasi dalam praktik DevOps.
+      Berbeda dari desktop, server biasanya beroperasi <strong>tanpa antarmuka grafis (GUI)</strong> dan dikelola jarak jauh melalui alat baris perintah. Pendekatan ini menghemat sumber daya, meningkatkan efisiensi, serta memperkecil celah keamanan. Linux juga tangguh menangani beban tinggi (<em>high concurrency</em>), waktu nyala panjang (<em>long uptime</em>), serta mendukung penuh skrip dan otomasi DevOps.
     </p>
 
     <h3>Virtual Machines (VM), Cloud Computing, dan Containers</h3>
 
     <p>
-      <strong><em>Virtual Machines</em> (VM)</strong> memungkinkan beberapa sistem operasi berjalan di atas satu mesin fisik melalui abstraksi perangkat keras oleh <strong><em>hypervisor</em></strong>. Linux bisa berperan sebagai <em>host</em> maupun <em>guest</em>. VM berguna untuk mengonsolidasikan beban kerja, memaksimalkan perangkat keras, mengisolasi lingkungan pengujian dan keamanan, serta menjalankan aplikasi lawas (<em>legacy</em>). Dua <em>hypervisor open source</em> terkenal di dunia Linux adalah <strong>Xen</strong> (salah satu yang tertua dan banyak dipakai di infrastruktur <em>cloud</em> generasi awal) serta <strong>KVM</strong> (<em>Kernel-based Virtual Machine</em>, terintegrasi langsung ke dalam <em>kernel</em> Linux, disponsori perusahaan besar seperti Red Hat, dan dipakai luas di <em>public cloud</em> maupun <em>private cloud</em>).
+      Di pusat data modern, satu komputer fisik jarang hanya menjalankan satu layanan tunggal. Tiga teknologi berikut memperluas cara Linux digunakan secara efisien dan terisolasi:
     </p>
 
-    <p>
-      <strong><em>Cloud computing</em></strong> memperluas konsep virtualisasi dengan menyediakan sumber daya tervirtualisasi secara <em>on-demand</em> melalui internet. <em>Cloud instances</em> pada dasarnya adalah VM di pusat data penyedia seperti <strong>Amazon Web Services (AWS)</strong>, <strong>Microsoft Azure</strong>, dan <strong>Google Cloud</strong> yang dapat dibuat, diskalakan naik-turun, dan diotomatisasi dengan cepat. Konsistensi Linux membuat administrator dapat menerapkan alat dan keterampilan yang sama di server fisik, VM, maupun <em>cloud</em>.
-    </p>
+    <ul>
+      <li>
+        <strong><em>Virtual Machines</em> (VM):</strong> Menjalankan beberapa sistem operasi sekaligus di atas satu mesin fisik melalui lapisan abstraksi perangkat keras bernama <strong><em>hypervisor</em></strong>. Linux dapat bertindak sebagai sistem <em>host</em> maupun <em>guest</em> untuk mengonsolidasikan beban kerja, menguji perangkat lunak secara terisolasi, atau menjalankan aplikasi lama (<em>legacy</em>). Dua <em>hypervisor open source</em> terkenal adalah <strong>Xen</strong> dan <strong>KVM</strong>. Xen banyak dipakai pada awal infrastruktur <em>cloud</em>. Sementara itu, <strong>KVM</strong> (<em>Kernel-based Virtual Machine</em>) terintegrasi langsung di <em>kernel</em> Linux, disponsori Red Hat, serta luas dipakai pada <em>public</em> dan <em>private cloud</em>.
+      </li>
+      <li>
+        <strong><em>Cloud Computing</em>:</strong> Menyediakan akses sumber daya tervirtualisasi sesuai permintaan (<em>on-demand</em>) lewat internet. <em>Cloud instances</em> merupakan mesin virtual yang berjalan di pusat data penyedia seperti <strong>Amazon Web Services (AWS)</strong>, <strong>Microsoft Azure</strong>, dan <strong>Google Cloud</strong>. Instans ini mudah dibuat, diskalakan, dan diotomatisasi dengan alat Linux yang sama seperti di server fisik.
+      </li>
+      <li>
+        <strong><em>Containers</em>:</strong> Bentuk virtualisasi ringan yang menjalankan aplikasi beserta dependensinya dalam ruang terisolasi sambil <strong>berbagi <em>kernel</em> sistem operasi <em>host</em></strong>. Karena tidak memuat sistem operasi <em>guest</em> utuh seperti VM, <em>container</em> jauh lebih hemat sumber daya, menyala cepat, dan portabel untuk alur kerja DevOps serta CI/CD. Namun, berbagi satu <em>kernel host</em> menuntut perhatian cermat pada praktik keamanan.
+      </li>
+    </ul>
 
-    <p>
-      <strong><em>Containers</em></strong> menawarkan bentuk virtualisasi yang lebih ringan: aplikasi beserta dependensinya dikemas dalam ruang terisolasi sambil <strong>berbagi <em>kernel</em> sistem operasi <em>host</em> yang sama</strong>. Karena tidak perlu memuat sistem operasi <em>guest</em> utuh seperti VM, <em>container</em> jauh lebih hemat sumber daya, menyala sangat cepat, portabel lintas lingkungan, dan konsisten—sehingga luas dipakai dalam alur kerja DevOps, CI/CD, dan <em>cloud</em>. Namun, karena berbagai <em>container</em> berbagi satu <em>kernel host</em>, praktik keamanan harus diperhatikan secara cermat.
-    </p>
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 314" role="img" aria-label="Perbandingan lapisan arsitektur Bare-Metal Server, Virtual Machine, dan Container pada Linux">
+        <!-- Column 1: Bare-Metal -->
+        <rect x="21" y="14" width="214" height="286" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1.4" />
+        <text x="128" y="36" text-anchor="middle" fill="var(--text-heading)" font-size="11.5" font-weight="600">1. BARE-METAL SERVER</text>
+        <text x="128" y="52" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Satu OS langsung di mesin fisik</text>
+
+        <rect x="33" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="78" y="108" text-anchor="middle" fill="var(--col-green)" font-size="10.5" font-weight="600">App A</text>
+        <text x="78" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">+ Pustaka</text>
+
+        <rect x="133" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="178" y="108" text-anchor="middle" fill="var(--col-green)" font-size="10.5" font-weight="600">App B</text>
+        <text x="178" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">+ Pustaka</text>
+
+        <rect x="33" y="170" width="190" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.3" />
+        <text x="128" y="197" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">Sistem Operasi Linux</text>
+        <text x="128" y="215" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">(Kernel &amp; Userspace)</text>
+
+        <rect x="33" y="242" width="190" height="46" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="128" y="263" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="600">Perangkat Keras Fisik</text>
+        <text x="128" y="278" text-anchor="middle" fill="var(--text-muted)" font-size="9">CPU, RAM, Disk, NIC</text>
+
+        <!-- Column 2: Virtual Machine -->
+        <rect x="253" y="14" width="214" height="286" rx="6" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.4" />
+        <text x="360" y="36" text-anchor="middle" fill="var(--col-purple)" font-size="11.5" font-weight="600">2. VIRTUAL MACHINE</text>
+        <text x="360" y="52" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Tiap VM membawa Guest OS utuh</text>
+
+        <!-- VM 1 -->
+        <rect x="265" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <rect x="271" y="72" width="78" height="36" rx="3" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="310" y="94" text-anchor="middle" fill="var(--text-primary)" font-size="10">App A</text>
+        <rect x="271" y="114" width="78" height="40" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1" />
+        <text x="310" y="131" text-anchor="middle" fill="var(--col-purple)" font-size="9.5" font-weight="600">Guest OS A</text>
+        <text x="310" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(Kernel A)</text>
+
+        <!-- VM 2 -->
+        <rect x="365" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <rect x="371" y="72" width="78" height="36" rx="3" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="410" y="94" text-anchor="middle" fill="var(--text-primary)" font-size="10">App B</text>
+        <rect x="371" y="114" width="78" height="40" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1" />
+        <text x="410" y="131" text-anchor="middle" fill="var(--col-purple)" font-size="9.5" font-weight="600">Guest OS B</text>
+        <text x="410" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(Kernel B)</text>
+
+        <rect x="265" y="170" width="190" height="28" rx="4" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="360" y="188" text-anchor="middle" fill="var(--col-yellow)" font-size="10" font-weight="600">Hypervisor (KVM / Xen)</text>
+
+        <rect x="265" y="204" width="190" height="28" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="360" y="222" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="600">Host OS Linux</text>
+
+        <rect x="265" y="242" width="190" height="46" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="360" y="263" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="600">Perangkat Keras Fisik</text>
+        <text x="360" y="278" text-anchor="middle" fill="var(--text-muted)" font-size="9">CPU, RAM, Disk, NIC</text>
+
+        <!-- Column 3: Container -->
+        <rect x="485" y="14" width="214" height="286" rx="6" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.4" />
+        <text x="592" y="36" text-anchor="middle" fill="var(--col-green)" font-size="11.5" font-weight="600">3. CONTAINER</text>
+        <text x="592" y="52" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Berbagi Kernel, isolasi Userspace</text>
+
+        <!-- Container 1 -->
+        <rect x="497" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="542" y="88" text-anchor="middle" fill="var(--col-green)" font-size="10" font-weight="600">Container A</text>
+        <text x="542" y="110" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">App A +</text>
+        <text x="542" y="125" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Dependensi</text>
+        <text x="542" y="147" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(Userspace)</text>
+
+        <!-- Container 2 -->
+        <rect x="597" y="66" width="90" height="94" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="642" y="88" text-anchor="middle" fill="var(--col-green)" font-size="10" font-weight="600">Container B</text>
+        <text x="642" y="110" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">App B +</text>
+        <text x="642" y="125" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Dependensi</text>
+        <text x="642" y="147" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(Userspace)</text>
+
+        <rect x="497" y="170" width="190" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.3" />
+        <text x="592" y="193" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">Host OS Linux</text>
+        <text x="592" y="210" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Shared Host Kernel</text>
+        <text x="592" y="224" text-anchor="middle" fill="var(--text-muted)" font-size="8.5">(Fitur Isolasi Kernel)</text>
+
+        <rect x="497" y="242" width="190" height="46" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="592" y="263" text-anchor="middle" fill="var(--text-primary)" font-size="10" font-weight="600">Perangkat Keras Fisik</text>
+        <text x="592" y="278" text-anchor="middle" fill="var(--text-muted)" font-size="9">CPU, RAM, Disk, NIC</text>
+      </svg>
+      <figcaption><strong>Gambar A.4.1.</strong> Perbandingan lapisan arsitektur antara <em>bare-metal server</em>, <em>virtual machine</em> (dengan <em>guest OS</em> terpisah), dan <em>container</em> (berbagi <em>kernel host</em>).</figcaption>
+    </figure>
+
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi — Perumahan Mandiri vs Unit Apartemen</p>
+      <p>
+        Sebuah <em>virtual machine</em> menyerupai rumah mandiri yang masing-masing memiliki fondasi, saluran listrik, dan pipa air terpisah di atas satu kavling tanah. Sebaliknya, <em>container</em> menyerupai unit apartemen berpintu terpisah yang berdiri di atas satu fondasi dan utilitas bangunan utama (<em>kernel host</em>) yang sama sehingga pembangunannya jauh lebih ringan dan cepat.
+      </p>
+      <p class="analogy-limit">
+        <strong>Batas analogi:</strong> Analogi ini berhenti berlaku pada keamanan inti. Celah pada <em>kernel host</em> yang dipakai bersama dapat memengaruhi seluruh <em>container</em> di atasnya, berbeda dari isolasi perangkat keras virtual pada VM.
+      </p>
+    </div>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        <strong>Banyak orang mengira</strong> <em>container</em> hanyalah <em>virtual machine</em> berukuran kecil yang memiliki sistem operasi sendiri. <strong>Padahal</strong> <em>container</em> tidak memuat sistem operasi <em>guest</em> lengkap, <strong>karena</strong> <em>container</em> berbagi <em>kernel host</em> Linux sambil mengisolasi <em>userspace</em> dan dependensi aplikasinya.
+      </p>
+    </div>
 
     <table>
       <thead>
         <tr>
-          <th>Perbandingan</th>
+          <th>Aspek Perbandingan</th>
           <th>Virtual Machine (VM)</th>
           <th>Container</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Arsitektur</strong></td>
-          <td>Berjalan di atas <em>hypervisor</em>; tiap VM memuat sistem operasi <em>guest</em> lengkap.</td>
-          <td>Berjalan di atas fitur inti <em>kernel</em> Linux; berbagi <em>kernel host</em> sambil mengisolasi <em>userspace</em>.</td>
+          <td><strong>Arsitektur Inti</strong></td>
+          <td>Berjalan di atas <em>hypervisor</em>; setiap VM memuat sistem operasi <em>guest</em> lengkap.</td>
+          <td>Memanfaatkan fitur inti <em>kernel</em> Linux; berbagi <em>kernel host</em> dan mengisolasi <em>userspace</em>.</td>
         </tr>
         <tr>
-          <td><strong>Sumber Daya &amp; Startup</strong></td>
-          <td>Lebih berat karena menyertakan OS utuh.</td>
-          <td>Sangat ringan, hemat sumber daya, dan waktu mulai cepat.</td>
+          <td><strong>Efisiensi &amp; Startup</strong></td>
+          <td>Konsumsi sumber daya lebih besar karena memuat OS utuh.</td>
+          <td>Ringan, hemat sumber daya, dan waktu mulai sangat cepat.</td>
         </tr>
         <tr>
           <td><strong>Catatan Isolasi</strong></td>
           <td>Isolasi penuh di tingkat perangkat keras virtual.</td>
-          <td>Isolasi di tingkat proses/<em>userspace</em>; berbagi <em>kernel host</em> sehingga praktik keamanan perlu perhatian ekstra.</td>
+          <td>Isolasi di tingkat <em>userspace</em>; berbagi <em>kernel host</em> menuntut praktik keamanan ketat.</td>
         </tr>
       </tbody>
     </table>
@@ -111,19 +227,44 @@
 
     <ul>
       <li>
-        <strong><em>Embedded systems</em>:</strong> Komputer khusus yang dirancang untuk satu tugas spesifik dengan keterbatasan CPU, memori, dan penyimpanan—contohnya router, <em>smart TV</em>, pengontrol industri, sistem otomotif, perangkat medis, dan perangkat <em>Internet of Things</em> (IoT). Karena modular, pengembang Linux cukup menyertakan komponen yang dibutuhkan saja. Sistem ini biasanya berjalan tanpa GUI (atau sekadar panel kendali ringkas), walau sebagian perangkat seperti <em>infotainment</em> mobil atau perangkat rumah pintar menyediakan antarmuka grafis penuh.
+        <strong><em>Embedded systems</em> (sistem tertanam):</strong> Komputer khusus untuk tugas spesifik dengan sumber daya CPU, memori, dan penyimpanan terbatas. Contohnya meliputi router, <em>smart TV</em>, pengendali industri, sistem otomotif, perangkat medis, dan perangkat <em>Internet of Things</em> (IoT). Karena Linux modular, pengembang hanya menyertakan komponen yang dibutuhkan. Perangkat ini umumnya tanpa GUI, meski beberapa sistem seperti <em>infotainment</em> mobil menyediakan tampilan grafis lengkap.
       </li>
       <li>
-        <strong><em>High Performance Computing</em> (HPC) <em>clusters</em>:</strong> Gabungan banyak komputer saling terhubung (disebut <strong><em>nodes</em></strong>) yang bekerja bersama lewat <em>parallel computing</em> untuk menyelesaikan hitungan raksasa—seperti simulasi ilmiah, analisis data, kecerdasan buatan, dan komputasi rekayasa. Sebuah <em>cluster</em> HPC umumnya terdiri dari <em>compute nodes</em>, penyimpanan bersama (<em>shared storage</em>), interkoneksi berkecepatan tinggi, serta satu <strong><em>head node</em> (<em>master node</em>)</strong> yang mengatur penjadwalan pekerjaan, alokasi sumber daya, dan pembagian beban kerja. Linux mendominasi superkomputer dan HPC berkat skalabilitas hingga ribuan node serta kebebasan mengoptimalkan kode untuk perangkat keras khusus seperti GPU.
+        <strong><em>High Performance Computing</em> (HPC) <em>clusters</em>:</strong> Gabungan banyak komputer saling terhubung (disebut <strong><em>nodes</em></strong>) yang bekerja bersama lewat komputasi paralel (<em>parallel computing</em>) untuk simulasi ilmiah, analisis data, kecerdasan buatan, dan komputasi rekayasa. Sebuah klaster HPC terdiri dari <em>compute nodes</em>, penyimpanan bersama (<em>shared storage</em>), interkoneksi berkecepatan tinggi, serta satu <strong><em>head node</em> (<em>master node</em>)</strong> pengatur penjadwalan dan pembagian beban kerja. Linux mendominasi superkomputer karena skalabilitas ribuan node dan dukungan perangkat keras khusus seperti GPU.
       </li>
     </ul>
 
-    <h2>A.4.2. Editor Teks, Peran Client-Server, dan Configuration Management</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman Subbab</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2</span> Apa perbedaan pendekatan desain antara lingkungan desktop GNOME dan KDE Plasma?</li>
+        <li><span class="bloom-badge c4">C4</span> Mengapa <em>container</em> menyala lebih cepat daripada <em>virtual machine</em>, dan risiko keamanan apa yang tetap perlu diwaspadai?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>GNOME menekankan kesederhanaan, konsistensi, dan setelan bawaan ringkas sesuai prinsip KISS. KDE Plasma mengutamakan fleksibilitas, koleksi aplikasi terintegrasi, dan kustomisasi mendalam.</li>
+            <li><em>Container</em> hanya mengemas aplikasi beserta dependensinya tanpa mem-<em>boot</em> sistem operasi <em>guest</em> lengkap. Karena seluruh <em>container</em> berbagi satu <em>kernel host</em>, praktik keamanan ketat wajib dijaga agar tidak terjadi eskalasi lintas <em>container</em>.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Ketika Linux dijalankan pada server, <em>cloud instance</em>, atau perangkat tertanam tanpa layar grafis, bagaimana administrator menyunting berkas dan menyeragamkan konfigurasi puluhan mesin sekaligus?
+    </p>
+
+    <h2>A.4.2. Mengelola Sistem Tanpa GUI dengan Editor CLI, Peran Client-Server, dan IaC</h2>
+
+    <p>
+      Saat mengelola server jarak jauh tanpa antarmuka grafis, pekerjaan menyunting konfigurasi dan menulis skrip dilakukan langsung di terminal. Selain itu, administrator harus memahami bagaimana mesin saling bertukar layanan di jaringan serta cara mengotomatiskan pengaturan skala besar.
+    </p>
 
     <h3>Editor Teks Berbasis Command Line: vi/vim dan nano</h3>
 
     <p>
-      Di server, <em>cloud instance</em>, maupun perangkat <em>embedded</em> yang tidak memiliki GUI, pekerjaan seperti menyunting file konfigurasi dan menulis skrip dilakukan langsung lewat editor teks di terminal. Dua editor yang paling lazim ditemui di Linux adalah <strong><code>vi</code></strong> (beserta penerusnya, <strong><code>vim</code></strong>) dan <strong><code>nano</code></strong>.
+      Dua editor teks terminal yang paling umum dijumpai pada sistem Linux adalah <strong><code>vi</code></strong> (serta versi penyempurnaannya, <strong><code>vim</code></strong>) dan <strong><code>nano</code></strong>:
     </p>
 
     <table>
@@ -131,19 +272,19 @@
         <tr>
           <th>Editor</th>
           <th>Karakteristik Utama</th>
-          <th>Cocok Untuk</th>
+          <th>Kecocokan Penggunaan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong><code>vi</code> / <code>vim</code></strong></td>
-          <td>Tersedia bawaan di hampir seluruh sistem mirip Unix; sangat ringan, kuat, dan andal. Bekerja dengan beberapa mode (seperti <em>command mode</em> dan <em>insert mode</em>) sehingga punya kurva belajar lebih curam.</td>
-          <td>Administrasi jarak jauh, lingkungan minimal, dan penyuntingan kompleks secara cepat bagi pengguna berpengalaman.</td>
+          <td>Tersedia bawaan di hampir seluruh sistem mirip Unix; sangat ringan dan andal. Memakai beberapa mode (seperti <em>command mode</em> dan <em>insert mode</em>) dengan kurva belajar curam.</td>
+          <td>Administrasi jarak jauh, lingkungan minimal, dan penyuntingan kompleks cepat bagi pengguna mahir.</td>
         </tr>
         <tr>
           <td><strong><code>nano</code></strong></td>
-          <td>Dirancang sederhana dan ramah pengguna; menampilkan petunjuk pintasan keyboard langsung di layar sehingga mudah dipahami tanpa berpindah mode.</td>
-          <td>Pemula serta penyuntingan konfigurasi ringan secara cepat.</td>
+          <td>Dirancang sederhana dan ramah pemula; menampilkan petunjuk pintasan papan ketik langsung di layar tanpa kerumitan berpindah mode.</td>
+          <td>Pemula dan penyuntingan berkas konfigurasi cepat secara langsung.</td>
         </tr>
       </tbody>
     </table>
@@ -151,72 +292,100 @@
     <h3>Peran Client dan Server dalam Jaringan</h3>
 
     <p>
-      Dalam jaringan komputer, sistem Linux beroperasi dalam dua peran dasar yang saling melengkapi melalui protokol baku (seperti HTTP/HTTPS untuk web dan SSH untuk akses terminal jarak jauh):
+      Sistem Linux di jaringan berinteraksi dalam dua peran dasar melalui protokol baku, seperti HTTP/HTTPS untuk layanan web dan SSH untuk sesi terminal jarak jauh:
     </p>
 
     <ul>
       <li>
-        <strong><em>Server</em>:</strong> Menyediakan layanan, sumber daya, atau data ke mesin lain melalui jaringan—seperti <em>web hosting</em>, berbagi file, autentikasi, basis data, atau e-mail. Umumnya berjalan terus-menerus tanpa GUI dan dioptimalkan untuk stabilitas, keamanan, serta performa.
+        <strong><em>Server</em>:</strong> Menyediakan layanan, sumber daya, atau data kepada sistem lain melalui jaringan—seperti <em>web hosting</em>, berbagi berkas, autentikasi, basis data, atau surel. Umumnya beroperasi terus-menerus tanpa GUI demi kestabilan, keamanan, dan kinerja.
       </li>
       <li>
-        <strong><em>Client</em>:</strong> Meminta dan memakai layanan server—bisa berupa desktop, laptop, perangkat <em>mobile</em>, maupun server lain—menggunakan aplikasi grafis atau <em>command-line</em> (misalnya <em>browser</em> untuk HTTP, klien SSH untuk administrasi jarak jauh, atau manajer file untuk <em>network share</em>).
+        <strong><em>Client</em>:</strong> Meminta dan memakai layanan server—baik dari desktop, laptop, perangkat seluler, maupun server lain—melalui aplikasi grafis atau baris perintah seperti peramban web dan klien SSH.
       </li>
     </ul>
 
     <p>
-      Satu mesin Linux dapat menjalankan <strong>kedua peran sekaligus</strong> pada waktu bersamaan; contohnya, sebuah mesin bisa bertindak sebagai <em>web server</em> sambil mengakses layanan eksternal sebagai <em>client</em>.
+      Satu mesin Linux dapat menjalankan <strong>peran <em>client</em> dan <em>server</em> secara bersamaan</strong>. Sebagai contoh, sebuah komputer dapat melayani situs sebagai <em>web server</em> sambil mengakses layanan eksternal lain sebagai <em>client</em>.
     </p>
 
     <h3>Configuration Management Tools dan Infrastructure as Code (IaC)</h3>
 
     <p>
-      Infrastruktur TI modern jarang hanya terdiri dari satu komputer; biasanya ada puluhan, ratusan, hingga ribuan mesin yang konfigurasinya harus seragam. Mengatur mesin satu per satu secara manual rawan salah, lambat, dan sulit dirawat.
+      Infrastruktur TI modern biasanya terdiri dari puluhan, ratusan, hingga ribuan mesin yang konfigurasinya harus selalu seragam. Menjalankan perintah secara manual di tiap mesin sangat lambat, rawan kesalahan, dan sulit dirawat.
     </p>
 
     <p>
-      <strong><em>Configuration management tools</em></strong> hadir untuk mengotomatiskan pemasangan, pengaturan, dan pemeliharaan sistem agar seluruh mesin tetap berada pada kondisi yang konsisten. Alih-alih mengetik perintah manual di tiap server, administrator mendefinisikan kondisi akhir yang diinginkan (<em>desired state</em>) dalam kode khusus, lalu alat tersebut membaca dan menerapkannya secara otomatis. Pendekatan ini dikenal dengan istilah <strong><em>Infrastructure as Code</em> (IaC)</strong>.
+      <strong><em>Configuration management tools</em></strong> (alat manajemen konfigurasi) mengotomatiskan pemasangan, pengaturan, dan pemeliharaan sistem agar kondisi seluruh mesin tetap konsisten. Administrator mendefinisikan kondisi akhir yang diinginkan (<em>desired state</em>) dalam kode khusus, lalu alat tersebut menerapkannya secara otomatis. Pendekatan ini disebut <strong><em>Infrastructure as Code</em> (IaC)</strong>. <span class="verify-tag">[PERLU VERIFIKASI: Sumber asli tidak mencantumkan contoh nama perangkat lunak configuration management konkret.]</span>
     </p>
 
-    <h2>A.4.3. Keamanan Transfer, Penyimpanan Data, dan Perangkat USB</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman Subbab</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2</span> Mengapa <code>vi</code> tetap penting dipelajari administrator server meskipun <code>nano</code> lebih ramah bagi pemula?</li>
+        <li><span class="bloom-badge c3">C3</span> Jelaskan bagaimana konsep <em>Infrastructure as Code</em> (IaC) menyelesaikan risiko kesalahan manusia saat mengelola ratusan server Linux!</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Editor <code>vi</code> tersedia secara bawaan pada hampir semua sistem mirip Unix dan sangat ringan sehingga dapat diandalkan pada server minimal atau kondisi pemulihan darurat.</li>
+            <li>Melalui IaC, administrator menuliskan kondisi akhir sistem (<em>desired state</em>) satu kali dalam bentuk kode. Alat manajemen konfigurasi kemudian menerapkan dan menjaga keseragaman kondisi tersebut otomatis pada seluruh server.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Kemudahan mengelola dan menghubungkan server Linux harus diimbangi perlindungan data. Subbab berikutnya membahas cara mengamankan data saat melintasi jaringan, tersimpan di disk, dan berpindah lewat USB.
+    </p>
+
+    <h2>A.4.3. Melindungi Data Saat Dikirim, Disimpan di Disk, dan Dipindahkan Lewat USB</h2>
 
     <p>
-      Data yang melintasi internet melewati banyak router dan jaringan yang berpotensi disadap pihak ketiga. Demikian pula, data yang tersimpan di media fisik bisa dibaca siapa saja jika perangkatnya berpindah tangan. Untuk melindungi kerahasiaan dan keutuhan data, enkripsi diterapkan baik saat data dikirim maupun disimpan.
+      Data menghadapi dua ancaman besar dalam siklus hidupnya: penyadapan saat melintasi banyak router di internet dan pembacaan tanpa izin saat media penyimpanan fisik jatuh ke tangan pihak lain. Enkripsi menutup kedua celah tersebut demi menjaga kerahasiaan serta keutuhan data.
     </p>
 
     <h3>Transport Layer Security (TLS) dan HTTPS</h3>
 
     <p>
-      <strong><em>Transport Layer Security</em> (TLS)</strong> adalah protokol kriptografi yang mengamankan koneksi jaringan, dan digunakan oleh <strong>HTTPS</strong> (<em>HTTP over TLS</em>) saat mengirim data sensitif seperti nomor kartu kredit melalui web. Dengan memadukan kriptografi <em>symmetric</em> dan <em>public-key</em>, TLS memberikan privasi sekaligus keaslian sehingga tidak ada pihak ketiga yang dapat menguping atau mengubah isi komunikasi selama sesi berlangsung.
+      <strong><em>Transport Layer Security</em> (TLS)</strong> adalah protokol kriptografi yang mengamankan koneksi jaringan. Protokol <strong>HTTPS</strong> (<em>HTTP over TLS</em>) memanfaatkan TLS saat mengirim data sensitif—seperti nomor kartu kredit—melalui web. Dengan memadukan kriptografi <em>symmetric</em> dan <em>public-key</em>, TLS menjamin privasi sekaligus keaslian sehingga pihak ketiga tidak dapat menguping atau mengubah isi komunikasi selama sesi berlangsung.
     </p>
 
     <p>
-      Untuk mengenali apakah sebuah situs web dapat dipercaya, perhatikan ikon gembok (<em>lock</em>) pada bilah alamat <em>browser</em>. Anda bahkan bisa mengeklik ikon tersebut untuk memeriksa sertifikat keamanan situsnya.
+      Untuk mengenali situs web tepercaya, pengguna peramban dianjurkan memeriksa ikon gembok (<em>lock</em>) pada bilah alamat dan mengekliknya untuk meninjau sertifikat keamanan situs tersebut. <span class="verify-tag">[PERLU VERIFIKASI: Sumber asli masih merujuk ikon gembok (lock) pada bilah alamat browser; sebagian browser modern mengganti ikon gembok dengan ikon pengaturan situs (tune icon) untuk menghindari salah tafsir keamanan.]</span>
     </p>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        <strong>Banyak orang mengira</strong> mengaktifkan HTTPS juga melindungi data yang tersimpan di dalam disk lokal komputer. <strong>Padahal</strong> HTTPS dan TLS hanya mengenkripsi data selama pengiriman lewat jaringan, <strong>karena</strong> data yang tersimpan pada media penyimpanan lokal memerlukan enkripsi disk tersendiri.
+      </p>
+    </div>
 
     <h3>Enkripsi Disk: Stacked vs Block Device Encryption</h3>
 
     <p>
-      Untuk melindungi data yang tersimpan di media penyimpanan, seluruh disk atau partisi dapat dienkripsi menggunakan dua pendekatan dasar di Linux:
+      Untuk mengamankan data tersimpan pada disk atau partisi, Linux mengenal dua metode dasar enkripsi penyimpanan:
     </p>
 
     <table>
       <thead>
         <tr>
-          <th>Metode</th>
-          <th>Cara Kerja</th>
-          <th>Tingkat Perlindungan Saat Offline</th>
+          <th>Metode Enkripsi</th>
+          <th>Posisi Kerja</th>
+          <th>Kondisi Media Saat Offline</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>Stacked Filesystem Encryption</strong></td>
-          <td>Berjalan <strong>di atas</strong> <em>filesystem</em> yang sudah ada. File dan direktori dienkripsi sebelum ditulis serta didekripsi saat dibaca.</td>
-          <td>Isi file (dan umumnya nama file/direktori) tampak acak, tetapi struktur <em>filesystem</em> inang masih terlihat sebagai file biasa, <em>symbolic link</em>, <em>hardlink</em>, dll.</td>
+          <td>Berjalan <strong>di atas</strong> <em>filesystem</em> yang sudah ada; berkas dan direktori dienkripsi sebelum ditulis serta didekripsi saat dibaca.</td>
+          <td>Isi berkas (dan umumnya nama berkas/direktori) tampak acak, tetapi keberadaan berkas, <em>symbolic link</em>, <em>hardlink</em>, dan <em>filesystem</em> inangnya tetap terlihat.</td>
         </tr>
         <tr>
           <td><strong>Block Device Encryption</strong></td>
-          <td>Berjalan <strong>di bawah</strong> lapisan <em>filesystem</em>; mengenkripsi seluruh blok data yang ditulis ke perangkat penyimpanan.</td>
-          <td>Seluruh media tampak seperti data acak semata. Tanpa dekripsi, orang lain bahkan tidak bisa mengetahui jenis <em>filesystem</em>, jumlah/ukuran file, struktur direktori, metadata, maupun hak aksesnya.</td>
+          <td>Berjalan <strong>di bawah</strong> lapisan <em>filesystem</em>; mengenkripsi seluruh blok yang ditulis ke perangkat penyimpanan.</td>
+          <td>Seluruh media tampak seperti data acak semata. Tanpa dekripsi, orang lain tidak dapat melihat jenis <em>filesystem</em>, struktur direktori, ukuran berkas, metadata, maupun hak aksesnya.</td>
         </tr>
       </tbody>
     </table>
@@ -224,66 +393,154 @@
     <h3>Penanganan Aman Perangkat USB</h3>
 
     <p>
-      Perangkat USB praktis untuk memindahkan data dan menghubungkan periferal, tetapi juga membuka risiko keamanan: mulai dari masuknya <em>malware</em>, akses data ilegal, kebocoran data keluar (<em>data exfiltration</em>), hingga perangkat keras berbahaya. Kekhawatiran utamanya adalah kebiasaan sistem yang otomatis memasang (<em>auto-mount</em>) penyimpanan USB begitu dicolokkan.
+      Perangkat USB mempermudah pemindahan berkas dan sambungan periferal, tetapi membawa risiko <em>malware</em>, akses tak sah, kebocoran data (<em>data exfiltration</em>), serta perangkat keras berbahaya. Masalah utamanya adalah fitur pemasangan otomatis (<em>auto-mount</em>) begitu media USB dicolokkan.
     </p>
 
     <p>
-      Di Linux, administrator dapat mengendalikan perilaku <em>auto-mount</em>, mengatur izin akses melalui file perangkat di direktori <code>/dev</code> bersama hak akses dan keanggotaan grup, serta menetapkan aturan izin atau blokir berdasarkan atribut spesifik perangkat seperti <em>vendor ID</em>, <em>product ID</em>, atau <em>serial number</em>. Selain itu, data sensitif pada media USB lepas-pasang wajib dienkripsi agar tetap tidak terbaca bila perangkat hilang atau dicuri.
+      Administrator Linux dapat membatasi perilaku <em>auto-mount</em> dan mengatur akses perangkat melalui berkas perangkat pada direktori <code>/dev</code> beserta hak akses serta keanggotaan grup. Linux juga dapat dikonfigurasi untuk mengizinkan, menolak, atau membatasi perangkat spesifik berdasarkan atribut seperti <em>vendor ID</em>, <em>product ID</em>, atau <em>serial number</em>. Selain itu, data sensitif pada media USB lepas-pasang wajib dienkripsi agar tetap aman bila perangkat hilang atau dicuri.
     </p>
 
-    <h2>A.4.4. Penanganan Kredensial Secara Aman</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman Subbab</p>
+      <ol>
+        <li><span class="bloom-badge c2">C2</span> Apa dua manfaat utama yang diberikan protokol TLS pada koneksi HTTPS?</li>
+        <li><span class="bloom-badge c4">C4</span> Mengapa <em>block device encryption</em> menyembunyikan informasi lebih menyeluruh daripada <em>stacked filesystem encryption</em> apabila disk diperiksa saat <em>offline</em>?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>TLS menjamin <strong>privasi</strong> (mencegah penyadapan isi komunikasi) dan <strong>keaslian/integritas</strong> (mencegah pengubahan data selama sesi) lewat kombinasi kriptografi <em>symmetric</em> dan <em>public-key</em>.</li>
+            <li><em>Block device encryption</em> bekerja di bawah lapisan <em>filesystem</em> sehingga mengenkripsi seluruh blok termasuk jenis <em>filesystem</em>, struktur direktori, ukuran berkas, metadata, dan hak akses. Pada <em>stacked encryption</em>, struktur <em>filesystem</em> inang masih tampak.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
 
-    <h3>Kata Sandi Kuat dan Bahaya Daur Ulang Password</h3>
+    <p class="transition-note">
+      Enkripsi jalur jaringan dan disk tidak akan cukup bila akun pengguna mudah ditembus. Subbab terakhir ini membahas cara melindungi kredensial masuk secara berlapis.
+    </p>
+
+    <h2>A.4.4. Mengamankan Kredensial dengan Kata Sandi Kuat, Password Manager, MFA, dan Passkeys</h2>
 
     <p>
-      Memilih kata sandi yang kuat adalah langkah perlindungan dasar yang sering disepelekan. Hindari pola yang mudah ditebak seperti <code>qwerty</code>, <code>123456</code>, <code>654321</code>, tanggal lahir, atau kode pos—kombinasi inilah yang pertama kali dicoba penyerang.
+      Banyak kebocoran akun berawal dari kebiasaan sederhana: memakai pola kata sandi yang mudah ditebak seperti <code>qwerty</code>, <code>123456</code>, <code>654321</code>, tanggal lahir, atau kode pos. Kombinasi tersebut selalu menjadi daftar pertama yang dicoba penyerang.
+    </p>
+
+    <h3>Kata Sandi Kuat, Bahaya Daur Ulang, dan Password Manager</h3>
+
+    <p>
+      Salah satu teknik lama untuk membuat kata sandi kuat adalah menyusun kalimat pengingat lalu mengambil huruf pertama setiap kata. Sebagai contoh dari materi LPI, kalimat <em>"I would be happy if I had a 1000 friends like Mike."</em> menghasilkan <code>IwbhiIha1000flM</code> yang terdiri dari 15 karakter. Meski lebih kuat, teknik kalimat sulit dipertahankan ketika jumlah layanan yang kita gunakan terus bertambah.
     </p>
 
     <p>
-      Salah satu teknik lama yang cukup dikenal adalah membuat kalimat pengingat lalu mengambil huruf pertama dari tiap kata. Misalnya, untuk akun media sosial Anda memakai kalimat <em>"I would be happy if I had a 1000 friends like Mike."</em> Hasilnya menjadi <code>IwbhiIha1000flM</code> (15 karakter, sulit ditebak namun masih bisa diingat selama Anda hafal kalimatnya).
+      Di sisi lain, pengguna <strong>tidak boleh mendaur ulang kata sandi yang sama</strong> di berbagai layanan. Jika satu situs mengalami kebocoran data, pihak jahat segera mencoba pasangan surel dan kata sandi tersebut pada berbagai layanan populer lainnya.
     </p>
 
     <p>
-      Walau membantu, metode kalimat akan kerepotan saat jumlah akun kita mencapai puluhan. Di sisi lain, Anda <strong>tidak boleh memakai ulang kata sandi yang sama</strong> di layanan berbeda: jika satu layanan mengalami kebocoran data, pihak jahat langsung mencoba pasangan alamat e-mail dan kata sandi tersebut ke berbagai layanan populer lainnya.
-    </p>
-
-    <h3>Password Manager</h3>
-
-    <p>
-      Solusi paling aman untuk mengelola banyak akun adalah memakai <strong><em>password manager</em></strong>—aplikasi yang menyimpan seluruh nama pengguna dan kata sandi dalam bentuk terenkripsi yang dibuka memakai satu <strong><em>master password</em></strong>. Ada dua kunci utama saat memakainya: hafalkan <em>master password</em> Anda dengan baik, dan buat kata sandi acak yang unik untuk setiap layanan (memanfaatkan <em>random password generator</em> bawaannya). Menggunakan <em>password manager</em> untuk menyimpan kata sandi daur ulang atau lemah justru menghilangkan manfaat keamanannya.
+      Solusi paling aman saat ini adalah menggunakan <strong><em>password manager</em></strong>—aplikasi penyimpan seluruh nama pengguna dan kata sandi dalam bentuk terenkripsi yang dibuka dengan satu <strong><em>master password</em></strong>. Dua aturan kuncinya adalah menghafal <em>master password</em> dengan baik dan membuat kata sandi acak yang unik bagi setiap layanan memakai generator bawaan. Memakai <em>password manager</em> untuk menyimpan kata sandi daur ulang justru menggagalkan tujuan keamanannya.
     </p>
 
     <h3>Multi-Factor Authentication (MFA) dan Passkeys</h3>
 
     <p>
-      Mengandalkan kata sandi saja kini tidak lagi dianggap cukup. Praktik keamanan modern menambahkan lapisan perlindungan melalui <strong><em>Multi-Factor Authentication</em> (MFA)</strong> dan <strong><em>passkeys</em></strong>:
+      Mengandalkan kata sandi saja kini tidak lagi memadai. Praktik keamanan modern menambahkan dua mekanisme perlindungan lanjutan:
     </p>
 
     <ul>
       <li>
-        <strong><em>Multi-Factor Authentication</em> (MFA):</strong> Mewajibkan dua atau lebih faktor verifikasi yang saling independen sebelum akses diberikan, yang dikelompokkan menjadi: sesuatu yang Anda <strong>ketahui</strong> (<em>something you know</em>, misalnya kata sandi), sesuatu yang Anda <strong>miliki</strong> (<em>something you have</em>, misalnya ponsel atau token keamanan), dan sesuatu yang melekat pada <strong>diri Anda</strong> (<em>something you are</em>, misalnya sidik jari atau pengenalan wajah). Kalaupun kata sandi bocor, akun tetap terlindungi. Di Linux, MFA dapat dipasang pada proses login, akses SSH, maupun operasi berhak khusus.
+        <strong><em>Multi-Factor Authentication</em> (MFA):</strong> Mewajibkan dua atau lebih faktor verifikasi independen sebelum akses diberikan. Faktornya meliputi <em>something you know</em> (kata sandi), <em>something you have</em> (ponsel atau token), dan <em>something you are</em> (sidik jari atau pengenalan wajah). Kalaupun kata sandi bocor, akses tetap tertahan. Di Linux, MFA dapat diintegrasikan pada login, akses SSH, dan operasi berhak khusus.
       </li>
       <li>
-        <strong><em>Passkeys</em>:</strong> Metode autentikasi tanpa kata sandi (<em>passwordless</em>) berbasis kriptografi kunci publik. Alih-alih menyimpan kata sandi di server, sistem memakai sepasang kunci kriptografi: <em>private key</em> tersimpan aman dan tidak pernah meninggalkan perangkat pengguna (dibuka lewat biometrik atau PIN perangkat), sementara <em>public key</em> disimpan oleh layanan. Cara ini menutup vektor serangan seperti <em>phishing</em>, <em>credential stuffing</em>, dan kebocoran kata sandi, serta terintegrasi baik dengan <em>smartphone</em> maupun kunci keamanan fisik. Dukungan <em>passkeys</em> di Linux juga terus berkembang melalui standar terbuka.
+        <strong><em>Passkeys</em>:</strong> Metode autentikasi tanpa kata sandi (<em>passwordless</em>) berbasis kriptografi kunci publik. Sistem memakai pasangan kunci: <em>private key</em> tersimpan aman dan tidak pernah meninggalkan perangkat pengguna (dibuka dengan biometrik atau PIN perangkat), sedangkan <em>public key</em> disimpan oleh layanan. Cara ini menghilangkan vektor serangan seperti <em>phishing</em>, <em>credential stuffing</em>, dan kebocoran kata sandi, serta kian didukung melalui standar terbuka di Linux.
       </li>
     </ul>
 
-    <div class="callout infra">
-      <p class="callout-title">Konteks Kerja IT Infrastructure</p>
+    <div class="worked-example">
+      <div class="we-header">Contoh Kerja Bertahap — Evaluasi Keamanan Data dan Kredensial Linux (Contoh Ilustratif)</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap</span>
+        <p>
+          <strong>Skenario (contoh ilustratif):</strong> Seorang staf memakai kata sandi kuat sepanjang 15 karakter yang sama untuk surel, portal kerja, dan akses SSH server, serta menyimpan laporan sensitif pada USB tanpa enkripsi.
+        </p>
+        <ol>
+          <li><strong>Identifikasi celah risiko:</strong> Daur ulang kata sandi membuka celah serangan berantai bila satu layanan bocor; USB tanpa enkripsi mudah dibaca bila hilang atau dicuri.</li>
+          <li><strong>Perbaikan kredensial:</strong> Gunakan <strong><em>password manager</em></strong> untuk membuat kata sandi acak unik di setiap layanan dan aktifkan <strong>MFA</strong> pada akses surel serta SSH.</li>
+          <li><strong>Perbaikan media lepas-pasang:</strong> Terapkan <strong>enkripsi</strong> pada perangkat USB serta kendalikan kebijakan <em>auto-mount</em> di sistem Linux.</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong</span>
+        <p>
+          <strong>Skenario (contoh ilustratif):</strong> Sebuah tim ingin menyembunyikan isi berkas, nama direktori, jenis <em>filesystem</em>, dan metadata laptop kerja bila perangkat dicuri saat mati. Mereka juga ingin beralih ke autentikasi tanpa kata sandi yang tahan <em>phishing</em>. Lengkapi bagian kosong berikut:
+        </p>
+        <ol>
+          <li>Untuk menyembunyikan seluruh struktur disk hingga jenis <em>filesystem</em> saat <em>offline</em>, pilih metode [____].</li>
+          <li>Metode autentikasi tanpa kata sandi yang menyimpan <em>private key</em> hanya pada perangkat pengguna dan dibuka biometrik/PIN adalah [____].</li>
+        </ol>
+        <details class="answer-box">
+          <summary>Lihat Kunci Tahap 2</summary>
+          <div class="answer-content">
+            <ol>
+              <li><strong><em>Block device encryption</em></strong> (bekerja di bawah lapisan <em>filesystem</em> sehingga seluruh blok tampak seperti data acak saat <em>offline</em>).</li>
+              <li><strong><em>Passkeys</em></strong> (berbasis kriptografi kunci publik untuk mencegah <em>phishing</em>, <em>credential stuffing</em>, dan kebocoran kata sandi).</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Skenario (contoh ilustratif):</strong> Anda diminta merancang pengelolaan aman bagi 60 server web Linux tanpa GUI yang melayani transaksi pelanggan. Tentukan solusi untuk: (1) menyeragamkan 60 server, (2) menyunting berkas terminal bagi pemula, (3) melindungi transaksi web, dan (4) melapisi autentikasi SSH!
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Pembahasan Tahap 3</summary>
+          <div class="answer-content">
+            <ol>
+              <li>Gunakan <strong><em>configuration management tools</em> (Infrastructure as Code)</strong> untuk mendefinisikan dan menegakkan <em>desired state</em> secara seragam.</li>
+              <li>Gunakan editor <strong><code>nano</code></strong> yang menampilkan petunjuk pintasan langsung di layar (sementara <code>vi</code>/<code>vim</code> menjadi opsi andal bila hanya editor bawaan yang tersedia).</li>
+              <li>Aktifkan <strong>HTTPS (TLS)</strong> untuk menjamin privasi dan keaslian data selama pengiriman di jaringan.</li>
+              <li>Terapkan <strong>MFA</strong> pada akses SSH di samping kata sandi unik yang dikelola <em>password manager</em>.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan — Penerapan Praktik Keamanan dan Administrasi pada Infrastruktur TI</p>
       <p>
-        Hampir seluruh materi bab ini mencerminkan keseharian tim infrastruktur TI: Anda mengelola server Linux tanpa GUI lewat SSH, menyunting file konfigurasi menggunakan <code>vi</code>/<code>vim</code> atau <code>nano</code>, menjalankan beban kerja di atas <strong>KVM</strong>, <em>cloud</em>, maupun <em>container</em>, lalu menyeragamkan konfigurasi banyak server dengan <strong>Infrastructure as Code</strong>. Di sisi keamanan operasional, mengaktifkan <strong>TLS/HTTPS</strong> untuk layanan web, enkripsi disk untuk data sensitif, serta <strong>MFA</strong> pada akses SSH merupakan standar wajib agar infrastruktur produksi tetap aman.
+        Dalam operasional infrastruktur TI sehari-hari, administrator mengelola server Linux tanpa GUI lewat SSH dan menyunting konfigurasi memakai <code>vi</code>/<code>vim</code> atau <code>nano</code>. Mereka juga menjalankan beban kerja pada KVM, <em>cloud</em>, atau <em>container</em> dengan otomasi IaC. Di sisi keamanan, penerapan TLS/HTTPS, enkripsi disk untuk data sensitif, dan MFA pada akses SSH menjadi standar dasar perlindungan produksi.
       </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman Subbab</p>
+      <ol>
+        <li><span class="bloom-badge c3">C3</span> Mengapa menyimpan kata sandi yang sama di dalam <em>password manager</em> tidak menyelesaikan risiko kebocoran akun?</li>
+        <li><span class="bloom-badge c4">C4</span> Bagaimana mekanisme <em>passkeys</em> mampu mencegah serangan <em>phishing</em> dan kebocoran kata sandi di sisi server?</li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Jika satu layanan mengalami kebocoran, kata sandi daur ulang tersebut tetap dapat dipakai penyerang untuk masuk ke layanan lain. <em>Password manager</em> harus dipadukan dengan kata sandi acak yang unik per layanan.</li>
+            <li><em>Passkeys</em> tidak menyimpan kata sandi pada server melainkan hanya <em>public key</em>, sedangkan <em>private key</em> tidak pernah keluar dari perangkat pengguna. Tanpa kata sandi yang dikirim atau disimpan server, <em>phishing</em> dan kebocoran kata sandi dapat dihilangkan.</li>
+          </ol>
+        </div>
+      </details>
     </div>
 
     <h2>Rangkuman Bab</h2>
     <div class="summary-box">
       <ul>
-        <li>Berbagai jenis komputer yang dapat menjalankan Linux, mencakup desktop, laptop, perangkat <em>mobile</em>, server, <em>embedded systems</em>, dan <em>HPC clusters</em>.</li>
-        <li>Peran virtualisasi (VM dan <em>hypervisor</em>), <em>containers</em>, serta <em>cloud computing</em> dalam memperluas penerapan Linux di beragam lingkungan.</li>
-        <li>Editor teks <em>command-line</em> umum (<code>vi</code>/<code>vim</code> dan <code>nano</code>) serta peran <em>client</em> dan <em>server</em> dalam jaringan.</li>
-        <li>Tujuan alat manajemen konfigurasi (<em>configuration management tools</em>) dan <em>Infrastructure as Code</em> (IaC) dalam mengotomatiskan pengelolaan banyak sistem.</li>
-        <li>Penanganan kredensial secara aman dengan kata sandi kuat, <em>password manager</em>, MFA, dan <em>passkeys</em>.</li>
-        <li>Perlindungan data melalui protokol transfer aman (TLS/HTTPS), enkripsi disk (<em>stacked</em> dan <em>block device</em>), serta penanganan perangkat USB secara aman.</li>
+        <li>Sifat modular dan fleksibel membuat Linux berjalan lintas kelas komputer: desktop (GNOME, KDE Plasma, dll.), server tanpa GUI, sistem tertanam, dan klaster HPC.</li>
+        <li>Virtualisasi melalui <em>hypervisor</em> (KVM, Xen), <em>cloud computing</em> (AWS, Azure, Google Cloud), dan <em>containers</em> (berbagi <em>kernel host</em> sambil mengisolasi <em>userspace</em>) memperluas efisiensi dan skalabilitas penerapan Linux.</li>
+        <li>Pengelolaan sistem tanpa GUI bertumpu pada editor baris perintah (<code>vi</code>/<code>vim</code> dan <code>nano</code>), interaksi <em>client-server</em> (sebuah mesin dapat menjalankan kedua peran sekaligus), dan otomasi <em>configuration management</em> (IaC).</li>
+        <li>Perlindungan data bertumpu pada TLS/HTTPS untuk transfer jaringan, <em>stacked</em> atau <em>block device encryption</em> untuk penyimpanan, serta pengendalian perangkat USB. Keamanan kredensial diperkuat lewat kata sandi unik, <em>password manager</em>, MFA, dan <em>passkeys</em>.</li>
       </ul>
     </div>
 
@@ -376,7 +633,7 @@
     <div class="exercise-box">
       <ol>
         <li>
-          Seorang pengguna terhubung ke server Linux jarak jauh tanpa antarmuka grafis dan perlu menyunting file konfigurasi. Bandingkan perbedaan antara <code>vim</code> dan <code>nano</code>, lalu pilih pernyataan yang tepat mengenai editor mana yang umumnya lebih mudah bagi pemula beserta alasannya:
+          Seorang pengguna terhubung ke server Linux jarak jauh tanpa antarmuka grafis dan perlu menyunting berkas konfigurasi. Bandingkan perbedaan antara <code>vim</code> dan <code>nano</code>, lalu pilih pernyataan yang tepat mengenai editor mana yang umumnya lebih mudah bagi pemula beserta alasannya:
           <ul>
             <li>Vim lebih mudah bagi pemula karena hanya memakai satu mode penyuntingan.</li>
             <li>Nano umumnya lebih mudah bagi pemula karena menampilkan pintasan langsung di layar dan memakai perintah sederhana.</li>
@@ -389,10 +646,10 @@
           Seorang administrator sistem ingin melindungi data sensitif yang disimpan pada perangkat USB. Identifikasi metode efektif untuk melindungi data apabila perangkat tersebut hilang atau dicuri:
           <ul>
             <li>Menyimpan data dalam teks biasa agar kompatibel di mana saja.</li>
-            <li>Menggunakan enkripsi disk atau enkripsi file untuk melindungi data di perangkat USB.</li>
-            <li>Menonaktifkan hak akses file pada perangkat USB.</li>
+            <li>Menggunakan enkripsi disk atau enkripsi berkas untuk melindungi data di perangkat USB.</li>
+            <li>Menonaktifkan hak akses berkas pada perangkat USB.</li>
             <li>Hanya menggunakan alat grafis untuk mengelola perangkat USB.</li>
-            <li>Mengganti nama file untuk menyembunyikan isinya.</li>
+            <li>Mengganti nama berkas untuk menyembunyikan isinya.</li>
           </ul>
         </li>
         <li>Cari tahu apa tujuan dari situs web <code>haveibeenpwned.com</code>.</li>
@@ -403,10 +660,10 @@
       <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
       <div class="answer-content">
         <ol>
-          <li><strong>Nano umumnya lebih mudah bagi pemula karena menampilkan pintasan langsung di layar dan memakai perintah sederhana</strong> (<em>Nano is generally easier for beginners because it shows on-screen shortcuts and uses simple commands</em>).</li>
-          <li><strong>Menggunakan enkripsi disk atau enkripsi file untuk melindungi data di perangkat USB</strong> (<em>Use disk or file encryption to protect the data on the USB device</em>).</li>
+          <li><strong>Nano umumnya lebih mudah bagi pemula karena menampilkan pintasan langsung di layar dan memakai perintah sederhana.</strong></li>
+          <li><strong>Menggunakan enkripsi disk atau enkripsi berkas untuk melindungi data di perangkat USB</strong> (<em>Use disk or file encryption to protect the data on the USB device</em>).</li>
           <li>
-            Situs <code>haveibeenpwned.com</code> mengelola basis data informasi login yang kata sandinya pernah terdampak kebocoran data (<em>password leak</em>). Pengunjung dapat memasukkan alamat e-mail untuk memeriksa apakah alamat e-mail tersebut pernah tercatat dalam basis data publik kredensial yang dicuri—dan besar kemungkinannya sebuah alamat e-mail pernah terdampak oleh salah satu insiden kebocoran.
+            Situs <code>haveibeenpwned.com</code> mengelola basis data informasi login yang kata sandinya terdampak kebocoran data (<em>password leak</em>). Pengunjung dapat mencari alamat surel mereka untuk memeriksa apakah alamat tersebut masuk dalam basis data publik kredensial curian.
           </li>
         </ol>
       </div>

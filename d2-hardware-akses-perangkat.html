@@ -17,61 +17,90 @@
     <h1>D.2. Perangkat Keras &amp; Akses Device</h1>
 
     <p>
-      Tanpa perangkat keras (<em>hardware</em>), perangkat lunak hanyalah barisan tulisan yang tidak bisa menjalankan apa pun. Perangkat keraslah yang mengeksekusi instruksi, menyimpan data, serta menangani input dan output—bahkan layanan <em>cloud</em> pada akhirnya tetap bertumpu pada mesin fisik di pusat data.
+      Tanpa perangkat keras (<em>hardware</em>), perangkat lunak hanyalah teks yang tidak dapat mengeksekusi instruksi apa pun. Perangkat keras menjalankan perintah, menyimpan data, serta menangani masukan dan keluaran—bahkan layanan <em>cloud</em> tetap bertumpu pada mesin fisik.
     </p>
 
     <p>
-      Sebagai kernel, salah satu tanggung jawab utama Linux adalah menyediakan antarmuka perangkat lunak untuk mengakses <em>hardware</em> sekaligus mengatur komunikasi antara aplikasi dan perangkat fisik. Di bab ini kita akan mengenal komponen utama komputer, cara Linux merepresentasikan perangkat lewat berkas di <code>/dev/</code>, peran <em>kernel modules</em>, hingga <em>virtual filesystem</em> <code>/sys/</code>.
+      Kernel Linux bertugas menyediakan antarmuka perangkat lunak agar aplikasi dapat berkomunikasi secara aman dengan perangkat fisik. Bab ini membahas komponen inti komputer, sistem penyimpanan, perangkat jaringan, hingga arsitektur akses perangkat melalui <code>/dev/</code>, modul kernel, dan <code>/sys/</code>.
     </p>
 
     <div class="objectives-box">
-      <h3>Area Pengetahuan Kunci (LPI Objective 014.2)</h3>
+      <h3>Tujuan Pembelajaran (LPI Objective 014.2)</h3>
       <ul>
-        <li>Komponen perangkat keras komputer: <em>power supply</em>, <em>motherboard</em>, prosesor (<code>x86</code>, <code>ARM</code>), memori, <em>block storage</em> (HDD, SSD, partisi), <em>optical drives</em>, periferal, dan <em>network interface cards</em> (Ethernet, WiFi).</li>
-        <li>Berkas perangkat (<em>device files</em>) untuk perangkat fisik maupun virtual di <code>/dev/</code>, termasuk konvensi <code>/dev/sd*</code>, <code>/dev/nvme*</code>, serta perangkat khusus <code>/dev/null</code>, <code>/dev/zero</code>, dan <code>/dev/urandom</code>.</li>
-        <li>Peran <em>drivers</em>, <em>kernel modules</em>, direktori <code>/boot/</code>, dan antarmuka kernel <code>/sys/</code>, termasuk penerapan Linux pada perangkat berbasis ARM seperti Raspberry Pi.</li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Menjelaskan fungsi komponen inti perangkat keras (<em>power supply</em>, <em>motherboard</em>, <em>firmware</em>, memori sistem, dan prosesor) serta memeriksa spesifikasinya melalui <code>lspci</code>, <code>free -m</code>, dan <code>lscpu</code>.
+        </li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Membandingkan perangkat penyimpanan blok (HDD, SSD SATA, dan SSD NVMe) serta menjelaskan peran format <em>filesystem</em>, partisi, <code>/boot</code>, dan LVM.
+        </li>
+        <li>
+          <span class="bloom-badge c3">C3 Menerapkan</span>
+          Mengidentifikasi periferal dan kartu jaringan (Ethernet serta WiFi) menggunakan perintah <code>lsusb</code> dan <code>ip link show</code>.
+        </li>
+        <li>
+          <span class="bloom-badge c3">C3 Menerapkan</span>
+          Menentukan penamaan berkas perangkat di <code>/dev/</code> (<code>sd*</code>, <code>nvme*</code>, <code>mmcblk*</code>), menggunakan berkas perangkat khusus, serta menelusuri modul kernel dan <code>/sys/</code>.
+        </li>
       </ul>
     </div>
 
+    <div class="chapter-map">
+      <p class="chapter-map-title">Peta Alur Bab</p>
+      <ol>
+        <li><a href="#d2-1">Bagaimana Komponen Inti Komputer Menyediakan Daya, Inisialisasi, Memori, dan Komputasi</a></li>
+        <li><a href="#d2-2">Mengapa Penyimpanan Blok Harus Diformat dan Dibagi Menjadi Partisi</a></li>
+        <li><a href="#d2-3">Bagaimana Periferal dan Kartu Jaringan Menghubungkan Linux ke Dunia Luar</a></li>
+        <li><a href="#d2-4">Bagaimana Driver, /dev/, Modul Kernel, dan /sys/ Menjembatani Perangkat Keras</a></li>
+        <li><a href="#d2-rangkuman">Rangkuman Bab</a></li>
+        <li><a href="#d2-latihan">Latihan Praktik (LPI)</a></li>
+      </ol>
+    </div>
+
     <div class="callout info">
-      <p class="callout-title">Catatan Contoh Perintah di Bab Ini</p>
+      <p class="callout-title">Sumber Contoh Keluaran Perintah</p>
       <p>
-        Sebagian contoh keluaran perintah pada bab ini berasal dari <strong>Raspberry Pi B+</strong> (berbasis ARM), namun perintah dan konsep dasarnya berlaku luas pada hampir semua sistem Linux.
+        Sebagian besar contoh keluaran perintah pada bab ini diambil dari <strong>Raspberry Pi B+</strong> (arsitektur ARM). Konsep dan perintah dasarnya tetap berlaku luas pada hampir seluruh sistem Linux.
       </p>
     </div>
 
-    <h2>D.2.1. Komponen Inti Perangkat Keras Komputer</h2>
-
-    <h3>Power Supply dan Pendinginan</h3>
+    <h2 id="d2-1">D.2.1. Bagaimana Komponen Inti Komputer Menyediakan Daya, Inisialisasi, Memori, dan Komputasi</h2>
 
     <p>
-      Seluruh komponen aktif komputer memerlukan listrik dengan tegangan tertentu dan toleransi yang sangat ketat. Listrik langsung dari stopkontak dinding tidak memenuhi syarat tersebut, sehingga <strong>power supply</strong> (PSU) bertugas menormalkan sumber listrik ke tegangan standar agar komponen dari berbagai produsen dapat digunakan di seluruh dunia.
+      Sebuah komputer hanya dapat menyala dan menjalankan sistem operasi apabila empat fungsi fisik bekerja serentak: pemasokan daya, penghubungan antarkomponen, penyimpanan kerja sementara, dan pemrosesan instruksi. Masing-masing fungsi tersebut ditangani oleh komponen fisik yang berbeda.
+    </p>
+
+    <h3>Power Supply dan Sistem Pendinginan</h3>
+
+    <p>
+      Listrik langsung dari stopkontak dinding tidak sesuai untuk sirkuit elektronik yang menuntut tegangan stabil dengan toleransi ketat. <strong>Power supply</strong> (catu daya) menormalkan listrik mentah menjadi tegangan standar agar komponen dari berbagai produsen dapat beroperasi di seluruh dunia.
     </p>
 
     <p>
-      PSU komputer desktop umumnya mengambil daya dari satu stopkontak dinding. Berbeda halnya dengan PSU server yang kerap dirancang terhubung ke beberapa sumber listrik sekaligus, sehingga mesin tetap beroperasi apabila salah satu sumber daya bermasalah.
+      Catu daya desktop umumnya terhubung ke satu stopkontak dinding. Sebaliknya, catu daya server sering mendukung beberapa sumber listrik sekaligus agar server tetap menyala jika satu sumber padam.
     </p>
 
     <p>
-      Penggunaan daya listrik selalu menghasilkan panas. Panas berlebih dapat memperlambat kerja komponen atau bahkan merusaknya. Karena itu, sistem dilengkapi kipas (<em>fan</em>) untuk memperlancar aliran udara. Komponen berbeban tinggi seperti prosesor juga dipasangi sirip pendingin khusus bernama <strong>heat sink</strong>—sering kali dengan kipas kecil tersendiri—agar panas tersalur keluar dengan efektif.
+      Konsumsi listrik selalu menghasilkan panas yang dapat memperlambat atau merusak komponen komputer. Sistem komputer memasang kipas (<em>fan</em>) untuk mengalirkan udara keluar. Komponen berbeban tinggi seperti prosesor juga memakai sirip logam bernama <strong>heat sink</strong>—sering disertai kipas kecil—untuk membuang panas secara efektif.
     </p>
 
     <h3>Motherboard dan Firmware (BIOS, EFI, UEFI)</h3>
 
     <p>
-      <strong>Motherboard</strong> menghubungkan seluruh perangkat keras komputer melalui konektor dan <em>form factor</em> yang terstandar, sekaligus mendukung kebutuhan konfigurasi dan kelistrikannya. Varian motherboard sangat beragam menyesuaikan jenis prosesor, memori, serta ukuran sasis. Bagi pengguna umum, urusan motherboard biasanya berjalan di balik layar; administrator baru banyak berinteraksi dengannya saat perlu mengidentifikasi perangkat tertentu.
+      Seluruh komponen fisik harus saling terhubung melalui jalur data dan listrik yang teratur. <strong>Motherboard</strong> (papan induk) menyatukan konektor standar, ukuran fisik (<em>form factor</em>), konfigurasi jalur, dan distribusi listrik bagi seluruh perangkat tersebut.
     </p>
 
     <p>
-      Saat komputer pertama kali dialiri listrik, perangkat pada motherboard harus diinisialisasi terlebih dahulu sebelum sistem operasi bisa berjalan. Tugas ini dijalankan oleh program dalam memori non-volatil bernama <strong>firmware</strong>. Generasi awalnya dikenal sebagai <strong>BIOS</strong> (<em>Basic Input/Output System</em>), yang mengatur konfigurasi dasar lalu mencari, memuat, dan menyerahkan kendali ke sistem operasi seperti Linux.
+      Ketika listrik pertama kali mengalir, perangkat khusus di papan induk harus diinisialisasi sebelum sistem operasi berjalan. Program inisialisasi tersebut tersimpan di memori non-volatil bernama <strong>firmware</strong>. Generasi awalnya adalah <strong>BIOS</strong> (<em>Basic Input/Output System</em>) yang mengatur perangkat dasar lalu menyerahkan kendali ke sistem operasi.
     </p>
 
     <p>
-      Seiring berkembangnya perangkat keras, kemampuan <em>firmware</em> diperluas untuk mendukung disk berkapasitas besar, diagnostik, antarmuka grafis, dan jaringan secara mandiri. Intel sempat mendefinisikan standar <strong>EFI</strong> (<em>Extensible Firmware Interface</em>) yang kemudian diserahkan ke organisasi standar menjadi <strong>UEFI</strong> (<em>Unified Extensible Firmware Interface</em>). Kini hampir semua motherboard modern memakai UEFI, walaupun istilah BIOS masih sering dipakai dalam percakapan sehari-hari. Salah satu pengaturan <em>firmware</em> yang paling kerap diubah administrator adalah mengaktifkan ekstensi virtualisasi pada CPU modern.
+      Seiring kebutuhan disk berkapasitas besar, diagnostik, grafis, dan jaringan praboot, Intel memperkenalkan standar <strong>EFI</strong> (<em>Extensible Firmware Interface</em>). Standar itu kemudian dikelola organisasi standar menjadi <strong>UEFI</strong> (<em>Unified Extensible Firmware Interface</em>). Hampir seluruh papan induk modern memakai UEFI, walau banyak orang masih menyebutnya BIOS.
     </p>
 
     <p>
-      Untuk memeriksa perangkat keras yang terhubung ke bus PCI langsung dari terminal, kita dapat menjalankan <code>lspci</code>:
+      Pengguna umum jarang menyentuh pengaturan <em>firmware</em>. Salah satu opsi yang kerap diubah oleh administrator adalah mengaktifkan ekstensi virtualisasi pada CPU modern. Dari baris perintah Linux, Anda dapat mendaftar perangkat yang terhubung ke bus PCI memakai perintah <code>lspci</code>.
     </p>
 
     <pre><code class="language-bash">$ lspci</code></pre>
@@ -89,21 +118,25 @@
 00:1f.2 SATA controller: Intel Corporation 8 Series SATA Controller 1 [AHCI mode]</code></pre>
 
     <p>
-      Setiap baris keluaran <code>lspci</code> menampilkan satu perangkat terdeteksi—seperti <em>host bridge</em>, pengendali grafis, kartu jaringan Ethernet, pengendali USB, maupun pengendali penyimpanan SATA—beserta antarmuka drivernya.
+      Setiap baris pada keluaran <code>lspci</code> menunjukkan satu perangkat terdeteksi—seperti pengendali grafis, audio, USB, jaringan Ethernet, atau penyimpanan SATA—beserta antarmuka drivernya.
     </p>
 
     <h3>Memori Sistem (RAM) dan Swap Space</h3>
 
     <p>
-      Memori sistem—lazim disebut <strong>RAM</strong> (<em>Random Access Memory</em>), atau merujuk pada kemasan fisiknya seperti DIMM, SIMM, dan DDR—berfungsi menampung data dan kode program dari aplikasi yang sedang berjalan. Modul RAM yang terpasang di motherboard umumnya berkisar antara 2 GB hingga 64 GB per keping. Untuk pemakaian umum, 4 GB merupakan batas minimal yang patut dipertimbangkan, 16 GB biasanya lebih dari cukup bagi <em>workstation</em> harian (meski masih bisa terasa sempit untuk <em>gaming</em>, penyuntingan video, atau audio berat), sedangkan server kerap membutuhkan 128 GB bahkan 256 GB guna melayani banyak pengguna sekaligus.
+      Ketika Anda membuka aplikasi, prosesor membutuhkan ruang baca-tulis cepat untuk menyimpan data dan kode program yang sedang aktif. Fungsi tersebut dijalankan oleh <strong>memori sistem</strong> atau <strong>RAM</strong> (<em>Random Access Memory</em>), yang kemasannya kerap disebut DIMM, SIMM, atau DDR.
     </p>
 
     <p>
-      Linux mengelola memori secara otomatis: mengalokasikan ruang saat aplikasi dimulai dan melepasnya kembali ketika aplikasi selesai. Apabila kebutuhan memori melebihi RAM fisik yang tersedia, Linux memindahkan aplikasi yang sedang diam (<em>idle</em>) ke area khusus pada disk bernama <strong>swap space</strong>, lalu menariknya kembali ke RAM saat aplikasi itu perlu berjalan lagi. Perlu dicatat pula bahwa sistem tanpa kartu grafis terdedikasi biasanya meminjam sebagian RAM (sering sekitar 1 GB) untuk memori tampilan video, sehingga mengurangi kapasitas RAM efektif.
+      Setiap modul RAM fisik umumnya berkapasitas 2 GB hingga 64 GB. Pemakaian dasar memerlukan minimal 4 GB, sedangkan 16 GB biasanya memadai untuk <em>workstation</em> harian. Aplikasi berat seperti penyuntingan video atau <em>gaming</em> dapat melampaui 16 GB, sementara server sering memerlukan 128 GB hingga 256 GB.
     </p>
 
     <p>
-      Kita bisa mengecek ringkasan penggunaan memori dalam satuan megabita menggunakan perintah <code>free -m</code>:
+      Linux mengalokasikan RAM secara otomatis saat aplikasi dimulai dan melepasnya ketika aplikasi selesai. Apabila kebutuhan aplikasi melebihi RAM fisik, Linux memindahkan aplikasi yang sedang diam (<em>idle</em>) ke area disk bernama <strong>swap space</strong> (ruang tukar). Linux akan memindahkan data itu kembali ke RAM saat aplikasi dibutuhkan lagi.
+    </p>
+
+    <p>
+      Sistem tanpa kartu grafis terdedikasi biasanya meminjam sebagian RAM—sering sekitar 1 GB—untuk tampilan video sehingga mengurangi RAM efektif. Anda dapat memeriksa ringkasan RAM dan <em>swap</em> dalam megabita memakai perintah <code>free -m</code>.
     </p>
 
     <pre><code class="language-bash">$ free -m</code></pre>
@@ -113,56 +146,70 @@ Mem:            748          37          51          14         660         645
 Swap:            99           0          99</code></pre>
 
     <p>
-      Baris <code>Mem:</code> menampilkan total RAM sistem (<code>total</code>), yang sedang terpakai (<code>used</code>), dan yang benar-benar kosong (<code>free</code>), sedangkan baris <code>Swap:</code> menampilkan angka serupa untuk ruang <em>swap</em>. Kolom <code>shared</code> dan <code>buff/cache</code> menunjukkan memori yang sedang dimanfaatkan untuk fungsi internal sistem, sementara angka pada kolom <code>available</code> menggambarkan berapa banyak memori yang siap dipakai oleh aplikasi baru.
+      Baris <code>Mem:</code> menampilkan total memori (<code>total</code>), memori terpakai (<code>used</code>), dan memori kosong (<code>free</code>), sedangkan baris <code>Swap:</code> menampilkan angka serupa untuk ruang tukar. Kolom <code>shared</code> dan <code>buff/cache</code> dipakai fungsi internal sistem, sedangkan kolom <code>available</code> menunjukkan kapasitas yang siap dipakai aplikasi.
     </p>
+
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira angka kolom <code>free</code> yang kecil pada perintah <code>free -m</code> berarti RAM sistem hampir habis. Padahal kapasitas yang masih siap dipakai aplikasi baru ditunjukkan oleh kolom <code>available</code>, karena Linux memanfaatkan RAM menganggur sebagai <code>buff/cache</code> dan dapat melepasnya kembali saat dibutuhkan.
+      </p>
+    </div>
 
     <h3>Prosesor, Arsitektur CPU, dan Faktor Kinerja</h3>
 
     <p>
-      Di dalam komputer, prosesor mengolah sinyal listrik dalam bentuk nilai biner <code>1</code> atau <code>0</code>. Orang kerap menyamakan kata <em>processor</em> dengan <strong>CPU</strong> (<em>Central Processing Unit</em>), padahal secara teknis tidak sepenuhnya tepat. Setiap komputer serbaguna memang memiliki CPU untuk mengeksekusi instruksi biner perangkat lunak, tetapi komputer modern juga menyertakan prosesor khusus tugas tertentu—contoh paling dikenal adalah <strong>GPU</strong> (<em>Graphical Processing Unit</em>). Jadi, semua CPU adalah prosesor, namun tidak semua prosesor adalah CPU.
+      Di dalam komputer, prosesor mengolah sinyal listrik yang direpresentasikan sebagai nilai biner <code>1</code> atau <code>0</code>. Setiap komputer serbaguna memakai <strong>CPU</strong> (<em>Central Processing Unit</em>) untuk mengeksekusi instruksi biner perangkat lunak. Namun, komputer modern juga menyertakan prosesor khusus tugas tertentu seperti <strong>GPU</strong> (<em>Graphical Processing Unit</em>).
     </p>
 
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira istilah "prosesor" selalu merupakan sinonim dari CPU. Padahal CPU hanyalah salah satu jenis prosesor, karena sistem modern juga memiliki prosesor khusus seperti GPU yang dioptimalkan bagi pengolahan grafis.
+      </p>
+    </div>
+
     <p>
-      Arsitektur CPU menentukan kumpulan instruksi yang dipahami prosesor. Walaupun Intel dan AMD sama-sama membuat CPU dengan set instruksi sepadan, perbedaan vendor tetap memengaruhi kemasan, performa, dan konsumsi daya. Distribusi perangkat lunak memakai penamaan berikut untuk menunjukkan kebutuhan instruksi minimumnya:
+      Arsitektur CPU menentukan himpunan instruksi yang dipahami perangkat keras. Meski Intel dan AMD membuat prosesor dengan himpunan instruksi serupa, perbedaan vendor tetap memengaruhi kinerja dan konsumsi daya. Distribusi perangkat lunak memakai kode berikut untuk menandai instruksi minimum yang dibutuhkan.
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Kode Arsitektur</th>
-          <th>Penjelasan</th>
+          <th>Keterangan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>i386</code></td>
-          <td>Set instruksi 32-bit yang terkait dengan prosesor Intel 80386.</td>
+          <td>Himpunan instruksi 32-bit yang terkait dengan Intel 80386.</td>
         </tr>
         <tr>
           <td><code>x86</code></td>
-          <td>Umumnya merujuk pada set instruksi 32-bit penerus 80386, seperti 80486, 80586, dan Pentium.</td>
+          <td>Umumnya merujuk pada himpunan instruksi 32-bit penerus 80386, seperti 80486, 80586, dan Pentium.</td>
         </tr>
         <tr>
           <td><code>x64</code> / <code>x86-64</code></td>
-          <td>Prosesor yang mendukung set instruksi 32-bit sekaligus 64-bit dari keluarga x86.</td>
+          <td>Prosesor yang mendukung instruksi 32-bit sekaligus 64-bit dari keluarga x86.</td>
         </tr>
         <tr>
           <td><code>AMD</code></td>
-          <td>Merujuk pada dukungan instruksi <code>x86</code> buatan prosesor AMD.</td>
+          <td>Merujuk pada dukungan instruksi <code>x86</code> oleh prosesor AMD.</td>
         </tr>
         <tr>
           <td><code>AMD64</code></td>
-          <td>Merujuk pada dukungan instruksi <code>x64</code> buatan prosesor AMD.</td>
+          <td>Merujuk pada dukungan instruksi <code>x64</code> oleh prosesor AMD.</td>
         </tr>
         <tr>
           <td><code>ARM</code></td>
-          <td>CPU berarsitektur RISC (<em>Reduced Instruction Set Computer</em>) yang tidak berbasis x86; banyak dipakai di perangkat <em>embedded</em>, ponsel, tablet, perangkat berbaterai, dan Raspberry Pi.</td>
+          <td>CPU berarsitektur RISC (<em>Reduced Instruction Set Computer</em>) non-x86; umum pada perangkat tertanam, ponsel, tablet, dan Raspberry Pi.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Informasi rinci prosesor tersimpan pada berkas <code>/proc/cpuinfo</code>, tetapi tampilannya cukup padat bagi pengguna biasa. Untuk ringkasan yang jauh lebih nyaman dibaca, gunakan perintah <code>lscpu</code> (contoh berikut berasal dari Raspberry Pi B+):
+      Rincian teknis prosesor tersimpan di berkas <code>/proc/cpuinfo</code>, tetapi tampilannya kurang ringkas bagi pengguna umum. Jalankan perintah <code>lscpu</code> untuk melihat ringkasan yang lebih terstruktur.
     </p>
 
     <pre><code class="language-bash">$ lscpu</code></pre>
@@ -182,30 +229,62 @@ BogoMIPS:              38.40
 Flags:                 half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm crc32</code></pre>
 
     <p>
-      Ketika menentukan spesifikasi mesin, ada empat karakteristik CPU yang perlu diperhatikan:
+      Saat menentukan spesifikasi mesin, perhatikan empat karakteristik utama CPU berikut:
     </p>
 
     <ul>
-      <li><strong>Bit size:</strong> Menentukan ukuran data asli yang diolah sekaligus batas memori yang dapat dialamati. Sistem 32-bit hanya mampu mengakses maksimal 4 GB memori, sehingga aplikasi yang butuh lebih dari 4 GB wajib berjalan di sistem 64-bit. Aplikasi 32-bit umumnya masih dapat dijalankan pada sistem 64-bit, namun tidak sebaliknya.</li>
-      <li><strong>Clock speed:</strong> Dinyatakan dalam MHz atau GHz, menggambarkan seberapa cepat prosesor mengeksekusi instruksi. Pengguna desktop aktif sekalipun jarang membuat CPU sibuk lebih dari 2–3% waktu, tetapi kecepatan CPU sangat berpengaruh pada tugas komputasi berat seperti enkripsi atau <em>rendering</em> video.</li>
-      <li><strong>Cache:</strong> Memori penyangga super cepat yang terintegrasi langsung di chip CPU (bertingkat <code>L1</code>, <code>L2</code>, <code>L3</code>, hingga <code>L4</code>) sebagai jembatan antara CPU dan RAM. Dalam urusan <em>cache</em>, kapasitas lebih besar umumnya lebih baik.</li>
-      <li><strong>Cores:</strong> Satu <em>core</em> merupakan satu unit CPU individual; chip prosesor modern lazim mengemas banyak inti fisik sekaligus, dan sebagian motherboard mendukung lebih dari satu chip fisik. Teknologi seperti <em>Hyper-Threading Technology</em> (HTT) memungkinkan satu inti fisik memproses beberapa instruksi secara bersamaan seolah beberapa CPU. Penambahan inti paling terasa manfaatnya pada beban kerja <em>multi-threaded</em> seperti <em>rendering</em> video, pemrosesan halaman web, atau server mesin virtual multi-pengguna.</li>
+      <li><strong>Bit size (ukuran bit):</strong> Menentukan ukuran data asli dan batas alamat memori. Sistem 32-bit hanya mengakses maksimal 4 GB RAM, sehingga kebutuhan lebih dari 4 GB wajib memakai 64-bit. Aplikasi 32-bit umumnya berjalan di sistem 64-bit, tetapi tidak sebaliknya.</li>
+      <li><strong>Clock speed (kecepatan detak):</strong> Dinyatakan dalam MHz atau GHz untuk menunjukkan kecepatan pemrosesan instruksi. Pengguna desktop aktif jarang membuat CPU sibuk melebihi 2–3% waktu, tetapi kecepatan tinggi sangat memengaruhi enkripsi atau <em>rendering</em> video.</li>
+      <li><strong>Cache:</strong> Memori penyangga berkecepatan tinggi di dalam chip CPU (tingkat <code>L1</code>, <code>L2</code>, <code>L3</code>, hingga <code>L4</code>) sebagai jembatan menuju RAM. Kapasitas <em>cache</em> yang lebih besar umumnya memberi hasil lebih baik.</li>
+      <li><strong>Cores (inti):</strong> Satu <em>core</em> merupakan satu unit CPU individual, sedangkan <em>Hyper-Threading Technology</em> (HTT) memungkinkan satu inti fisik memproses beberapa instruksi serentak. Jumlah inti banyak paling bermanfaat bagi aplikasi <em>multi-threaded</em> seperti <em>rendering</em> video, pemrosesan halaman web, dan server mesin virtual.</li>
     </ul>
 
-    <h2>D.2.2. Penyimpanan (Storage) dan Partisi</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman D.2.1</p>
+      <ol>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Mengapa aplikasi yang membutuhkan RAM sebesar 8 GB tidak dapat beroperasi penuh pada sistem operasi 32-bit?
+        </li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Apa fungsi <em>swap space</em> ketika memori RAM fisik tidak lagi cukup menampung aplikasi yang berjalan?
+        </li>
+        <li>
+          <span class="bloom-badge c1">C1 Mengingat</span>
+          Perintah apa yang menampilkan daftar perangkat terhubung ke bus PCI dan perintah apa yang menampilkan ringkasan CPU?
+        </li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Karena arsitektur 32-bit hanya dapat mengalamati memori hingga batas maksimum 4 GB.</li>
+            <li>Linux memindahkan aplikasi yang sedang diam (<em>idle</em>) dari RAM ke area disk <em>swap space</em>, lalu memindahkannya kembali ke RAM saat diperlukan.</li>
+            <li><code>lspci</code> untuk perangkat bus PCI dan <code>lscpu</code> untuk ringkasan spesifikasi CPU.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
 
-    <h3>HDD, SSD, dan Antarmuka NVMe</h3>
+    <p class="transition-note">
+      RAM hanya menyimpan data selama komputer menyala. Untuk menyimpan sistem operasi dan berkas secara permanen, kita perlu memahami cara kerja perangkat penyimpanan dan partisinya.
+    </p>
+
+    <h2 id="d2-2">D.2.2. Mengapa Penyimpanan Blok Harus Diformat dan Dibagi Menjadi Partisi</h2>
 
     <p>
-      Perangkat penyimpanan (<em>storage</em>) bertugas menyimpan program dan data secara permanen. Pada server maupun desktop, dua jenis yang paling umum adalah <strong>Hard Disk Drive (HDD)</strong> dan <strong>Solid State Drive (SSD)</strong>, sementara <em>USB flash drive</em> dan media optik seperti DVD jarang dijadikan media penyimpanan utama.
+      Perangkat penyimpanan (<em>storage</em>) mempertahankan program dan data secara permanen. Pada server dan desktop, dua jenis utama adalah <strong>Hard Disk Drive (HDD)</strong> dan <strong>Solid State Drive (SSD)</strong>. Diska lepas USB dan media optik seperti DVD jarang dipakai sebagai penyimpanan utama.
+    </p>
+
+    <h3>Membandingkan HDD, SSD SATA, dan SSD NVMe</h3>
+
+    <p>
+      HDD menyimpan data pada piringan fisik kaku berlapis media magnetik di dalam wadah kedap udara. Penyegelan ini mencegah debu, partikel kecil, atau sidik jari merusak proses baca-tulis magnetik. Sebaliknya, SSD menyimpan data pada mikrochip elektronik tanpa bagian bergerak sehingga lebih cepat, hemat daya, dan lebih andal.
     </p>
 
     <p>
-      HDD menyimpan data di atas satu atau lebih piringan fisik kaku berlapis media magnetik di dalam wadah kedap udara—karena debu, partikel halus, bahkan sidik jari dapat merusak proses baca-tulis magnetiknya. Sebaliknya, SSD menyimpan data di dalam mikrochip tanpa komponen bergerak (mirip versi jauh lebih canggih dari USB <em>memory stick</em>), sehingga aksesnya lebih cepat, latensinya rendah, daya yang dipakai lebih kecil, dan lebih andal.
-    </p>
-
-    <p>
-      SSD modern juga memiliki perbedaan antarmuka. SSD generasi lama banyak menggunakan <strong>SATA</strong>, sedangkan SSD modern memakai antarmuka <strong>NVMe</strong> (<em>Non-Volatile Memory Express</em>) yang terhubung langsung ke bus PCIe. Drive NVMe menawarkan <em>throughput</em> jauh lebih tinggi serta latensi jauh lebih rendah dibanding SSD SATA, sehingga cocok untuk beban kerja berat seperti <em>database</em>, virtualisasi, dan <em>cloud</em>.
+      SSD modern juga dibedakan oleh antarmukanya. SSD generasi lama banyak memakai <strong>SATA</strong>, sedangkan SSD terbaru memakai <strong>NVMe</strong> (<em>Non-Volatile Memory Express</em>) yang terhubung langsung ke bus PCIe. Drive NVMe menawarkan <em>throughput</em> lebih tinggi dan latensi lebih rendah sehingga cocok bagi basis data, virtualisasi, dan <em>cloud</em>.
     </p>
 
     <table>
@@ -218,34 +297,34 @@ Flags:                 half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva i
       </thead>
       <tbody>
         <tr>
-          <td><strong>Cara Penyimpanan</strong></td>
+          <td><strong>Media Penyimpanan</strong></td>
           <td>Piringan fisik berputar berlapis media magnetik.</td>
           <td>Mikrochip elektronik tanpa bagian bergerak (<em>random access</em>).</td>
         </tr>
         <tr>
           <td><strong>Kecepatan Akses</strong></td>
-          <td>Harus menunggu piringan berputar ke lokasi data.</td>
-          <td>Umumnya 3 hingga 5 kali lebih cepat dibanding HDD (terlebih lagi NVMe).</td>
+          <td>Menunggu piringan berputar menuju posisi data.</td>
+          <td>Umumnya 3 hingga 5 kali lebih cepat dibanding HDD (terutama NVMe).</td>
         </tr>
         <tr>
-          <td><strong>Biaya per GB</strong></td>
-          <td>Lebih ekonomis untuk kapasitas besar (HDD 5 TB sudah umum).</td>
-          <td>Sekitar 3 hingga 10 kali lebih mahal per GB (SSD 1 TB sudah umum).</td>
+          <td><strong>Biaya &amp; Kapasitas</strong></td>
+          <td>Lebih murah per GB; HDD 5 TB lazim ditemui.</td>
+          <td>Sekitar 3 hingga 10 kali lebih mahal per GB; SSD 1 TB lazim ditemui. <span class="verify-tag">[PERLU VERIFIKASI: rasio harga 3–10x dan patokan kapasitas 1 TB SSD / 5 TB HDD berasal dari sumber LPI dan perlu disesuaikan terhadap kondisi pasar terkini]</span></td>
         </tr>
         <tr>
           <td><strong>Daya &amp; Keandalan</strong></td>
-          <td>Konsumsi daya lebih tinggi dan rentan aus/guncangan mekanis.</td>
+          <td>Konsumsi daya lebih besar dan memakai bagian bergerak.</td>
           <td>Lebih hemat daya dan lebih andal karena tanpa bagian bergerak.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Kapasitas besar tidak otomatis selalu lebih baik. Jika sebuah disk rusak, seluruh data di dalamnya tak dapat diakses, dan volume data yang membengkak membuat proses <em>backup</em> ikut memakan waktu lama. Untuk aplikasi dengan intensitas baca-tulis tinggi, latensi dan performa sering jauh lebih utama dibanding sekadar ukuran disk.
+      Kapasitas penyimpanan yang besar tidak selalu menjadi pilihan terbaik. Ketika satu disk rusak, seluruh datanya hilang dan proses pencadangan data berukuran besar memakan waktu lebih lama. Bagi aplikasi dengan intensitas baca-tulis tinggi, latensi rendah sering lebih utama daripada kapasitas semata.
     </p>
 
     <p>
-      Perangkat penyimpanan mentah tidak bisa langsung dipakai menyimpan berkas; perangkat harus <strong>diformat</strong> lebih dulu untuk menuliskan <em>filesystem</em>. Karena media penyimpanan membaca dan menulis data dalam bentuk blok-blok bita (<em>block devices</em>), kita dapat melihat daftar perangkat blok yang tersedia melalui perintah <code>lsblk</code> (contoh pada Raspberry Pi dengan kartu SD):
+      Perangkat penyimpanan mentah belum dapat menyimpan berkas sebelum melalui proses <strong>formatting</strong>. Pemformatan menuliskan <strong>filesystem</strong> (sistem berkas) agar sistem operasi dapat mengelola berkas. Karena perangkat penyimpanan membaca dan menulis dalam satuan blok bita (<em>block devices</em>), Anda dapat memeriksa daftarnya lewat <code>lsblk</code>.
     </p>
 
     <pre><code class="language-bash">$ lsblk</code></pre>
@@ -258,36 +337,61 @@ mmcblk0     179:0    0 29.7G  0 disk
     <h3>Partisi, Direktori /boot, dan LVM</h3>
 
     <p>
-      Satu media penyimpanan pada hakikatnya adalah deretan panjang lokasi penyimpanan. <strong>Partitioning</strong> memberi tahu Linux agar memandang deretan tersebut sebagai beberapa segmen terpisah, dan tiap <em>partition</em> diperlakukan sistem operasi layaknya perangkat mandiri. Pemisahan partisi berguna untuk mengelola alokasi ruang, mengisolasi beban enkripsi, memakai lebih dari satu jenis <em>filesystem</em>, atau mendukung <em>dual boot</em> beberapa sistem operasi.
+      Sebuah media penyimpanan merupakan deretan panjang ruang bita yang dapat dipecah menjadi beberapa segmen mandiri. Proses ini disebut <strong>partitioning</strong> (pemartisian), dan sistem operasi memperlakukan setiap partisi seolah perangkat tersendiri. Pemartisian berguna untuk membatasi pemakaian ruang, mengisolasi enkripsi, memakai banyak jenis <em>filesystem</em>, atau mendukung <em>dual boot</em>.
     </p>
 
     <p>
-      Contoh paling umum adalah membuat partisi terpisah untuk <code>/boot</code>. Partisi ini menyimpan berkas utama yang dibutuhkan saat sistem mulai menyala—seperti <em>bootloader</em> (misalnya GRUB), kernel Linux, dan <em>initial ramdisk images</em>. Memisahkan <code>/boot</code> membantu menjaga kompatibilitas dengan <em>bootloader</em> tertentu, memudahkan proses pemulihan, serta menghindarkan kendala bila partisi root memakai <em>filesystem</em> kompleks atau dienkripsi.
+      Contoh penerapan yang umum adalah memisahkan direktori <code>/boot</code> ke partisi khusus. Partisi <code>/boot</code> menyimpan <em>bootloader</em> (seperti GRUB), kernel Linux, dan <em>initial ramdisk image</em>. Pemisahan ini meningkatkan kompatibilitas <em>bootloader</em>, mempermudah pemulihan, dan mencegah kendala jika partisi root dienkripsi.
     </p>
 
     <p>
-      Di luar partisi statis biasa, Linux juga mendukung <strong>Logical Volume Manager (LVM)</strong> yang memungkinkan administrator menggabungkan beberapa disk dan partisi terpisah lalu mengelolanya seolah satu drive tunggal.
+      Selain membagi satu disk, administrator juga dapat menggabungkan beberapa disk atau partisi memakai <strong>Logical Volume Manager (LVM)</strong>. LVM membuat kumpulan disk tersebut tampak dan dikelola seolah satu perangkat penyimpanan tunggal.
     </p>
 
-    <p>
-      Meskipun bermanfaat, partisi pada satu disk fisik membawa dua keterbatasan yang kerap terlupakan:
+    <div class="misconception-box">
+      <p class="misconception-title">Antisipasi Miskonsepsi</p>
+      <p>
+        Banyak orang mengira membuat beberapa partisi di satu disk fisik memberi perlindungan dari kerusakan disk atau mempercepat penyalinan antarpartisi. Padahal seluruh partisi akan gagal bersamaan jika disk rusak dan penyalinan antarpartisi justru melambat, karena semua partisi tersebut tetap berbagi satu mekanisme baca-tulis fisik.
+      </p>
+    </div>
+
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman D.2.2</p>
+      <ol>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Mengapa SSD dengan antarmuka NVMe memberikan <em>throughput</em> lebih tinggi daripada SSD SATA?
+        </li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Apa dua alasan utama administrator memisahkan direktori <code>/boot</code> ke dalam partisi tersendiri?
+        </li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li>Karena NVMe terhubung langsung ke bus PCIe sehingga memiliki <em>throughput</em> lebih tinggi dan latensi lebih rendah dibanding SATA.</li>
+            <li>Untuk menjaga kompatibilitas dengan <em>bootloader</em>, mempermudah proses pemulihan sistem, serta menghindari kendala ketika partisi root memakai <em>filesystem</em> kompleks atau dienkripsi.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <p class="transition-note">
+      Setelah memahami penyimpanan internal dan partisi, kita beralih ke periferal serta kartu jaringan yang memungkinkan komputer bertukar data dengan dunia luar.
     </p>
 
-    <ul>
-      <li><strong>Batas kinerja:</strong> Karena Linux menampilkan tiap partisi seperti perangkat terpisah, pengguna mudah lupa bahwa di bawahnya tetap hanya ada satu perangkat fisik dengan satu mekanisme baca-tulis. Operasi salin antar-partisi di disk yang sama akan melambat karena perangkat harus membaca dan menulis secara bersamaan.</li>
-      <li><strong>Bukan toleransi kesalahan (<em>fault tolerance</em>):</strong> Semua partisi berada di satu perangkat fisik yang sama—apabila disk rusak, seluruh partisi di dalamnya ikut gagal.</li>
-    </ul>
-
-    <h2>D.2.3. Periferal dan Network Interface Card (NIC)</h2>
-
-    <h3>Periferal, Expansion Card, dan SoC</h3>
+    <h2 id="d2-3">D.2.3. Bagaimana Periferal dan Kartu Jaringan Menghubungkan Linux ke Dunia Luar</h2>
 
     <p>
-      CPU, memori, dan penyimpanan saja belum cukup agar komputer dapat berinteraksi dengan dunia luar. Peran itu dipegang oleh <strong>peripherals</strong>—perangkat input, output, serta konektivitas eksternal. Motherboard modern biasanya sudah dilengkapi konektor bawaan seperti Ethernet untuk jaringan, HDMI untuk tampilan grafis dasar, dan beberapa port USB dengan versi serta kecepatan berbeda.
+      CPU, RAM, dan penyimpanan hanya memproses data di dalam kotak mesin. Untuk berinteraksi dengan pengguna dan perangkat lain, sistem memerlukan <strong>periferal</strong> (<em>peripherals</em>) serta kartu jaringan.
     </p>
 
+    <h3>Periferal, Slot Ekspansi, dan System on a Chip (SoC)</h3>
+
     <p>
-      Untuk memeriksa seluruh perangkat USB yang terpasang pada sistem, jalankan perintah <code>lsusb</code>:
+      Papan induk modern biasanya menyediakan konektor bawaan seperti port Ethernet untuk jaringan, HDMI untuk tampilan grafis, serta beberapa port USB dengan beragam versi kecepatan. Anda dapat memeriksa perangkat USB yang terpasang melalui perintah <code>lsusb</code>.
     </p>
 
     <pre><code class="language-bash">$ lsusb</code></pre>
@@ -300,26 +404,28 @@ Bus 002 Device 003: ID 04f2:b39a Chicony Electronics Co., Ltd Integrated Camera
 Bus 003 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub</code></pre>
 
     <p>
-      Setiap baris merinci nomor bus, nomor perangkat, ID vendor dan produk, serta jenis perangkat USB yang terdeteksi.
+      Setiap baris <code>lsusb</code> menampilkan nomor bus, nomor perangkat, pengenal vendor dan produk, serta jenis perangkat USB. Jika konektor bawaan tidak mencukupi, papan induk menyediakan <em>expansion slots</em> untuk memasang <strong>expansion cards</strong> seperti kartu grafis, suara, jaringan, kartu RAID, atau antarmuka serial dan paralel lama.
     </p>
 
     <p>
-      Jika konektor bawaan kurang mencukupi, motherboard menyediakan <em>expansion slots</em> untuk memasang <strong>expansion cards</strong>—misalnya kartu grafis, suara, jaringan tambahan, kartu RAID untuk toleransi kesalahan penyimpanan, hingga antarmuka serial dan paralel lama. Sementara itu, pada perangkat ringkas seperti ponsel, tablet, atau papan kecil, pendekatan <strong>System on a Chip (SoC)</strong> memadukan prosesor, memori, penyimpanan, dan pengendali periferal ke dalam satu paket sirkuit terpadu. SoC unggul dari sisi hemat daya, ukuran, dan keandalan, meski pilihan periferalnya terbatas pada komponen yang sudah dikemas. Ada pula perangkat dengan periferal menyatu seperti laptop (layar, kibor, <em>touchpad</em>) dan komputer <em>All-in-One</em> (AIO) yang menyatukan layar tetapi masih memakai kibor dan tetikus eksternal.
+      Pada perangkat portabel seperti ponsel dan tablet, pendekatan <strong>System on a Chip (SoC)</strong> mengemas prosesor, memori sistem, SSD, dan pengendali periferal ke dalam satu paket sirkuit terpadu.
+      <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI menyebutkan SoC mengemas SSD dalam satu paket sirkuit terpadu; secara teknis, penyimpanan terintegrasi dalam kemasan ringkas umumnya berupa memori flash/eMMC atau berada pada modul terpisah dari die SoC]</span>
+      SoC unggul dalam efisiensi daya, ukuran, dan keandalan, tetapi pilihan periferalnya terbatas pada komponen bawaan paket. Sementara itu, laptop menyatukan layar, kibor, dan tetikus bawaan, sedangkan komputer <em>All-in-One</em> (AIO) menyatukan layar tetapi masih memakai kibor dan tetikus eksternal.
     </p>
 
-    <h3>Network Interface Cards (Ethernet &amp; WiFi)</h3>
+    <h3>Network Interface Cards (Ethernet dan WiFi)</h3>
 
     <p>
-      <strong>Network Interface Card (NIC)</strong> adalah perangkat keras yang menghubungkan komputer ke jaringan. Sistem Linux umumnya memakai dua jenis NIC:
+      <strong>Network Interface Card (NIC)</strong> adalah perangkat keras yang menghubungkan komputer ke jaringan. Sistem Linux umumnya menggunakan dua jenis NIC berikut:
     </p>
 
     <ul>
-      <li><strong>Ethernet:</strong> Koneksi jaringan kabel memakai port dan kabel Ethernet. Umumnya lebih cepat, lebih stabil, dan lebih andal dibanding nirkabel, sehingga menjadi standar desktop, server, <em>switch</em>, dan <em>router</em>. Kecepatannya bervariasi mulai dari <code>100 Mbps</code> (<em>Fast Ethernet</em>), <code>1 Gbps</code> (<em>Gigabit Ethernet</em>), <code>10 Gbps</code>, hingga lebih tinggi di pusat data.</li>
-      <li><strong>WiFi:</strong> Koneksi nirkabel menggunakan gelombang radio, populer pada laptop, tablet, dan ponsel pintar. Jaringan nirkabel dikenali melalui nama yang disebut <strong>SSID</strong> (<em>Service Set Identifier</em>).</li>
+      <li><strong>Ethernet:</strong> Koneksi jaringan berkabel melalui port dan kabel Ethernet. Koneksi ini lebih cepat, stabil, dan andal sehingga umum di desktop, server, <em>switch</em>, dan <em>router</em>, dengan kecepatan <code>100 Mbps</code> (<em>Fast Ethernet</em>), <code>1 Gbps</code> (<em>Gigabit Ethernet</em>), <code>10 Gbps</code>, hingga lebih tinggi.</li>
+      <li><strong>WiFi:</strong> Koneksi jaringan nirkabel berbasis gelombang radio untuk laptop, tablet, dan ponsel pintar. Setiap jaringan nirkabel dikenali melalui nama bernama <strong>SSID</strong> (<em>Service Set Identifier</em>).</li>
     </ul>
 
     <p>
-      Saat kernel dan driver mendeteksi NIC, Linux modern memberi nama antarmuka yang konsisten berdasarkan lokasi perangkat keras dan bus-nya. Contohnya, <code>enp1s0</code> menandakan antarmuka Ethernet (<code>en</code>) pada bus PCI 1 (<code>p1</code>) slot 0 (<code>s0</code>), sedangkan <code>wlp2s0</code> menandakan antarmuka nirkabel (<code>wl</code>) pada bus PCI 2 slot 0. Kita dapat melihat daftar antarmuka jaringan lewat <code>ip link show</code>:
+      Kernel Linux dan drivernya mendeteksi NIC lalu memberi nama antarmuka yang konsisten berdasarkan bus perangkat kerasnya. Misalnya, <code>enp1s0</code> berarti antarmuka Ethernet (<code>en</code>) pada bus PCI 1 (<code>p1</code>) slot 0 (<code>s0</code>), sedangkan <code>wlp2s0</code> berarti nirkabel (<code>wl</code>) pada bus PCI 2 slot 0. Daftar antarmuka jaringan dapat dilihat memakai <code>ip link show</code>.
     </p>
 
     <pre><code class="language-bash">$ ip link show</code></pre>
@@ -329,27 +435,122 @@ Bus 003 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub</code></pre>
 3: wlp2s0: &lt;BROADCAST,MULTICAST&gt; mtu 1500</code></pre>
 
     <p>
-      Pada keluaran di atas, <code>lo</code> adalah antarmuka <em>loopback</em> untuk komunikasi internal di dalam mesin itu sendiri, <code>enp1s0</code> adalah antarmuka Ethernet, dan <code>wlp2s0</code> adalah antarmuka WiFi. Pengaturan jaringan pada antarmuka ini dapat dilakukan otomatis melalui <strong>DHCP</strong> (<em>Dynamic Host Configuration Protocol</em>) atau secara manual dengan alamat IP statis—biasanya memakai alat grafis di desktop dan alat baris perintah atau berkas konfigurasi di server.
+      Pada keluaran tersebut, <code>lo</code> adalah antarmuka <em>loopback</em> untuk komunikasi internal mesin, <code>enp1s0</code> adalah Ethernet, dan <code>wlp2s0</code> adalah WiFi. Antarmuka jaringan dapat dikonfigurasi otomatis via <strong>DHCP</strong> (<em>Dynamic Host Configuration Protocol</em>) atau manual dengan alamat IP statis. Desktop modern lazim memakai alat grafis, sedangkan server mengandalkan perintah terminal dan berkas konfigurasi.
     </p>
 
-    <h2>D.2.4. Driver, Device Files di /dev/, Kernel Modules, dan /sys/</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman D.2.3</p>
+      <ol>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Pada keluaran <code>ip link show</code>, apa arti masing-masing bagian nama antarmuka <code>enp1s0</code> dan apa fungsi antarmuka <code>lo</code>?
+        </li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Apa keunggulan sekaligus keterbatasan utama desain <em>System on a Chip</em> (SoC) dibanding komputer berbasis <em>motherboard</em>?
+        </li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>en</code> menandakan Ethernet, <code>p1</code> menandakan bus PCI nomor 1, dan <code>s0</code> menandakan slot 0. Antarmuka <code>lo</code> adalah <em>loopback</em> untuk komunikasi internal di dalam sistem sendiri.</li>
+            <li>SoC lebih hemat daya, ringkas, dan andal, tetapi dukungan periferalnya terbatas pada komponen yang sudah dikemas di dalam paket.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
 
-    <h3>Device Driver dan Penamaan Perangkat di /dev/</h3>
+    <p class="transition-note">
+      Setelah mengenali perangkat keras fisik dari CPU hingga kartu jaringan, pertanyaan berikutnya adalah bagaimana kernel Linux menyederhanakan akses terhadap ribuan model perangkat tersebut bagi aplikasi.
+    </p>
+
+    <h2 id="d2-4">D.2.4. Bagaimana Driver, /dev/, Modul Kernel, dan /sys/ Menjembatani Perangkat Keras</h2>
 
     <p>
-      Bayangkan betapa repotnya bila setiap pengguna atau pembuat aplikasi harus mengurus detail teknis perangkat keras satu per satu. Masalah ini diselesaikan oleh <strong>device driver</strong>: lapisan perangkat lunak yang menerima permintaan standar dari sistem lalu menerjemahkannya menjadi perintah konkret untuk mengendalikan perangkat fisik. Berkat driver, aplikasi cukup membaca berkas <code>/home/carol/stuff.txt</code> tanpa peduli apakah berkas itu berada di HDD, SSD, <em>memory stick</em>, atau penyimpanan terenkripsi.
+      Jika pengembang aplikasi harus menulis kode berbeda untuk setiap merek disk atau kartu jaringan, pembuatan perangkat lunak akan mustahil dilakukan. Linux memecahkan persoalan ini dengan memisahkan aplikasi dari detail perangkat keras melalui lapisan penerjemah standar.
     </p>
 
     <p>
-      Di Linux dan sistem mirip Unix, perangkat direpresentasikan sebagai <strong>device files</strong> di dalam direktori <code>/dev/</code>. Berkas-berkas ini menjadi jembatan antara sistem operasi dan perangkat keras—sangat rutin dipakai administrator saat mempartisi disk, melakukan <em>mount filesystem</em>, atau mengatur penyimpanan.
+      Lapisan penerjemah tersebut adalah <strong>device driver</strong> (penggerak perangkat), yakni perangkat lunak yang menerima permintaan standar sistem lalu mengubahnya menjadi instruksi khusus perangkat fisik. Berkat <em>driver</em>, aplikasi dapat membaca <code>/home/carol/stuff.txt</code> tanpa peduli apakah berkas itu berada di HDD, SSD, diska USB, atau disk terenkripsi.
+    </p>
+
+    <div class="analogy-box">
+      <p class="analogy-title">Analogi: Loket Layanan Standar dan Penerjemah Teknis</p>
+      <p>
+        Bayangkan direktori <code>/dev/</code> sebagai deretan loket layanan yang menerima formulir standar dari aplikasi ("baca data" atau "tulis data"). Di balik setiap loket terdapat <strong>device driver</strong> yang bertugas menerjemahkan formulir baku tersebut ke instruksi teknis spesifik bagi HDD, SSD NVMe, atau kartu SD.
+      </p>
+      <p class="analogy-limit">
+        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika membahas <em>special device files</em> (<code>/dev/null</code>, <code>/dev/zero</code>, <code>/dev/urandom</code>). Berkas khusus tersebut tidak terhubung ke perangkat fisik, melainkan langsung membuang atau menghasilkan aliran bita di kernel.
+      </p>
+    </div>
+
+    <figure class="visual-figure">
+      <svg class="zed-svg" viewBox="0 0 720 355" role="img" aria-label="Arsitektur akses perangkat keras di Linux dari lapisan hardware fisik, modul kernel dan driver, antarmuka /dev dan /sys, hingga utilitas userspace">
+        <defs>
+          <marker id="d2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="720" height="355" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
+        <text x="360" y="25" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-heading)">ARSITEKTUR AKSES PERANGKAT KERAS DI LINUX</text>
+
+        <!-- Lapisan 4: Userspace -->
+        <rect x="24" y="42" width="672" height="58" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.2" />
+        <text x="38" y="61" font-size="10.5" font-weight="600" fill="var(--accent)">LAPISAN USERSPACE (APLIKASI &amp; UTILITAS CLI)</text>
+        <text x="38" y="82" font-size="10.5" fill="var(--text-primary)">lspci  |  lsusb  |  lscpu  |  free -m  |  lsblk  |  ip link  |  lsmod  |  dd</text>
+
+        <!-- Panah Userspace <-> /dev & /sys -->
+        <line x1="187" y1="100" x2="187" y2="117" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d2-arr)" marker-end="url(#d2-arr)" />
+        <line x1="533" y1="100" x2="533" y2="117" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d2-arr)" marker-end="url(#d2-arr)" />
+
+        <!-- Lapisan 3: /dev/ dan /sys/ -->
+        <rect x="24" y="120" width="326" height="82" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.2" />
+        <text x="38" y="140" font-size="10.5" font-weight="600" fill="var(--col-green)">ANTARMUKA BERKAS PERANGKAT: /dev/</text>
+        <text x="38" y="159" font-size="9.5" fill="var(--text-primary)">Blok fisik : /dev/sd*, /dev/nvme*, /dev/mmcblk*</text>
+        <text x="38" y="176" font-size="9.5" fill="var(--text-primary)">Khusus     : /dev/null, /dev/zero, /dev/urandom</text>
+        <text x="38" y="192" font-size="9.5" fill="var(--text-muted)">Info ls -l : tipe 'b' + nomor driver, perangkat</text>
+
+        <rect x="370" y="120" width="326" height="82" rx="4" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.2" />
+        <text x="384" y="140" font-size="10.5" font-weight="600" fill="var(--col-purple)">VIRTUAL FILESYSTEM KERNEL: /sys/ (sysfs)</text>
+        <text x="384" y="159" font-size="9.5" fill="var(--text-primary)">/sys/block/  -&gt; daftar perangkat blok (disk)</text>
+        <text x="384" y="176" font-size="9.5" fill="var(--text-primary)">/sys/class/  -&gt; kelompok perangkat per jenis</text>
+        <text x="384" y="192" font-size="9.5" fill="var(--text-muted)">/sys/devices/ &amp; /sys/module/ -&gt; hierarki &amp; modul</text>
+
+        <!-- Panah /dev & /sys <-> Kernel Modules -->
+        <line x1="187" y1="202" x2="187" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d2-arr)" marker-end="url(#d2-arr)" />
+        <line x1="533" y1="202" x2="533" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d2-arr)" marker-end="url(#d2-arr)" />
+
+        <!-- Lapisan 2: Kernel Modules & Drivers -->
+        <rect x="24" y="222" width="672" height="52" rx="4" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.2" />
+        <text x="38" y="242" font-size="10.5" font-weight="600" fill="var(--col-yellow)">KERNEL LINUX: KERNEL MODULES &amp; DEVICE DRIVERS</text>
+        <text x="38" y="261" font-size="9.5" fill="var(--text-primary)">Menerjemahkan permintaan standar ke kontrol fisik; dimuat dinamis via modprobe dan lsmod</text>
+
+        <!-- Panah Kernel <-> Hardware -->
+        <line x1="360" y1="274" x2="360" y2="291" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d2-arr)" marker-end="url(#d2-arr)" />
+
+        <!-- Lapisan 1: Hardware Fisik -->
+        <rect x="24" y="294" width="672" height="46" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="38" y="313" font-size="10.5" font-weight="600" fill="var(--text-heading)">PERANGKAT KERAS FISIK (HARDWARE)</text>
+        <text x="38" y="330" font-size="9.5" fill="var(--text-muted)">PSU &amp; Fan | Motherboard (UEFI) | CPU &amp; RAM | HDD/SSD/NVMe/SD | USB &amp; NIC (Ethernet/WiFi)</text>
+      </svg>
+      <figcaption>
+        <strong>Gambar D.2.1.</strong> Alur komunikasi dua arah antara utilitas <em>userspace</em>, antarmuka kernel (<code>/dev/</code> dan <code>/sys/</code>), modul kernel beserta <em>driver</em>, dan perangkat keras fisik di Linux.
+      </figcaption>
+    </figure>
+
+    <h3>Berkas Perangkat di /dev/ dan Konvensi Penamaannya</h3>
+
+    <p>
+      Di Linux, setiap perangkat direpresentasikan sebagai <strong>berkas perangkat</strong> (<em>device file</em>) di dalam direktori <code>/dev/</code>. Administrator mengandalkan pola penamaan berikut saat mempartisi disk, mengaitkan (<em>mount</em>) sistem berkas, atau mengelola penyimpanan.
     </p>
 
     <table>
       <thead>
         <tr>
-          <th>Jenis Media Penyimpanan</th>
+          <th>Jenis Penyimpanan</th>
           <th>Pola Nama di <code>/dev/</code></th>
-          <th>Contoh &amp; Arti</th>
+          <th>Contoh dan Arti</th>
         </tr>
       </thead>
       <tbody>
@@ -366,13 +567,13 @@ Bus 003 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub</code></pre>
         <tr>
           <td><strong>SD Card / MMC</strong></td>
           <td><code>/dev/mmcblk[angka]p[part]</code></td>
-          <td><code>/dev/mmcblk0</code> = kartu SD pertama; <code>/dev/mmcblk0p1</code> = partisi ke-1 (memakai akhiran <code>p</code> karena nama perangkatnya diakhiri angka).</td>
+          <td><code>/dev/mmcblk0</code> = kartu SD pertama; <code>/dev/mmcblk0p1</code> = partisi ke-1 (memakai huruf <code>p</code> karena nama perangkat berakhir angka).</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Kita dapat memeriksa detail berkas perangkat menggunakan <code>ls -l</code> layaknya berkas biasa:
+      Anda dapat memeriksa rincian berkas perangkat memakai <code>ls -l</code> layaknya berkas biasa.
     </p>
 
     <pre><code class="language-bash">$ ls -l /dev/mmcblk*</code></pre>
@@ -381,43 +582,46 @@ Bus 003 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub</code></pre>
 brw-rw---- 1 root disk 179, 1 Jun 30 01:17 /dev/mmcblk0p1
 brw-rw---- 1 root disk 179, 2 Jun 30 01:17 /dev/mmcblk0p2</code></pre>
 
-    <p>Perhatikan dua perbedaan mencolok dibanding keluaran <code>ls -l</code> berkas biasa:</p>
+    <p>
+      Keluaran <code>ls -l</code> pada berkas perangkat memiliki dua ciri khusus:
+    </p>
 
     <ul>
-      <li>Karakter pertama pada kolom hak akses adalah <code>b</code>, yang menandakan <em>block device</em> (data dibaca dan ditulis dalam satuan blok, bukan per karakter).</li>
-      <li>Di tempat ukuran berkas terdapat dua angka dipisah koma (misalnya <code>179, 0</code>). Angka pertama menunjukkan driver tertentu di dalam kernel, sedangkan angka kedua mengidentifikasi perangkat spesifik yang ditangani driver tersebut.</li>
+      <li>Huruf pertama pada kolom izin adalah <code>b</code>, menandakan <em>block device</em> yang membaca dan menulis data dalam satuan blok.</li>
+      <li>Di posisi ukuran berkas muncul dua angka dipisah koma (misalnya <code>179, 0</code>). Angka pertama menunjukkan <em>driver</em> tertentu di kernel, sedangkan angka kedua mengidentifikasi perangkat spesifik milik <em>driver</em> itu.</li>
     </ul>
 
     <div class="callout info">
-      <p class="callout-title">Entri di /dev/ Tidak Selalu Berarti Perangkat Fisik Terpasang</p>
+      <p class="callout-title">Catatan Sumber LPI mengenai Entri di /dev/</p>
       <p>
-        Karena isi <code>/dev/</code> disiapkan oleh sistem, direktori ini kerap memuat banyak entri bagi berbagai driver dan perangkat potensial sekalipun perangkat fisiknya tidak terpasang di komputer.
+        Sumber LPI mencatat bahwa karena isi <code>/dev/</code> dibuat saat instalasi, direktori ini kerap memuat entri bagi banyak <em>driver</em> dan perangkat potensial sekalipun perangkat fisiknya tidak terpasang.
+        <span class="verify-tag">[PERLU VERIFIKASI: pernyataan tersebut menggambarkan sistem /dev/ statis lawas; distribusi Linux modern menggunakan devtmpfs dan udev yang membentuk berkas perangkat secara dinamis saat perangkat terdeteksi]</span>
       </p>
     </div>
 
-    <h3>Special Device Files (/dev/null, /dev/zero, /dev/urandom)</h3>
+    <h3>Berkas Perangkat Khusus (/dev/null, /dev/zero, /dev/urandom)</h3>
 
     <p>
-      Selain mewakili perangkat fisik, direktori <code>/dev/</code> juga memuat <strong>special device files</strong> yang tidak merujuk pada perangkat keras nyata, melainkan menyediakan fungsi praktis dari kernel untuk <em>scripting</em>, pengujian, dan administrasi:
+      Direktori <code>/dev/</code> juga menyimpan <strong>special device files</strong> yang tidak mewakili perangkat keras fisik. Berkas ini menyediakan layanan utilitas dari kernel untuk skrip, pengujian, dan administrasi.
     </p>
 
     <table>
       <thead>
         <tr>
           <th>Berkas Perangkat</th>
-          <th>Fungsi</th>
-          <th>Contoh Penggunaan</th>
+          <th>Fungsi Utama</th>
+          <th>Contoh Perintah</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>/dev/null</code></td>
-          <td>Membuang seluruh data yang ditulis ke dalamnya. Dipakai untuk membungkam keluaran yang tidak diinginkan atau membangkitkan beban CPU sementara.</td>
+          <td>Membuang semua data yang ditulis ke dalamnya untuk membungkam keluaran atau membangkitkan beban CPU sementara.</td>
           <td><code>some_command &gt; /dev/null</code><br /><code>dd if=/dev/zero of=/dev/null</code></td>
         </tr>
         <tr>
           <td><code>/dev/zero</code></td>
-          <td>Menyediakan aliran tak berujung karakter null (ASCII NUL, <code>0x00</code>). Umum dipakai untuk menginisialisasi penyimpanan atau membuat berkas <em>image</em> kosong.</td>
+          <td>Menghasilkan aliran tak terbatas karakter null (ASCII NUL, <code>0x00</code>) untuk inisialisasi penyimpanan atau pembuatan berkas uji.</td>
           <td><code>dd if=/dev/zero of=file.img bs=1M count=10</code></td>
         </tr>
         <tr>
@@ -428,20 +632,20 @@ brw-rw---- 1 root disk 179, 2 Jun 30 01:17 /dev/mmcblk0p2</code></pre>
       </tbody>
     </table>
 
-    <h3>Kernel Modules</h3>
+    <h3>Modul Kernel (Kernel Modules)</h3>
 
     <p>
-      Agar tidak perlu menanamkan seluruh driver secara permanen di inti kernel atau melakukan <em>reboot</em> setiap kali menambah perangkat baru, Linux memakai <strong>kernel modules</strong>—potongan kode yang dapat dimuat dan dilepas secara dinamis ke dalam kernel saat dibutuhkan. Jenis <em>kernel module</em> yang paling banyak ditemui adalah <em>device driver</em> (misalnya untuk SATA, NVMe, maupun kartu SD).
+      Linux menggunakan <strong>kernel modules</strong> agar dukungan perangkat baru dapat ditambahkan tanpa mengubah inti kernel atau memulai ulang komputer. Modul kernel adalah potongan kode yang dimuat dan dilepas secara dinamis ke dalam kernel saat dibutuhkan.
     </p>
 
     <p>
-      Ketika sebuah perangkat terdeteksi, <em>kernel module</em> yang sesuai akan dimuat agar komunikasi antara sistem operasi dan perangkat keras dapat berjalan. Administrator dapat memeriksa dan mengelola modul kernel memakai perintah seperti <code>lsmod</code> dan <code>modprobe</code>.
+      Bentuk modul kernel yang paling umum adalah <em>device driver</em>, misalnya untuk disk SATA, NVMe, atau kartu SD. Ketika perangkat terdeteksi, kernel memuat modul yang sesuai. Administrator memeriksa dan mengelola modul kernel memakai perintah <code>lsmod</code> dan <code>modprobe</code>.
     </p>
 
     <h3>Virtual Filesystem /sys/ (sysfs)</h3>
 
     <p>
-      Direktori <code>/sys/</code> menyediakan <em>virtual filesystem</em> bernama <strong>sysfs</strong> yang memaparkan informasi perangkat keras dan kernel secara terstruktur serta hierarkis. Tidak seperti berkas biasa di disk, isi <code>/sys/</code> dibentuk secara dinamis oleh kernel dan selalu mencerminkan kondisi terkini sistem. Kita dapat melihat susunan utamanya melalui <code>ls /sys/</code>:
+      Direktori <code>/sys/</code> menyajikan sistem berkas virtual (<em>virtual filesystem</em>) bernama <strong>sysfs</strong>. Kernel membangun isi <code>/sys/</code> secara dinamis di memori guna memaparkan keadaan perangkat keras dan kernel secara terstruktur serta hierarkis.
     </p>
 
     <pre><code class="language-bash">$ ls /sys/</code></pre>
@@ -450,72 +654,148 @@ brw-rw---- 1 root disk 179, 2 Jun 30 01:17 /dev/mmcblk0p2</code></pre>
       <thead>
         <tr>
           <th>Subdirektori</th>
-          <th>Informasi yang Disediakan</th>
+          <th>Informasi yang Dipaparkan</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>/sys/class/</code></td>
-          <td>Mengelompokkan perangkat berdasarkan jenisnya (misalnya antarmuka jaringan, perangkat blok).</td>
+          <td>Mengelompokkan perangkat menurut jenisnya, seperti antarmuka jaringan dan perangkat blok.</td>
         </tr>
         <tr>
           <td><code>/sys/block/</code></td>
-          <td>Menyediakan informasi mengenai <em>block devices</em> seperti disk.</td>
+          <td>Menampilkan informasi mengenai perangkat blok seperti disk.</td>
         </tr>
         <tr>
           <td><code>/sys/devices/</code></td>
-          <td>Menampilkan tampilan hierarkis seluruh perangkat yang terhubung ke sistem.</td>
+          <td>Menyajikan pandangan hierarkis seluruh perangkat yang terhubung ke sistem.</td>
         </tr>
         <tr>
           <td><code>/sys/module/</code></td>
-          <td>Memuat informasi mengenai <em>kernel modules</em> yang sedang aktif termuat.</td>
+          <td>Memuat informasi mengenai modul kernel yang sedang termuat.</td>
         </tr>
       </tbody>
     </table>
 
     <p>
-      Karena <code>/sys/</code> terintegrasi erat dengan kernel Linux, setiap perubahan nilai pada berkas di dalamnya (bila diizinkan oleh sistem) dapat langsung mengubah perilaku perangkat keras terkait.
+      Karena <code>/sys/</code> terhubung langsung dengan kernel Linux, pengubahan nilai berkas di dalamnya (bila diizinkan) langsung memengaruhi perilaku perangkat terkait.
     </p>
 
-    <div class="callout infra">
-      <p class="callout-title">Kaitannya dengan Kerja IT Infrastructure</p>
+    <div class="worked-example">
+      <div class="we-header">Worked Example: Membaca Penamaan Perangkat Blok &amp; Berkas Khusus (Contoh Ilustratif)</div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Disertai Alasan)</span>
+        <p>
+          <strong>Tugas (contoh ilustratif):</strong> Tafsirkan makna nama perangkat <code>/dev/nvme0n1p2</code>, <code>/dev/sdb1</code>, serta baris keluaran <code>brw-rw---- 1 root disk 179, 1 ... /dev/mmcblk0p1</code>.
+        </p>
+        <ol>
+          <li><strong><code>/dev/nvme0n1p2</code>:</strong> Partisi ke-2 (<code>p2</code>) pada perangkat NVMe pertama dengan pengendali 0 (<code>nvme0</code>) dan <em>namespace</em> 1 (<code>n1</code>). <em>Alasan:</em> NVMe memakai format <code>nvme[ctrl]n[ns]p[part]</code>.</li>
+          <li><strong><code>/dev/sdb1</code>:</strong> Partisi ke-1 (<code>1</code>) pada disk SATA/SCSI fisik kedua (<code>b</code>). <em>Alasan:</em> Disk SATA/SCSI memakai huruf berurutan (<code>a</code>, <code>b</code>, <code>c</code>) diikuti langsung nomor partisi tanpa huruf <code>p</code>.</li>
+          <li><strong><code>brw-rw---- ... 179, 1 ... /dev/mmcblk0p1</code>:</strong> Huruf <code>b</code> menandakan perangkat blok, angka <code>179</code> menunjuk <em>driver</em> kernel, angka <code>1</code> menunjuk partisi spesifik ke-1 pada kartu SD pertama (<code>mmcblk0</code>).</li>
+        </ol>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded)</span>
+        <p>
+          <strong>Tugas (contoh ilustratif):</strong> Tentukan nama berkas perangkat dan perintah inspeksi untuk kasus berikut.
+        </p>
+        <ol>
+          <li>Partisi ke-2 pada disk SATA kedua: <code>/dev/sd[ ... ]</code>.</li>
+          <li>Partisi ke-1 pada kartu SD pertama: <code>/dev/mmcblk0[ ... ]</code>.</li>
+          <li>Perintah melihat daftar perangkat blok langsung dari <code>sysfs</code>: <code>ls [ ... ]</code>.</li>
+        </ol>
+        <details class="answer-box">
+          <summary>Lihat Kunci &amp; Pembahasan Tahap 2</summary>
+          <div class="answer-content">
+            <ol>
+              <li><code>/dev/sdb2</code> — huruf <code>b</code> untuk disk kedua, langsung diikuti angka partisi <code>2</code>.</li>
+              <li><code>/dev/mmcblk0p1</code> — akhiran <code>p1</code> diperlukan karena nama perangkat (<code>mmcblk0</code>) diakhiri angka.</li>
+              <li><code>ls /sys/block</code> — subdirektori <code>/sys/block/</code> memaparkan perangkat blok yang dikenali kernel.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <div class="we-stage">
+        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+        <p>
+          <strong>Tugas (contoh ilustratif):</strong> (a) Tentukan nama berkas perangkat untuk partisi ke-4 pada drive NVMe pertama (pengendali 0, <em>namespace</em> 1). (b) Tuliskan perintah <code>dd</code> menggunakan berkas perangkat khusus untuk membuat berkas kosong <code>disk.img</code> berukuran 10 MB berisi karakter null (<code>0x00</code>).
+        </p>
+        <details class="answer-box">
+          <summary>Lihat Kunci &amp; Pembahasan Tahap 3</summary>
+          <div class="answer-content">
+            <ol>
+              <li>Nama berkas perangkat: <code>/dev/nvme0n1p4</code>.</li>
+              <li>
+                Perintah menggunakan <code>/dev/zero</code>:
+                <pre><code class="language-bash">$ dd if=/dev/zero of=disk.img bs=1M count=10</code></pre>
+              </li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="enrichment-box">
+      <p class="enrichment-title">Pengayaan</p>
       <p>
-        Saat menerima server baru atau melakukan <em>troubleshooting</em> kapasitas, insinyur infrastruktur rutin memadukan <code>lscpu</code>, <code>free -m</code>, <code>lspci</code>, <code>lsblk</code>, dan <code>ip link show</code> untuk memverifikasi spesifikasi aktual, membedakan penyimpanan NVMe (<code>/dev/nvme*</code>) dari disk SATA (<code>/dev/sd*</code>) sebelum menaruh <em>database</em>, serta memeriksa <code>/sys/</code> dan <code>lsmod</code> ketika driver kartu jaringan atau disk tidak terdeteksi.
+        Sebagai contoh ilustratif audit awal server baru, administrator memadukan <code>lscpu</code>, <code>free -m</code>, <code>lspci</code>, <code>lsusb</code>, dan <code>lsblk</code>. Pemeriksaan dilanjutkan dengan <code>ip link show</code>, <code>lsmod</code>, dan <code>/sys/</code> untuk memverifikasi jaringan serta modul <em>driver</em>.
       </p>
     </div>
 
-    <h2>Rangkuman Bab</h2>
+    <div class="retrieval-box">
+      <p class="retrieval-title">Cek Pemahaman D.2.4</p>
+      <ol>
+        <li>
+          <span class="bloom-badge c1">C1 Mengingat</span>
+          Apa perbedaan fungsi antara <code>/dev/null</code>, <code>/dev/zero</code>, dan <code>/dev/urandom</code>?
+        </li>
+        <li>
+          <span class="bloom-badge c2">C2 Memahami</span>
+          Mengapa Linux memakai modul kernel (<em>kernel modules</em>) daripada menanam seluruh <em>driver</em> secara permanen di inti kernel?
+        </li>
+      </ol>
+      <details class="answer-box">
+        <summary>Lihat Kunci Jawaban Singkat</summary>
+        <div class="answer-content">
+          <ol>
+            <li><code>/dev/null</code> membuang seluruh data yang ditulis kepadanya; <code>/dev/zero</code> menghasilkan aliran tak berujung karakter null (<code>0x00</code>); <code>/dev/urandom</code> menghasilkan data acak semu dari kernel.</li>
+            <li>Agar dukungan perangkat keras dapat dimuat dan dilepas secara dinamis tanpa memodifikasi inti kernel atau melakukan <em>reboot</em> sistem.</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+    <h2 id="d2-rangkuman">Rangkuman Bab</h2>
     <div class="summary-box">
       <ul>
-        <li>Komponen perangkat keras utama komputer meliputi <em>motherboard</em>, prosesor, memori, penyimpanan, <em>power supply</em>, dan periferal.</li>
-        <li><em>Network interface cards</em> seperti Ethernet dan WiFi berperan menghubungkan sistem ke jaringan kabel maupun nirkabel.</li>
-        <li>Linux merepresentasikan perangkat keras melalui <em>device files</em> di direktori <code>/dev/</code>.</li>
-        <li>Perangkat penyimpanan blok memiliki konvensi penamaan khusus seperti <code>/dev/sd*</code>, <code>/dev/nvme*</code>, dan <code>/dev/mmcblk*</code> lengkap dengan aturan penomoran partisinya.</li>
-        <li>Partisi memungkinkan banyak <em>filesystem</em> dan sistem operasi berbagi satu disk, termasuk peran partisi terpisah seperti <code>/boot</code>.</li>
-        <li>Platform seperti Raspberry Pi membuktikan fleksibilitas Linux berjalan pada perangkat keras berbasis arsitektur ARM.</li>
-        <li><em>Drivers</em> dan <em>kernel modules</em> memungkinkan dukungan perangkat keras dimuat secara dinamis tanpa mengubah inti kernel.</li>
-        <li><em>Virtual filesystem</em> <code>/sys/</code> (<em>sysfs</em>) memaparkan kondisi kernel dan perangkat keras secara hierarkis dan <em>real-time</em>.</li>
-        <li>Berkas perangkat khusus seperti <code>/dev/null</code>, <code>/dev/zero</code>, dan <code>/dev/urandom</code> banyak dimanfaatkan dalam <em>scripting</em> dan administrasi.</li>
-        <li>Seluruh perangkat keras dan lunak di Linux terhubung melalui model perangkat yang seragam dan fleksibel.</li>
+        <li>Komponen inti perangkat keras meliputi <em>power supply</em> beserta pendinginan, <em>motherboard</em> dengan <em>firmware</em> UEFI/BIOS, memori sistem (RAM dan <em>swap space</em>), serta prosesor (CPU dan GPU).</li>
+        <li>Perangkat penyimpanan blok meliputi HDD dan SSD (SATA serta NVMe) yang wajib diformat dengan <em>filesystem</em> dan dapat dibagi menjadi partisi (termasuk partisi <code>/boot</code>) atau digabung dengan LVM.</li>
+        <li>Periferal, <em>expansion cards</em>, SoC, serta kartu jaringan Ethernet dan WiFi menghubungkan sistem ke dunia luar dan dapat diperiksa dengan <code>lspci</code>, <code>lsusb</code>, dan <code>ip link show</code>.</li>
+        <li>Linux merepresentasikan perangkat fisik dan virtual lewat berkas di <code>/dev/</code> dengan pola <code>/dev/sd*</code>, <code>/dev/nvme*</code>, <code>/dev/mmcblk*</code>, serta berkas khusus <code>/dev/null</code>, <code>/dev/zero</code>, dan <code>/dev/urandom</code>.</li>
+        <li><em>Device drivers</em> dalam bentuk <em>kernel modules</em> (<code>lsmod</code>, <code>modprobe</code>) dan <em>virtual filesystem</em> <code>/sys/</code> (<em>sysfs</em>) menyediakan model akses perangkat keras yang seragam dan dinamis.</li>
+        <li>Platform seperti Raspberry Pi menunjukkan kemampuan Linux berjalan efisien pada perangkat keras berbasis arsitektur ARM.</li>
       </ul>
     </div>
 
-    <h2>Latihan Praktik</h2>
+    <h2 id="d2-latihan">Latihan Praktik (LPI)</h2>
 
     <h3>Latihan Terpandu (Guided Exercises)</h3>
     <div class="exercise-box">
       <ol>
-        <li>Jelaskan secara singkat perbedaan istilah <strong>processor</strong>, <strong>CPU</strong>, dan <strong>GPU</strong>.</li>
+        <li>Jelaskan secara singkat istilah <strong>processor</strong>, <strong>CPU</strong>, dan <strong>GPU</strong>.</li>
         <li>
-          Apabila Anda utamanya menjalankan aplikasi penyuntingan video (aktivitas komputasi berat), komponen dan karakteristik mana saja di bawah ini yang berdampak langsung terhadap kenyamanan kerja sistem?
+          Jika Anda utamanya menjalankan aplikasi penyuntingan video (aktivitas komputasi berat), komponen dan karakteristik mana di bawah ini yang memengaruhi kenyamanan kerja sistem?
           <br />Daftar: <em>CPU cores</em> — <em>CPU speed</em> — <em>Available system memory</em> — <em>Storage system</em> — <em>GPU</em> — <em>Video display</em>
         </li>
         <li>
-          Apa nama berkas perangkat di dalam <code>/dev</code> untuk partisi ke-3 pada drive SATA ke-3 di sebuah sistem?
+          Apa nama berkas perangkat di <code>/dev</code> untuk partisi ke-3 pada drive SATA ke-3 di suatu sistem?
           <br />Pilihan: <code>sd3p3</code> | <code>sdcp3</code> | <code>sdc3</code>
         </li>
-        <li>Anda ingin mengidentifikasi perangkat penyimpanan yang tersedia pada sistem sekaligus membedakan perangkat SATA/SCSI dengan perangkat NVMe. Perintah apa yang digunakan untuk mendaftar perangkat <code>/dev/sd*</code> dan <code>/dev/nvme*</code>?</li>
-        <li>Anda ingin mengeksplorasi cara kernel Linux memaparkan informasi perangkat keras. Perintah apa yang dipakai untuk mendaftar perangkat blok yang tersedia melalui <em>filesystem</em> <code>/sys/</code>?</li>
+        <li>Anda ingin mengidentifikasi perangkat penyimpanan pada sistem serta membedakan perangkat SATA/SCSI dari NVMe. Tuliskan perintah untuk mendaftar perangkat <code>/dev/sd*</code> dan <code>/dev/nvme*</code>.</li>
+        <li>Anda ingin melihat cara kernel Linux memaparkan informasi perangkat keras. Tuliskan perintah untuk mendaftar perangkat blok melalui <em>filesystem</em> <code>/sys/</code>.</li>
       </ol>
     </div>
 
@@ -525,34 +805,33 @@ brw-rw---- 1 root disk 179, 2 Jun 30 01:17 /dev/mmcblk0p2</code></pre>
         <ol>
           <li>
             <ul>
-              <li><strong>Processor:</strong> Istilah umum untuk segala jenis perangkat keras yang memproses instruksi komputer (kerap dipakai keliru sebagai sinonim CPU).</li>
+              <li><strong>Processor:</strong> Istilah umum untuk segala perangkat keras yang memproses instruksi komputer (kerap disalahartikan sebagai sinonim CPU).</li>
               <li><strong>CPU:</strong> <em>Central Processing Unit</em> yang menangani tugas komputasi serbaguna.</li>
-              <li><strong>GPU:</strong> <em>Graphical Processing Unit</em> yang dioptimalkan khusus untuk menangani tampilan grafis.</li>
+              <li><strong>GPU:</strong> <em>Graphical Processing Unit</em> yang dioptimalkan khusus untuk pengolahan grafis.</li>
             </ul>
           </li>
           <li>
             <ul>
-              <li><strong>CPU cores — Ya:</strong> Banyak inti membantu tugas pemrosesan dan <em>rendering</em> secara bersamaan.</li>
-              <li><strong>CPU speed — Ya:</strong> <em>Rendering</em> video memerlukan aktivitas komputasi intensif.</li>
-              <li><strong>Available system memory — Kemungkinan besar ya:</strong> Video tak terkompresi berukuran besar; RAM 16 GB atau 32 GB (dibanding 8 GB bawaan sistem umum) membuat sistem mampu menampung lebih banyak <em>frame</em> sehingga penyuntingan lebih efisien.</li>
-              <li><strong>Storage system — Ya:</strong> Berkas video berukuran besar; SSD lokal memberi kecepatan transfer jauh lebih baik dibanding drive jaringan yang lambat.</li>
-              <li><strong>GPU — Tidak:</strong> GPU utamanya memengaruhi tampilan hasil video yang sudah di-<em>render</em>.</li>
-              <li><strong>Video display — Tidak:</strong> Layar juga hanya memengaruhi penyajian visual hasil <em>render</em>.</li>
+              <li><strong>CPU cores — Ya:</strong> Banyak inti mendukung pemrosesan dan <em>rendering</em> secara bersamaan.</li>
+              <li><strong>CPU speed — Ya:</strong> <em>Rendering</em> video menuntut komputasi intensif.</li>
+              <li><strong>Available system memory — Kemungkinan besar ya:</strong> Video tak terkompresi berukuran besar; RAM 16 GB atau 32 GB (dibanding 8 GB) menampung lebih banyak <em>frame</em> sehingga penyuntingan lebih lancar.</li>
+              <li><strong>Storage system — Ya:</strong> Berkas video berukuran besar sehingga SSD lokal jauh lebih efisien dibandingkan drive jaringan yang lambat.</li>
+              <li><strong>GPU — Tidak (menurut kunci LPI):</strong> Sumber LPI menyatakan GPU utamanya memengaruhi tampilan hasil video yang sudah di-<em>render</em>. <span class="verify-tag">[PERLU VERIFIKASI: kunci jawaban LPI ini mencerminkan asumsi lama; perangkat lunak penyuntingan video modern banyak memanfaatkan akselerasi GPU untuk decoding, efek, dan encoding]</span></li>
+              <li><strong>Video display — Tidak:</strong> Layar hanya memengaruhi penyajian visual hasil <em>render</em>.</li>
             </ul>
           </li>
           <li>
-            <strong><code>sdc3</code></strong> (Benar).
-            <br /><code>sd3p3</code> keliru karena drive ke-3 diberi huruf <code>c</code> (<code>sdc</code>), bukan angka <code>3</code>; sementara <code>sdcp3</code> keliru karena partisi ke-3 pada perangkat <code>sd*</code> langsung ditulis <code>3</code> tanpa huruf <code>p</code>.
+            <strong><code>sdc3</code></strong> (Benar). Pilihan <code>sd3p3</code> salah karena drive ke-3 memakai huruf <code>c</code> (<code>sdc</code>). Pilihan <code>sdcp3</code> salah karena partisi ke-3 pada perangkat <code>sd*</code> langsung ditulis <code>3</code> tanpa huruf <code>p</code>.
           </li>
           <li>
-            Gunakan perintah <code>ls</code> dengan pola <em>globbing</em> pada kedua awalan perangkat:
+            Gunakan perintah <code>ls</code> pada kedua pola penamaan perangkat:
             <pre><code class="language-bash">$ ls /dev/sd*
 $ ls /dev/nvme*</code></pre>
           </li>
           <li>
-            Jalankan perintah berikut untuk melihat seluruh perangkat blok yang dikenali kernel saat ini:
+            Jalankan perintah berikut untuk melihat perangkat blok yang dikenali kernel:
             <pre><code class="language-bash">$ ls /sys/block</code></pre>
-            Keluaran akan menampilkan perangkat seperti <code>sda</code> atau <code>nvme0n1</code> sesuai kondisi perangkat keras aktual sistem.
+            Keluaran menampilkan perangkat seperti <code>sda</code> atau <code>nvme0n1</code> sesuai kondisi perangkat keras aktual.
           </li>
         </ol>
       </div>
@@ -562,7 +841,7 @@ $ ls /dev/nvme*</code></pre>
     <div class="exercise-box">
       <ol>
         <li>
-          Jalankan perintah <code>lsblk</code> di sistem Anda dan kenali parameter yang ditampilkan. Apabila sistem tidak tersedia, gunakan contoh keluaran berikut:
+          Jalankan perintah <code>lsblk</code> pada sistem Anda dan identifikasi parameter yang ditampilkan. Jika sistem tidak tersedia, gunakan contoh berikut:
           <pre><code class="language-bash">$ lsblk</code></pre>
           <pre><code class="language-output">NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
 mmcblk0     179:0    0 14.9G  0 disk
@@ -570,9 +849,9 @@ mmcblk0     179:0    0 14.9G  0 disk
 └─mmcblk0p2 179:2    0 14.6G  0 part /</code></pre>
           Jelaskan:
           <ul>
-            <li>Jenis dan jumlah perangkat utama yang terdeteksi.</li>
-            <li>Struktur partisi pada masing-masing perangkat.</li>
-            <li>Titik kait (<em>mount point</em>) untuk setiap partisi.</li>
+            <li>Jenis dan jumlah perangkat utama.</li>
+            <li>Struktur partisi tiap perangkat.</li>
+            <li>Jenis <em>filesystem</em> dan titik kait (<em>mount point</em>) untuk setiap partisi. <span class="verify-tag">[PERLU VERIFIKASI: soal asli LPI menanyakan jenis filesystem, tetapi keluaran lsblk pada soal tidak memuat kolom FSTYPE dan kunci jawaban asli hanya menyebutkan mount point]</span></li>
           </ul>
         </li>
       </ol>
@@ -583,11 +862,11 @@ mmcblk0     179:0    0 14.9G  0 disk
       <div class="answer-content">
         <ol>
           <li>
-            Berdasarkan contoh keluaran <code>lsblk</code> di atas (hasil pada komputer Anda tentu dapat berbeda):
+            Berdasarkan contoh keluaran <code>lsblk</code> di atas (hasil di mesin Anda dapat berbeda):
             <ul>
-              <li><strong>Jenis dan jumlah perangkat:</strong> Terdapat satu perangkat penyimpanan utama, yaitu <code>mmcblk0</code> (umumnya berupa kartu SD pada sistem seperti Raspberry Pi) berkapasitas 14,9 GB.</li>
-              <li><strong>Struktur partisi:</strong> Perangkat tersebut dibagi menjadi dua partisi, yaitu <code>mmcblk0p1</code> (256 MB) dan <code>mmcblk0p2</code> (14,6 GB).</li>
-              <li><strong>Titik kait (<em>mount point</em>):</strong> Partisi <code>mmcblk0p1</code> dikaitkan (<em>mounted</em>) pada <code>/boot</code>, sedangkan <code>mmcblk0p2</code> dikaitkan pada <code>/</code> (direktori <em>root</em>).</li>
+              <li><strong>Jenis dan jumlah perangkat:</strong> Satu perangkat penyimpanan utama bernama <code>mmcblk0</code> (umumnya kartu SD pada perangkat seperti Raspberry Pi) berukuran 14,9 GB.</li>
+              <li><strong>Struktur partisi:</strong> Dua partisi, yaitu <code>mmcblk0p1</code> (256 MB) dan <code>mmcblk0p2</code> (14,6 GB).</li>
+              <li><strong>Titik kait (<em>mount point</em>):</strong> Partisi <code>mmcblk0p1</code> dikaitkan pada <code>/boot</code>, sedangkan <code>mmcblk0p2</code> dikaitkan pada <code>/</code>.</li>
             </ul>
           </li>
         </ol>
