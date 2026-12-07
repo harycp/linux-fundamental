@@ -73,9 +73,7 @@
       /* noop */
     }
     const label = getThemeLabel(themeId);
-    const topLabel = document.getElementById("themeTopLabel");
     const statusLabel = document.getElementById("themeStatusLabel");
-    if (topLabel) topLabel.textContent = label;
     if (statusLabel) statusLabel.textContent = label;
     document.querySelectorAll("[data-set-theme]").forEach((b) => {
       b.classList.toggle("active", b.dataset.setTheme === themeId);
@@ -99,7 +97,7 @@
     document.documentElement.setAttribute("data-font", font);
 
     if (
-      window.innerWidth > 900 &&
+      window.innerWidth > 1024 &&
       localStorage.getItem(STORAGE_SIDEBAR) === "1"
     ) {
       document.body.classList.add("sidebar-collapsed");
@@ -107,7 +105,7 @@
   }
 
   function toggleDock() {
-    if (window.innerWidth <= 900) {
+    if (window.innerWidth <= 1024) {
       document.body.classList.toggle("sidebar-mobile-open");
     } else {
       document.body.classList.toggle("sidebar-collapsed");
@@ -210,13 +208,27 @@
     const bookBody = document.createElement("div");
     bookBody.className = "book-body";
 
+    const prevPage = currentIdx > 0 ? allPages[currentIdx - 1] : null;
+    const nextPage =
+      currentIdx >= 0 && currentIdx < allPages.length - 1
+        ? allPages[currentIdx + 1]
+        : null;
+
     const topbar = document.createElement("header");
     topbar.className = "book-topbar";
 
     const crumbHtml =
       currentId === "index"
-        ? `<span>fase-01</span><span class="crumb-sep">/</span><span class="crumb-active">README.md</span>`
-        : `<span>fase-01</span><span class="crumb-sep">/</span><span>${escapeHtml((currentPage.lpiTopic || "").toLowerCase().replace(/\s+/g, "-"))}</span><span class="crumb-sep">/</span><span class="crumb-active">${escapeHtml(currentPage.code)} ${escapeHtml(currentPage.title)}</span>`;
+        ? `<span class="crumb-parent"><span>fase-01</span><span class="crumb-sep">/</span></span><span class="crumb-active">README.md</span>`
+        : `<span class="crumb-parent"><span>fase-01</span><span class="crumb-sep">/</span><span>${escapeHtml((currentPage.lpiTopic || "").toLowerCase().replace(/\s+/g, "-"))}</span><span class="crumb-sep">/</span></span><span class="crumb-active">${escapeHtml(currentPage.code)} ${escapeHtml(currentPage.title)}</span>`;
+
+    const prevBtnHtml = prevPage
+      ? `<a href="${prevPage.file}" class="nav-step-btn" title="Sebelumnya: ${escapeHtml(prevPage.code)} ${escapeHtml(prevPage.title)}" aria-label="Bab Sebelumnya"><span class="step-arrow">&lsaquo;</span><span class="step-text">Prev</span></a>`
+      : `<span class="nav-step-btn disabled" aria-disabled="true"><span class="step-arrow">&lsaquo;</span><span class="step-text">Prev</span></span>`;
+
+    const nextBtnHtml = nextPage
+      ? `<a href="${nextPage.file}" class="nav-step-btn" title="Berikutnya: ${escapeHtml(nextPage.code)} ${escapeHtml(nextPage.title)}" aria-label="Bab Berikutnya"><span class="step-text">Next</span><span class="step-arrow">&rsaquo;</span></a>`
+      : `<span class="nav-step-btn disabled" aria-disabled="true"><span class="step-text">Next</span><span class="step-arrow">&rsaquo;</span></span>`;
 
     topbar.innerHTML = `
       <div class="topbar-left">
@@ -224,16 +236,17 @@
         <div class="topbar-breadcrumbs" title="${escapeHtml(currentPage.title)}">${crumbHtml}</div>
       </div>
       <div class="topbar-right">
-        <button type="button" id="openPaletteBtn" class="cmd-trigger-btn" title="Buka Command Palette (Ctrl+K atau /)">
-          <span class="cmd-label">Cari materi...</span>
-          <kbd class="z-kbd">Ctrl K</kbd>
-        </button>
-        <button type="button" id="quickThemeBtn" class="theme-pill-btn" title="Ganti Tema Zed">
-          <span class="theme-dot"></span>
-          <span id="themeTopLabel">${escapeHtml(getThemeLabel(activeTheme))}</span>
+        <div class="nav-step-group" role="navigation" aria-label="Navigasi Bab">
+          ${prevBtnHtml}
+          ${nextBtnHtml}
+        </div>
+        <button type="button" id="openPaletteBtn" class="cmd-trigger-btn" title="Buka Command Palette (Ctrl+K atau /)" aria-label="Buka Pencarian">
+          <span class="cmd-search-icon" aria-hidden="true">&#8981;</span>
+          <span class="cmd-label">Cari...</span>
+          <kbd class="z-kbd cmd-kbd">Ctrl K</kbd>
         </button>
         <div class="font-settings-wrap">
-          <button type="button" id="fontSettingsBtn" class="icon-btn" title="Pengaturan Tampilan & Tipografi" aria-label="Pengaturan Tampilan">Aa</button>
+          <button type="button" id="fontSettingsBtn" class="icon-btn" title="Pengaturan Tema &amp; Tipografi" aria-label="Pengaturan Tampilan">Aa</button>
           <div id="fontPopover" class="font-popover" role="dialog" aria-label="Pengaturan Tampilan">
             <div class="popover-section">
               <span class="popover-label">Zed Theme</span>
@@ -283,22 +296,26 @@
     shell.appendChild(backdrop);
     shell.appendChild(bookBody);
 
-    // Bottom Zed Status Bar
+    // Bottom Zed Status Bar (Zero duplication: page context + scroll depth + theme)
     const statusBar = document.createElement("footer");
     statusBar.className = "zed-statusbar";
     const objStatus = currentPage.objective
-      ? `LPI ${currentPage.objective}`
+      ? `Objective ${currentPage.objective}`
       : "Overview";
+    const chapterPos =
+      currentId === "index"
+        ? `${allChapters.length} bab`
+        : `Bab ${currentIdx}/${allChapters.length}`;
+
     statusBar.innerHTML = `
       <div class="status-group">
-        <span class="status-item status-branch">&#9095; fase-01/linux-essentials</span>
-        <span class="status-item">${escapeHtml(objStatus)}</span>
-        <span class="status-item" id="statusProgress">0/${allChapters.length} done</span>
+        <span class="status-item status-branch">${escapeHtml(objStatus)}</span>
+        <span class="status-sep">&middot;</span>
+        <span class="status-item">${escapeHtml(chapterPos)}</span>
       </div>
       <div class="status-group">
-        <span class="status-item status-hide-sm"><kbd class="z-kbd">Ctrl K</kbd> palette</span>
-        <span class="status-item status-hide-sm"><kbd class="z-kbd">&larr;</kbd><kbd class="z-kbd">&rarr;</kbd> bab</span>
-        <span class="status-item status-hide-sm"><kbd class="z-kbd">[</kbd> dock</span>
+        <span class="status-item" id="readPercentStatus">0% read</span>
+        <span class="status-sep status-hide-xs">&middot;</span>
         <button type="button" id="statusThemeBtn" class="status-btn" title="Klik untuk mengganti tema">
           <span class="theme-dot"></span>
           <span id="themeStatusLabel">${escapeHtml(getThemeLabel(activeTheme))}</span>
@@ -328,11 +345,6 @@
     document.body.appendChild(cmdBackdrop);
 
     // Completion bar + Bottom Pager
-    const prevPage = currentIdx > 0 ? allPages[currentIdx - 1] : null;
-    const nextPage =
-      currentIdx >= 0 && currentIdx < allPages.length - 1
-        ? allPages[currentIdx + 1]
-        : null;
 
     if (currentId !== "index") {
       const doneBar = document.createElement("div");
@@ -382,12 +394,9 @@
     const pct = Math.round((doneCount / allChapters.length) * 100);
     const label = document.getElementById("progressLabel");
     const fill = document.getElementById("progressFill");
-    const statusProg = document.getElementById("statusProgress");
     if (label)
       label.textContent = `${doneCount}/${allChapters.length} (${pct}%)`;
     if (fill) fill.style.width = `${pct}%`;
-    if (statusProg)
-      statusProg.textContent = `${doneCount}/${allChapters.length} done`;
 
     document.querySelectorAll(".nav-link[data-ch-id]").forEach((el) => {
       const id = el.getAttribute("data-ch-id");
@@ -746,12 +755,28 @@
     return [...pageHits.slice(0, 10), ...actionHits];
   }
 
+  function bindScrollReadMeter() {
+    const meter = document.getElementById("readPercentStatus");
+    if (!meter) return;
+    const updateMeter = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      const pct =
+        scrollable <= 0
+          ? 100
+          : Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+      meter.textContent = `${pct}% read`;
+    };
+    window.addEventListener("scroll", updateMeter, { passive: true });
+    window.addEventListener("resize", updateMeter, { passive: true });
+    updateMeter();
+  }
+
   function bindEvents() {
     const toggleBtn = document.getElementById("toggleSidebarBtn");
     const backdrop = document.getElementById("sidebarBackdrop");
     const fontBtn = document.getElementById("fontSettingsBtn");
     const popover = document.getElementById("fontPopover");
-    const quickThemeBtn = document.getElementById("quickThemeBtn");
     const statusThemeBtn = document.getElementById("statusThemeBtn");
     const searchInput = document.getElementById("courseSearchInput");
     const searchResults = document.getElementById("courseSearchResults");
@@ -876,7 +901,6 @@
       backdrop.addEventListener("click", () =>
         document.body.classList.remove("sidebar-mobile-open"),
       );
-    if (quickThemeBtn) quickThemeBtn.addEventListener("click", cycleTheme);
     if (statusThemeBtn) statusThemeBtn.addEventListener("click", cycleTheme);
     if (completeBtn)
       completeBtn.addEventListener("click", toggleCurrentChapterDone);
@@ -1036,6 +1060,7 @@
     buildPageToc();
     enhanceCodeBlocks();
     wrapTables();
+    bindScrollReadMeter();
     bindEvents();
   });
 })();

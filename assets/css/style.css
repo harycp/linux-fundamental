@@ -711,7 +711,7 @@ body.sidebar-collapsed .book-sidebar {
   position: fixed;
   inset: 0;
   background: rgba(10, 12, 16, 0.55);
-  z-index: 35;
+  z-index: 50;
 }
 
 /* ==========================================================================
@@ -739,31 +739,45 @@ body.sidebar-collapsed .book-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
-  gap: 12px;
-  z-index: 25;
+  padding: 0 12px;
+  gap: 10px;
+  z-index: 30;
   font-family: var(--font-sans);
 }
 
-.topbar-left,
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .topbar-right {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+  flex-shrink: 0;
 }
 
 .topbar-breadcrumbs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
-  white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  margin-left: 4px;
+  margin-left: 2px;
+}
+
+.crumb-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .crumb-sep {
@@ -773,6 +787,60 @@ body.sidebar-collapsed .book-body {
 .crumb-active {
   color: var(--text-primary);
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Segmented Prev / Next Navigation (Zed Toolbar Style) */
+.nav-step-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-editor);
+  overflow: hidden;
+}
+
+.nav-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.nav-step-btn + .nav-step-btn {
+  border-left: 1px solid var(--border);
+}
+
+.nav-step-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nav-step-btn.disabled {
+  color: var(--text-subtle);
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.step-arrow {
+  font-size: 14px;
+  line-height: 1;
 }
 
 .icon-btn {
@@ -782,7 +850,8 @@ body.sidebar-collapsed .book-body {
   gap: 6px;
   height: 28px;
   min-width: 28px;
-  padding: 0 8px;
+  padding: 0 7px;
+  flex-shrink: 0;
   background: transparent;
   color: var(--text-muted);
   border: 1px solid transparent;
@@ -805,9 +874,9 @@ body.sidebar-collapsed .book-body {
 .cmd-trigger-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   height: 28px;
-  padding: 0 8px 0 10px;
+  padding: 0 7px 0 9px;
   background: var(--bg-editor);
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -815,6 +884,7 @@ body.sidebar-collapsed .book-body {
   cursor: pointer;
   font-family: var(--font-sans);
   font-size: 12px;
+  white-space: nowrap;
   transition:
     border-color 0.12s ease,
     color 0.12s ease;
@@ -825,33 +895,17 @@ body.sidebar-collapsed .book-body {
   color: var(--text-primary);
 }
 
-.theme-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 9px;
-  background: var(--bg-element);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  transition:
-    border-color 0.12s ease,
-    background 0.12s ease;
-}
-
-.theme-pill-btn:hover {
-  border-color: var(--focus-border);
+.cmd-search-icon {
+  font-size: 14px;
+  line-height: 1;
 }
 
 .theme-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--accent);
+  flex-shrink: 0;
 }
 
 /* Appearance Popover */
@@ -865,12 +919,13 @@ body.sidebar-collapsed .book-body {
   top: 34px;
   right: 0;
   width: 244px;
+  max-width: calc(100vw - 24px);
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-popover);
   padding: 12px;
-  z-index: 55;
+  z-index: 70;
 }
 
 .font-popover.open {
@@ -938,15 +993,17 @@ body.sidebar-collapsed .book-body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 36px;
-  padding: 36px 40px 68px;
+  gap: 32px;
+  padding: 32px 36px 64px;
   flex: 1;
+  min-width: 0;
 }
 
 .book-content {
   width: 100%;
   max-width: var(--content-max);
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 /* Right Outline Dock (Zed Outline Panel aesthetic) */
@@ -1024,19 +1081,22 @@ body.sidebar-collapsed .book-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 0 12px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-muted);
-  z-index: 45;
+  z-index: 35;
+  overflow: hidden;
   user-select: none;
 }
 
 .status-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .status-item {
@@ -1044,6 +1104,13 @@ body.sidebar-collapsed .book-body {
   align-items: center;
   gap: 5px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-sep {
+  color: var(--text-subtle);
+  flex-shrink: 0;
 }
 
 .status-branch {
@@ -1054,7 +1121,7 @@ body.sidebar-collapsed .book-body {
 .status-btn {
   background: transparent;
   border: 0;
-  padding: 0 4px;
+  padding: 0 5px;
   height: 20px;
   border-radius: var(--radius-xs);
   font-family: inherit;
@@ -1064,6 +1131,8 @@ body.sidebar-collapsed .book-body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .status-btn:hover {
@@ -1760,7 +1829,7 @@ details.answer-box[open] summary {
 /* Home Syllabus Grid (Precision Technical Cards) */
 .syllabus-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
   margin: 18px 0 28px;
 }
@@ -1855,17 +1924,33 @@ details.answer-box[open] summary {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints
+   Responsive Breakpoints (Compact, Clean, Zero Overlap)
    ========================================================================== */
-@media (max-width: 1260px) {
+
+/* Hide right Outline Dock before content feels cramped */
+@media (max-width: 1320px) {
   .page-toc {
     display: none;
   }
 }
 
-@media (max-width: 900px) {
+/* Simplify breadcrumbs on medium/split-screen widths */
+@media (max-width: 1120px) {
+  .crumb-parent {
+    display: none;
+  }
+}
+
+/* Tablet & Half-Screen Split View: Left Dock becomes full-height overlay drawer */
+@media (max-width: 1024px) {
   .book-sidebar {
+    bottom: 0;
+    z-index: 60;
     transform: translateX(calc(-1 * var(--dock-left)));
+  }
+
+  body.sidebar-mobile-open {
+    overflow: hidden;
   }
 
   body.sidebar-mobile-open .book-sidebar {
@@ -1882,15 +1967,118 @@ details.answer-box[open] summary {
   }
 
   .book-stage {
-    padding: 22px 18px 54px;
+    padding: 24px 24px 56px;
+  }
+}
+
+/* Compact Topbar on Small Tablet */
+@media (max-width: 780px) {
+  .cmd-trigger-btn .cmd-label {
+    display: none;
   }
 
-  .cmd-trigger-btn span.cmd-label,
-  .status-hide-sm {
+  .cmd-trigger-btn {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
+
+/* Mobile Layout (Compact & Anti-Stacking) */
+@media (max-width: 600px) {
+  .book-topbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .topbar-left {
+    gap: 4px;
+  }
+
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .topbar-breadcrumbs {
+    font-size: 11.5px;
+  }
+
+  .nav-step-btn {
+    padding: 0 8px;
+  }
+
+  .nav-step-btn .step-text {
     display: none;
+  }
+
+  .cmd-trigger-btn .cmd-kbd {
+    display: none;
+  }
+
+  .cmd-trigger-btn {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .book-stage {
+    padding: 18px 14px 48px;
+  }
+
+  .book-content h1 {
+    font-size: 1.52em;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .book-content h2 {
+    font-size: 1.2em;
+    margin-top: 30px;
+  }
+
+  .objectives-box,
+  .exercise-box,
+  .summary-box,
+  .callout,
+  .answer-content {
+    padding: 12px 14px;
+  }
+
+  .chapter-complete-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .complete-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .chapter-pager {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pager-card.next {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .zed-statusbar {
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+
+  .status-group {
+    gap: 6px;
+  }
+}
+
+/* Very narrow viewports (< 400px) */
+@media (max-width: 400px) {
+  .status-hide-xs,
+  #readPercentStatus {
+    display: none;
   }
 }
