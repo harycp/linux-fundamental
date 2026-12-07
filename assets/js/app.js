@@ -321,7 +321,7 @@
         <div id="cmdList" class="cmd-list" role="listbox"></div>
         <div class="cmd-footer">
           <span><kbd class="z-kbd">&uarr;</kbd> <kbd class="z-kbd">&darr;</kbd> pilih &nbsp;&middot;&nbsp; <kbd class="z-kbd">Enter</kbd> buka</span>
-          <span>Zed Command Palette</span>
+          <span>Command Palette</span>
         </div>
       </div>
     `;
