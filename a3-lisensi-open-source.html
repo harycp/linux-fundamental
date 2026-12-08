@@ -1,685 +1,1828 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A.3. Perangkat Lunak Open Source &amp; Lisensi — Fase 01: Linux Essentials</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-<body data-page="a3">
-  <main class="book-content">
-    <div class="chapter-meta">
-      <span class="meta-pill">Topic 011</span>
-      <span class="meta-pill neutral">Objective 011.3</span>
-      <span class="meta-pill neutral">Weight: 1</span>
-    </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            A.3. Perangkat Lunak Open Source &amp; Lisensi — Fase 01: Linux
+            Essentials
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="a3">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Topic 011</span>
+                <span class="meta-pill neutral">Objective 011.3</span>
+                <span class="meta-pill neutral">Weight: 1</span>
+            </div>
 
-    <h1>A.3. Perangkat Lunak Open Source &amp; Lisensi</h1>
+            <h1>A.3. Perangkat Lunak Open Source &amp; Lisensi</h1>
 
-    <p>
-      Istilah <em>free software</em> dan <em>open source software</em> sangat populer, tetapi banyak orang masih keliru memahami artinya. Kesalahpahaman terutama muncul pada kata "<em>free</em>" sehingga kekuatan konsep sekaligus kendala hukumnya kerap terabaikan. Bab ini mengurai perbedaan definisi, jenis lisensi, hingga pengaruhnya terhadap kemandirian digital.
-    </p>
-
-    <div class="objectives-box">
-      <h3>Tujuan Pembelajaran (LPI Objective 011.3)</h3>
-      <ul>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Membedakan filosofi <em>Free Software</em> (empat kebebasan FSF) dan <em>Open Source Software</em> (OSI) beserta istilah FOSS dan FLOSS.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Membandingkan dampak hukum dan teknis lisensi <em>proprietary</em>, <em>copyleft</em> (keluarga GNU), dan <em>permissive</em> (BSD, Apache) saat memodifikasi atau menggabungkan kode.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Memilih lisensi <em>open content</em> Creative Commons (CC) yang sesuai untuk mengatur atribusi, perubahan, dan pemakaian komersial karya non-kode.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengevaluasi hubungan antara pilihan lisensi perangkat lunak dengan <em>digital autonomy</em>, <em>digital sovereignty</em>, dan risiko <em>vendor lock-in</em>.</li>
-      </ul>
-    </div>
-
-    <div class="chapter-map">
-      <p class="chapter-map-title">Peta Alur Bab</p>
-      <ol>
-        <li>Meluruskan makna "<em>free</em>" melalui empat kebebasan FSF serta pergeseran menuju gerakan <em>open source</em>.</li>
-        <li>Memahami mengapa produk digital diatur lewat kontrak hak guna (lisensi) serta kontras <em>proprietary</em> versus FOSS.</li>
-        <li>Membedakan spektrum lisensi <em>copyleft</em> dan <em>permissive</em> beserta tantangan penggabungan kode.</li>
-        <li>Menerapkan prinsip keterbukaan pada karya non-kode melalui enam lisensi Creative Commons.</li>
-        <li>Menilai dampak pilihan lisensi terhadap otonomi digital, kedaulatan digital, dan ketergantungan vendor.</li>
-      </ol>
-    </div>
-
-    <h2>A.3.1. Mengapa "Free" dalam Free Software Bermakna Kebebasan, Bukan Gratis</h2>
-
-    <p>
-      Saat mendengar sebutan <em>free software</em>, banyak pembaca langsung membayangkan program yang dibagikan tanpa biaya. Padahal baik <em>free software</em> maupun <em>open source software</em> memiliki definisi resmi yang ditopang daftar lisensi baku. Sebagian besar perangkat lunak memenuhi kedua istilah itu sekaligus, tetapi keduanya lahir dari sudut pandang berbeda.
-    </p>
-
-    <p>
-      Pendiri <strong>Free Software Foundation (FSF)</strong>, <strong>Richard Stallman</strong>, menegaskan bahwa kata "<em>free</em>" merujuk pada kebebasan, bukan harga nol. Ia meringkas gagasan tersebut melalui kutipan terkenal berikut:
-    </p>
-
-    <blockquote>
-      <p>
-        "To understand the concept, you should think of 'free' as in 'free speech,' not as in 'free beer.'" — Richard Stallman, <em>What is free software?</em>
-      </p>
-    </blockquote>
-
-    <p>
-      Terlepas dari apakah pengguna membayar atau tidak, suatu perangkat lunak berstatus <em>free software</em> apabila menjamin empat kebebasan dasar yang dihitung mulai dari nol:
-    </p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Kebebasan</th>
-          <th>Cakupan Hak Pengguna</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Freedom 0</strong></td>
-          <td>Kebebasan menjalankan program sesuai keinginan untuk tujuan apa pun tanpa pembatasan lokasi, cara, ataupun maksud pemakaian.</td>
-        </tr>
-        <tr>
-          <td><strong>Freedom 1</strong></td>
-          <td>Kebebasan mempelajari cara kerja program dan mengubahnya sesuai kebutuhan. Syarat mutlaknya adalah akses ke <em>source code</em> yang dapat dibaca pemrogram, baik bagi individu maupun perusahaan.</td>
-        </tr>
-        <tr>
-          <td><strong>Freedom 2</strong></td>
-          <td>Kebebasan mendistribusikan salinan program untuk membantu orang lain, yang menjadi fondasi komunitas pengguna dan pengembang internasional.</td>
-        </tr>
-        <tr>
-          <td><strong>Freedom 3</strong></td>
-          <td>Kebebasan membagikan salinan versi modifikasi kepada publik (mensyaratkan akses <em>source code</em>). Pihak pengubah tidak boleh mencabut kebebasan asli, termasuk saat memecah cabang proyek baru (<strong><em>fork</em></strong>).</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        <strong>Banyak orang mengira</strong> perangkat lunak berbayar tidak mungkin termasuk <em>free software</em>. <strong>Padahal</strong> <em>free software</em> boleh dijual secara komersial, <strong>karena</strong> kriteria penentunya adalah keempat kebebasan pengguna (menjalankan, mempelajari, mengubah, dan membagikan ulang), bukan harga gratis.
-      </p>
-    </div>
-
-    <h3>Dari Free Software Menuju Open Source Software</h3>
-
-    <p>
-      Untuk merangkum kesamaan kedua konsep, komunitas sering memakai singkatan <strong>FOSS</strong> (<em>Free and Open Source Software</em>) atau <strong>FLOSS</strong> (<em>Free/Libre and Open Source Software</em>). Kata <em>Libre</em> ditambahkan agar makna "kebebasan" tetap jelas pada bahasa selain bahasa Inggris.
-    </p>
-
-    <p>
-      Konsep <em>free software</em> menjadi landasan proyek <strong>GNU</strong> ("<em>GNU is not Unix</em>") yang didirikan Richard Stallman pada tahun 1985 untuk membangun tiruan Unix dari awal bagi publik. <span class="verify-tag">[PERLU VERIFIKASI: Sumber asli menulis proyek GNU didirikan pada 1985; secara historis proyek GNU diumumkan pada 1983, sedangkan Free Software Foundation (FSF) didirikan pada 1985.]</span> Gagasan serta alat proyek GNU ikut membentuk Linux yang pertama kali dirilis pada tahun 1991. Bagi FSF, gerakan <em>free software</em> tetap merupakan gerakan sosial, politik, dan etis yang menyoroti privasi serta kebebasan pengguna komputer.
-    </p>
-
-    <p>
-      Ketika Linux berkembang pesat bersama internet dan berbagai perusahaan, sisi pragmatis menjadi lebih menonjol melalui istilah <strong><em>open source</em></strong>. Pendekatan <em>open source</em> menekankan manfaat praktis seperti keterbukaan kode sumber, kolaborasi, dan efisiensi pengembangan. Meski fondasi kodenya serupa, perbedaan sudut pandang ini tetap berdampak nyata saat pengembang menggabungkan komponen dari berbagai lisensi karena dapat memicu ketidakcocokan lisensi (<em>license incompatibility</em>).
-    </p>
-
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman Subbab</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2</span> Mengapa akses terhadap <em>source code</em> menjadi syarat mutlak pada Freedom 1 dan Freedom 3?</li>
-        <li><span class="bloom-badge c4">C4</span> Apa perbedaan fokus utama antara gerakan <em>free software</em> dan gerakan <em>open source</em>, serta dampak praktis apa yang dapat muncul dari perbedaan itu?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Tanpa berkas kode sumber yang dapat dibaca manusia, pengguna mustahil mempelajari cara kerja program, memodifikasinya (Freedom 1), atau membagikan perubahan tersebut secara terbuka (Freedom 3).</li>
-            <li><em>Free software</em> berfokus pada kebebasan pengguna dan pertimbangan etis, sedangkan <em>open source</em> menekankan manfaat praktis seperti kolaborasi dan efisiensi. Secara praktis, perbedaan aturan lisensi keduanya dapat memicu ketidakcocokan saat menggabungkan kode.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <p class="transition-note">
-      Kebebasan maupun batasan perangkat lunak tidak berdiri di ruang hampa; semuanya dituangkan dalam kontrak hukum bernama lisensi yang akan kita bedah selanjutnya.
-    </p>
-
-    <h2>A.3.2. Bagaimana Lisensi Mengatur Hak Guna pada Produk Digital</h2>
-
-    <p>
-      Saat membeli kulkas atau mobil, kepemilikan barang fisik tersebut berpindah langsung kepada pembeli. Perangkat lunak berbeda karena wujudnya berupa produk digital. Perusahaan tidak menyerahkan kepemilikan penuh atas perangkat lunak, melainkan memberikan <strong>hak guna</strong> (<em>rights of use</em>) yang mengikat secara kontrak melalui <strong>lisensi</strong>. Meski sebagian besar pengguna jarang membaca syarat penggunaan, ketentuan lisensi tetap mengikat mereka dalam hal distribusi, pertanggungjawaban, dan pemeliharaan.
-    </p>
-
-    <p>
-      Lawan utama perangkat lunak bebas adalah perangkat lunak <strong><em>proprietary</em></strong> (berpemilik). Pada perangkat lunak <em>proprietary</em>, kode sumbernya tertutup dan pemilik mengendalikan pemakaian, modifikasi, serta distribusi ulangnya. Lisensi <em>proprietary</em> melindungi kekayaan intelektual dan kepentingan komersial vendor lewat batasan penggunaan, biaya lisensi, dan kewajiban kepatuhan. Vendor besar seperti Microsoft atau SAP menyusun lisensi khusus yang memberi kendali luas atas perilaku pengguna, dan pelanggarannya berujung konsekuensi hukum.
-    </p>
-
-    <p>
-      Sebaliknya, lisensi FOSS memberikan hak lebih luas serta sejak awal dirancang agar mudah dipahami dan dipakai ulang oleh pengembang. Karena kebutuhan tiap pengembang beragam, muncullah puluhan lisensi FOSS berbeda. Gerakan <em>free software</em> yang filosofis menolak sejumlah lisensi <em>open source</em> jika dianggap tidak memenuhi syarat kebebasan penuh. Sebaliknya, pendekatan <em>open source</em> yang pragmatis umumnya mengakui lisensi <em>free software</em> sebagai <em>open source</em>.
-    </p>
-
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan — Tantangan Perbedaan Hukum Internasional pada Lisensi</p>
-      <p>
-        Penyusunan lisensi global menjadi rumit karena sistem hukum antarnegara berbeda. Dalam hukum Jerman, pencipta selalu seorang individu (<em>Urheber</em>) yang hanya dapat memberi izin pakai dan tidak boleh melepaskan status kepengarangannya. Sebaliknya, hukum Amerika Serikat membolehkan perusahaan menjadi pencipta (<em>author</em>) serta mengalihkan hak eksploitasi sebagian atau seluruhnya. Karena itu, lisensi internasional kerap memuat klausul perlindungan hukum yang panjang.
-      </p>
-    </div>
-
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman Subbab</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2</span> Mengapa transaksi perangkat lunak berbeda secara hukum dari pembelian barang fisik seperti mobil?</li>
-        <li><span class="bloom-badge c3">C3</span> Mengapa FSF menolak sebagian lisensi <em>open source</em>, sementara OSI hampir selalu menerima lisensi <em>free software</em>?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Perangkat lunak adalah produk digital sehingga pembeli tidak menerima kepemilikan fisik barang, melainkan memperoleh hak guna (<em>rights of use</em>) terbatas yang diatur secara kontrak oleh lisensi.</li>
-            <li>FSF menilai lisensi berdasarkan standar filosofi empat kebebasan yang ketat. Pendekatan <em>open source</em> lebih pragmatis sehingga umumnya menerima seluruh lisensi <em>free software</em> sebagai <em>open source</em>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <p class="transition-note">
-      Di dalam keluarga besar FOSS sendiri, tidak semua lisensi menerapkan aturan yang sama terhadap kode yang telah dimodifikasi. Mari kita bandingkan dua pendekatan terbesarnya: <em>copyleft</em> dan <em>permissive</em>.
-    </p>
-
-    <h2>A.3.3. Memilih Antara Lisensi Copyleft dan Permissive saat Menggabungkan Kode</h2>
-
-    <p>
-      Misalkan Anda mengunduh pustaka <em>open source</em>, memperbaikinya, lalu memasukkannya ke dalam aplikasi buatan perusahaan Anda. Pertanyaan hukum paling penting pun muncul: apakah Anda wajib membuka kode sumber aplikasi hasil modifikasi tersebut kepada publik? Jawaban atas pertanyaan ini membelah lisensi FOSS menjadi dua kubu utama, yakni <strong><em>copyleft</em></strong> dan <strong><em>permissive</em></strong>.
-    </p>
-
-    <figure class="visual-figure">
-      <svg class="zed-svg" viewBox="0 0 720 276" role="img" aria-label="Spektrum lisensi perangkat lunak dari Proprietary, Permissive, Weak Copyleft, hingga Strong Copyleft">
-        <defs>
-          <marker id="arrow-a3-spec" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
-          </marker>
-        </defs>
-
-        <!-- Spectrum Axis -->
-        <text x="22" y="20" fill="var(--col-red)" font-size="10.5" font-weight="600">Kode Tertutup / Kontrol Vendor</text>
-        <text x="698" y="20" text-anchor="end" fill="var(--col-green)" font-size="10.5" font-weight="600">Kewajiban Menjaga Kebebasan Turunan</text>
-        <line x1="26" y1="32" x2="694" y2="32" stroke="var(--text-muted)" stroke-width="1.5" marker-start="url(#arrow-a3-spec)" marker-end="url(#arrow-a3-spec)" />
-
-        <!-- Card 1: Proprietary -->
-        <rect x="22" y="48" width="160" height="170" rx="5" fill="var(--bg-editor)" stroke="var(--col-red)" stroke-width="1.4" />
-        <text x="102" y="72" text-anchor="middle" fill="var(--col-red)" font-size="12" font-weight="600">Proprietary</text>
-        <line x1="34" y1="84" x2="170" y2="84" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="102" y="104" text-anchor="middle" fill="var(--text-primary)" font-size="10">Kode sumber tertutup</text>
-        <text x="102" y="122" text-anchor="middle" fill="var(--text-primary)" font-size="10">Hak guna sangat ketat</text>
-        <text x="102" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="10">Ubah/sebar dilarang</text>
-        <rect x="34" y="160" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="102" y="177" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Contoh:</text>
-        <text x="102" y="194" text-anchor="middle" fill="var(--text-heading)" font-size="10">Microsoft, SAP</text>
-
-        <!-- Card 2: Permissive -->
-        <rect x="194" y="48" width="160" height="170" rx="5" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.4" />
-        <text x="274" y="72" text-anchor="middle" fill="var(--col-yellow)" font-size="12" font-weight="600">Permissive</text>
-        <line x1="206" y1="84" x2="342" y2="84" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="274" y="104" text-anchor="middle" fill="var(--text-primary)" font-size="10">Kode sumber terbuka</text>
-        <text x="274" y="122" text-anchor="middle" fill="var(--text-primary)" font-size="10">Modifikasi boleh</text>
-        <text x="274" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="10">jadi proprietary</text>
-        <rect x="206" y="160" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="274" y="177" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Contoh:</text>
-        <text x="274" y="194" text-anchor="middle" fill="var(--text-heading)" font-size="10">2-Clause BSD, Apache</text>
-
-        <!-- Card 3: Weak Copyleft -->
-        <rect x="366" y="48" width="160" height="170" rx="5" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.4" />
-        <text x="446" y="72" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="600">Weak Copyleft</text>
-        <line x1="378" y1="84" x2="514" y2="84" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="446" y="104" text-anchor="middle" fill="var(--text-primary)" font-size="10">Pustaka tetap bebas</text>
-        <text x="446" y="122" text-anchor="middle" fill="var(--text-primary)" font-size="10">Boleh dihubungkan</text>
-        <text x="446" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="10">ke program non-bebas</text>
-        <rect x="378" y="160" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="446" y="177" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Contoh:</text>
-        <text x="446" y="194" text-anchor="middle" fill="var(--text-heading)" font-size="10">GNU LGPL</text>
-
-        <!-- Card 4: Strong Copyleft -->
-        <rect x="538" y="48" width="160" height="170" rx="5" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.5" />
-        <text x="618" y="72" text-anchor="middle" fill="var(--col-green)" font-size="12" font-weight="600">Strong Copyleft</text>
-        <line x1="550" y1="84" x2="686" y2="84" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="618" y="104" text-anchor="middle" fill="var(--text-primary)" font-size="10">Turunan wajib tetap</text>
-        <text x="618" y="122" text-anchor="middle" fill="var(--text-primary)" font-size="10">berlisensi bebas</text>
-        <text x="618" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="10">AGPL: layanan server</text>
-        <rect x="550" y="160" width="136" height="44" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="618" y="177" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Contoh:</text>
-        <text x="618" y="194" text-anchor="middle" fill="var(--text-heading)" font-size="10">GNU GPL, GNU AGPL</text>
-
-        <!-- Footer note -->
-        <rect x="22" y="232" width="676" height="30" rx="4" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1" />
-        <text x="360" y="251" text-anchor="middle" fill="var(--col-purple)" font-size="10">FOSS (Permissive s.d. Strong Copyleft) membuka kode sumber; bedanya pada aturan karya turunan.</text>
-      </svg>
-      <figcaption><strong>Gambar A.3.1.</strong> Spektrum lisensi perangkat lunak mulai dari <em>proprietary</em> hingga berbagai tingkat <em>copyleft</em>.</figcaption>
-    </figure>
-
-    <div class="analogy-box">
-      <p class="analogy-title">Analogi — Resep Masakan Komunitas</p>
-      <p>
-        Bayangkan seorang koki membagikan resep roti secara terbuka. Pada aturan <em>permissive</em>, siapa pun boleh memodifikasi resep lalu menjual roti beresep rahasia asalkan tetap mencantumkan nama pencipta awalnya. Pada aturan <em>copyleft</em>, siapa pun yang mengubah dan membagikan resep tersebut wajib membuka resep ubahannya dengan syarat kebebasan yang sama.
-      </p>
-      <p class="analogy-limit">
-        <strong>Batas analogi:</strong> Analogi ini berhenti berlaku ketika dua komponen perangkat lunak berlisensi <em>copyleft</em> berbeda digabungkan, sebab perangkat lunak terikat klausul hukum formal yang dapat memicu konflik ketidakcocokan lisensi.
-      </p>
-    </div>
-
-    <h3>Prinsip Copyleft dan Keluarga Lisensi GNU</h3>
-
-    <p>
-      <strong>Free Software Foundation (FSF)</strong> menyusun <strong>GNU General Public License (GPL)</strong>, salah satu lisensi paling penting yang dipakai banyak proyek besar termasuk <strong><em>kernel</em> Linux (versi 2)</strong>. FSF juga menilai lisensi pihak ketiga, mengedukasi publik tentang privasi, serta menjalankan proyek terafiliasi seperti <code>GPL-Violations.org</code> untuk menyelidiki dugaan pelanggaran lisensi bebas. <span class="verify-tag">[PERLU VERIFIKASI: Sumber asli menyebut GPL-Violations.org sebagai proyek afiliasi FSF; perlu verifikasi status afiliasi resminya karena proyek tersebut didirikan secara independen.]</span>
-    </p>
-
-    <p>
-      Prinsip inti FSF disebut <strong><em>copyleft</em></strong>—kebalikan dari hak cipta (<em>copyright</em>) yang restriktif. <em>Copyleft</em> mewajibkan lisensi bebas diteruskan ke setiap varian modifikasi agar kebebasannya tidak ditutup di kemudian hari. Kritikus kerap menyebut sifat penerusan ini sebagai "viral".
-    </p>
-
-    <ul>
-      <li>
-        <strong>GNU GPL:</strong> Lisensi <em>copyleft</em> utama yang memastikan perangkat lunak beserta seluruh karya turunannya tetap bebas.
-      </li>
-      <li>
-        <strong>GNU LGPL (<em>Lesser General Public License</em>):</strong> Melonggarkan syarat berbagi kode saat pustaka bebas (<em>libraries</em>) dihubungkan dengan program non-bebas. Program <em>proprietary</em> pun dapat memanggil rutin pustaka bebas tersebut.
-      </li>
-      <li>
-        <strong>GNU AGPL (<em>Affero General Public License</em>):</strong> Lebih ketat daripada GPL karena mencakup akses layanan perangkat lunak yang di-<em>host</em> di server publik. Pengembang yang mengubah dan menghostingnya wajib menyediakan kode sumber beserta perubahannya untuk diunduh.
-      </li>
-      <li>
-        <strong>GNU FDL (<em>Free Documentation License</em>):</strong> Menerapkan prinsip kebebasan pada dokumentasi perangkat lunak.
-      </li>
-    </ul>
-
-    <p>
-      Dalam praktik, dua komponen dengan lisensi <em>copyleft</em> berbeda—atau versi berbeda dari lisensi yang sama—terkadang tidak dapat digabungkan karena keduanya menuntut lisensinya sendiri berlaku atas hasil gabungan. Salah satu jalan keluarnya adalah <strong><em>dual licensing</em></strong> (lisensi ganda). Satu perangkat lunak disediakan sekaligus di bawah lisensi bebas bagi pemakaian mandiri dan lisensi <em>proprietary</em> berbayar untuk integrasi produk tertutup.
-    </p>
-
-    <h3>Open Source Definition dan Lisensi Permissive</h3>
-
-    <p>
-      Di sisi <em>open source</em>, urusan standardisasi lisensi ditangani <strong>Open Source Initiative (OSI)</strong> yang didirikan pada tahun 1998 oleh <strong>Eric S. Raymond</strong> dan <strong>Bruce Perens</strong>. OSI mengembangkan prosedur baku untuk menguji kepatuhan lisensi terhadap <em>Open Source Definition</em> dan saat ini mengakui lebih dari 80 lisensi <em>open source</em>.
-    </p>
-
-    <p>
-      Sebagian lisensi OSI justru bertolak belakang dengan <em>copyleft</em> dan dikenal sebagai lisensi <strong><em>permissive</em></strong>. Tujuannya mendorong penyebaran seluas mungkin dengan memberi keleluasaan penuh kepada pengubah kode: mereka boleh merilis modifikasinya secara terbuka atau menjadikannya produk <em>proprietary</em> komersial.
-    </p>
-
-    <p>
-      Salah satu kelompok lisensi <em>permissive</em> tertua adalah <strong>BSD Licenses</strong> yang lahir bersama <em>Berkeley Software Distribution</em> (varian Unix dari University of California, Berkeley) dan melahirkan proyek NetBSD, FreeBSD, serta OpenBSD. Keringkasan lisensi <em>permissive</em> tampak pada <strong>2-Clause BSD License</strong> (<em>Simplified BSD License</em> / <em>FreeBSD License</em>). Selain klausul penafian tanggung jawab (<em>liability clause</em>), syaratnya hanya dua:
-    </p>
-
-    <ol>
-      <li>Distribusi ulang berbentuk <em>source code</em> harus tetap memuat pemberitahuan hak cipta, daftar syarat tersebut, dan penafian tanggung jawab.</li>
-      <li>Distribusi ulang berbentuk biner harus mencantumkan kembali pemberitahuan hak cipta, daftar syarat tersebut, dan penafian tanggung jawab pada dokumentasi atau materi penyerta distribusi.</li>
-    </ol>
-
-    <p>
-      Selain BSD, lisensi <em>permissive</em> modern yang sangat populer saat ini adalah <strong>Apache License</strong> yang dikembangkan bersama proyek <em>web server</em> Apache.
-    </p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Jenis Lisensi</th>
-          <th>Prinsip Utama</th>
-          <th>Contoh Lisensi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Copyleft</strong></td>
-          <td>Mewajibkan karya modifikasi tetap dirilis dengan lisensi bebas yang sama agar kebebasannya tidak dicabut.</td>
-          <td>GNU GPL, GNU LGPL (longgar bagi pustaka), GNU AGPL (mencakup layanan <em>hosted</em>)</td>
-        </tr>
-        <tr>
-          <td><strong>Permissive</strong></td>
-          <td>Memberi kelonggaran penuh; modifikasi boleh dibuka atau ditutup menjadi <em>proprietary</em> selama syarat pemberitahuan hak cipta dipenuhi.</td>
-          <td>2-Clause / Simplified BSD License, Apache License</td>
-        </tr>
-        <tr>
-          <td><strong>Proprietary</strong></td>
-          <td>Kode sumber tertutup; hak guna dibatasi ketat, modifikasi dan distribusi ulang dilarang tanpa izin vendor.</td>
-          <td>Lisensi komersial khusus vendor (seperti Microsoft atau SAP)</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        <strong>Banyak orang mengira</strong> perusahaan komersial dilarang menjalankan perangkat lunak berlisensi GNU GPL untuk keperluan bisnisnya. <strong>Padahal</strong> Freedom 0 mengizinkan pemakaian untuk tujuan apa pun termasuk komersial, <strong>karena</strong> kewajiban membuka kode pada GPL baru berlaku saat modifikasi didistribusikan (atau di-<em>host</em> pada AGPL).
-      </p>
-    </div>
-
-    <div class="worked-example">
-      <div class="we-header">Contoh Kerja Bertahap — Memilih dan Mengevaluasi Lisensi Perangkat Lunak (Contoh Ilustratif)</div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 1 — Contoh Lengkap</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Sebuah tim merilis aplikasi manajemen tiket berbasis web secara bebas. Mereka ingin memastikan perusahaan lain yang memodifikasi lalu menghosting aplikasi itu di server publik tetap wajib menyediakan kode perubahannya untuk diunduh.
-        </p>
-        <ol>
-          <li><strong>Identifikasi tujuan hukum:</strong> Menjaga turunan tetap bebas sekaligus menutup celah layanan server (<em>hosted software</em>).</li>
-          <li><strong>Evaluasi opsi:</strong> Lisensi <em>permissive</em> (BSD/Apache) membolehkan modifikasi ditutup; GPL biasa tidak mewajibkan pembukaan kode jika layanan hanya diakses lewat jaringan tanpa distribusi program.</li>
-          <li><strong>Keputusan lisensi:</strong> Pilih <strong>GNU Affero General Public License (GNU AGPL)</strong> karena secara tegas mencakup perangkat lunak yang di-<em>host</em> di server.</li>
-        </ol>
-      </div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Anda menulis pustaka bebas dan ingin mempermudah pemrogram perangkat lunak <em>proprietary</em> memanggil rutin pustaka tersebut tanpa memaksa seluruh aplikasi mereka menjadi GPL. Di sisi lain, proyek lain ingin menawarkan kode secara bebas bagi pengguna mandiri sambil menjual izin integrasi tertutup kepada perusahaan. Lengkapi bagian kosong berikut:
-        </p>
-        <ol>
-          <li>Untuk pustaka bebas yang mudah dihubungkan dengan program non-bebas, keluarga GNU menyediakan lisensi [____].</li>
-          <li>Strategi menawarkan satu perangkat lunak di bawah lisensi bebas dan lisensi <em>proprietary</em> berbayar sekaligus disebut [____].</li>
-        </ol>
-        <details class="answer-box">
-          <summary>Lihat Kunci Tahap 2</summary>
-          <div class="answer-content">
-            <ol>
-              <li><strong>GNU LGPL</strong> (<em>Lesser General Public License</em>), yang melonggarkan syarat berbagi kode saat pustaka bebas dihubungkan dengan komponen non-bebas.</li>
-              <li><strong><em>Dual licensing</em></strong> (lisensi ganda).</li>
-            </ol>
-          </div>
-        </details>
-      </div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Seorang pengembang mengambil kode berlisensi 2-Clause BSD, mengubah sebagian fungsinya, lalu mengemasnya dalam perangkat lunak biner komersial tertutup tanpa menyertakan pemberitahuan hak cipta maupun <em>disclaimer</em> pada dokumentasinya. Apakah tindakan ini melanggar lisensi? Jelaskan alasannya!
-        </p>
-        <details class="answer-box">
-          <summary>Lihat Pembahasan Tahap 3</summary>
-          <div class="answer-content">
             <p>
-              Ya, tindakan tersebut <strong>melanggar</strong> 2-Clause BSD License. Sifat <em>permissive</em> memang mengizinkan pengembang menjadikan modifikasinya komersial dan tertutup. Namun, syarat kedua 2-Clause BSD mewajibkan distribusi biner mencantumkan pemberitahuan hak cipta, daftar syarat lisensi, serta <em>disclaimer</em> pada dokumentasinya.
+                Istilah <em>free software</em> dan
+                <em>open source software</em> sangat populer, tetapi banyak
+                orang masih keliru memahami artinya. Kesalahpahaman terutama
+                muncul pada kata "<em>free</em>" sehingga kekuatan konsep
+                sekaligus kendala hukumnya kerap terabaikan. Bab ini mengurai
+                perbedaan definisi, jenis lisensi, hingga pengaruhnya terhadap
+                kemandirian digital.
             </p>
-          </div>
-        </details>
-      </div>
-    </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman Subbab</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2</span> Jelaskan perbedaan utama kewajiban pengubah kode antara lisensi <em>copyleft</em> dan lisensi <em>permissive</em>!</li>
-        <li><span class="bloom-badge c4">C4</span> Mengapa penggabungan dua komponen berlisensi <em>copyleft</em> berbeda dapat memicu konflik lisensi?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Lisensi <em>copyleft</em> mewajibkan karya modifikasi tetap dirilis dengan lisensi bebas yang sama. Lisensi <em>permissive</em> memberi kebebasan kepada pengubah untuk merilis modifikasi secara terbuka atau menjadikannya <em>proprietary</em> selama syarat pemberitahuan hak cipta dipenuhi.</li>
-            <li>Masing-masing lisensi <em>copyleft</em> menuntut hasil gabungan mengikuti ketentuan lisensinya sendiri sehingga kedua aturan yang saling berbeda tersebut tidak dapat diterapkan bersamaan pada satu produk akhir.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="objectives-box">
+                <h3>Tujuan Pembelajaran (LPI Objective 011.3)</h3>
+                <ul>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Membedakan filosofi <em>Free Software</em> (empat
+                        kebebasan FSF) dan <em>Open Source Software</em> (OSI)
+                        beserta istilah FOSS dan FLOSS.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Membandingkan dampak hukum dan teknis lisensi
+                        <em>proprietary</em>, <em>copyleft</em> (keluarga GNU),
+                        dan <em>permissive</em> (BSD, Apache) saat memodifikasi
+                        atau menggabungkan kode.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Memilih lisensi <em>open content</em> Creative Commons
+                        (CC) yang sesuai untuk mengatur atribusi, perubahan, dan
+                        pemakaian komersial karya non-kode.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Mengevaluasi hubungan antara pilihan lisensi perangkat
+                        lunak dengan <em>digital autonomy</em>,
+                        <em>digital sovereignty</em>, dan risiko
+                        <em>vendor lock-in</em>.
+                    </li>
+                </ul>
+            </div>
 
-    <p class="transition-note">
-      Semangat berbagi terbuka tidak berhenti pada kode program komputer. Bagian berikutnya membahas bagaimana prinsip yang sama diadaptasi bagi buku, materi ajar, musik, dan dokumentasi.
-    </p>
+            <div class="chapter-map">
+                <p class="chapter-map-title">Peta Alur Bab</p>
+                <ol>
+                    <li>
+                        Meluruskan makna "<em>free</em>" melalui empat kebebasan
+                        FSF serta pergeseran menuju gerakan
+                        <em>open source</em>.
+                    </li>
+                    <li>
+                        Memahami mengapa produk digital diatur lewat kontrak hak
+                        guna (lisensi) serta kontras <em>proprietary</em> versus
+                        FOSS.
+                    </li>
+                    <li>
+                        Membedakan spektrum lisensi <em>copyleft</em> dan
+                        <em>permissive</em> beserta tantangan penggabungan kode.
+                    </li>
+                    <li>
+                        Menerapkan prinsip keterbukaan pada karya non-kode
+                        melalui enam lisensi Creative Commons.
+                    </li>
+                    <li>
+                        Menilai dampak pilihan lisensi terhadap otonomi digital,
+                        kedaulatan digital, dan ketergantungan vendor.
+                    </li>
+                </ol>
+            </div>
 
-    <h2>A.3.4. Menerapkan Lisensi Creative Commons pada Karya Non-Kode</h2>
+            <h2>
+                A.3.1. Mengapa "Free" dalam Free Software Bermakna Kebebasan,
+                Bukan Gratis
+            </h2>
 
-    <p>
-      Peneliti, penulis, pendidik, dan seniman ingin membagikan karyanya secara terbuka, tetapi lisensi kode perangkat lunak tidak sesuai dengan karakteristik karya kreatif. Kebutuhan ini melahirkan <strong><em>open content licensing</em></strong>, yaitu penerbitan karya kreatif di bawah lisensi yang mengizinkan orang lain memakai, membagikan, dan terkadang memodifikasi konten sambil tetap memberi kendali kepada pencipta.
-    </p>
+            <p>
+                Saat mendengar sebutan <em>free software</em>, banyak pembaca
+                langsung membayangkan program yang dibagikan tanpa biaya.
+                Padahal baik <em>free software</em> maupun
+                <em>open source software</em> memiliki definisi resmi yang
+                ditopang daftar lisensi baku. Sebagian besar perangkat lunak
+                memenuhi kedua istilah itu sekaligus, tetapi keduanya lahir dari
+                sudut pandang berbeda.
+            </p>
 
-    <p>
-      Inisiatif terpenting di bidang ini adalah <strong>Creative Commons (CC)</strong>, organisasi nirlaba global yang menyediakan perangkat hukum gratis untuk berbagi dan memakai ulang kreativitas serta pengetahuan. Dalam penerbitan tradisional, penulis lazimnya menyerahkan seluruh hak cetak dan terjemahan kepada penerbit. Creative Commons mengembalikan kendali itu kepada pencipta: pencipta membagikan karyanya lalu menetapkan syarat penggunaan secara proaktif lewat alur <em>"Choose a License"</em> hingga menghasilkan teks dan ikon dari enam kombinasi berikut:
-    </p>
+            <p>
+                Pendiri <strong>Free Software Foundation (FSF)</strong>,
+                <strong>Richard Stallman</strong>, menegaskan bahwa kata
+                "<em>free</em>" merujuk pada kebebasan, bukan harga nol. Ia
+                meringkas gagasan tersebut melalui kutipan terkenal berikut:
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Lisensi CC</th>
-          <th>Nama Lengkap</th>
-          <th>Aturan Penggunaan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>CC BY</strong></td>
-          <td><em>Attribution</em></td>
-          <td>Siapa pun boleh menyunting dan membagikan karya selama mencantumkan nama penciptanya.</td>
-        </tr>
-        <tr>
-          <td><strong>CC BY-SA</strong></td>
-          <td><em>Attribution-ShareAlike</em></td>
-          <td>Seperti CC BY, tetapi karya modifikasi hanya boleh dibagikan di bawah lisensi yang sama (meniru prinsip <em>copyleft</em>).</td>
-        </tr>
-        <tr>
-          <td><strong>CC BY-ND</strong></td>
-          <td><em>Attribution-NoDerivatives</em></td>
-          <td>Seperti CC BY, tetapi karya hanya boleh diteruskan secara utuh tanpa perubahan.</td>
-        </tr>
-        <tr>
-          <td><strong>CC BY-NC</strong></td>
-          <td><em>Attribution-NonCommercial</em></td>
-          <td>Boleh disunting dan dibagikan dengan menyebut nama pencipta, tetapi hanya untuk penggunaan non-komersial.</td>
-        </tr>
-        <tr>
-          <td><strong>CC BY-NC-SA</strong></td>
-          <td><em>Attribution-NonCommercial-ShareAlike</em></td>
-          <td>Seperti CC BY-NC, dan karya turunannya wajib dibagikan dengan syarat yang sama (menyerupai <em>copyleft</em>).</td>
-        </tr>
-        <tr>
-          <td><strong>CC BY-NC-ND</strong></td>
-          <td><em>Attribution-NonCommercial-NoDerivatives</em></td>
-          <td>Lisensi CC paling ketat: boleh dibagikan dengan menyebut nama pencipta, tetapi tanpa perubahan dan khusus non-komersial.</td>
-        </tr>
-      </tbody>
-    </table>
+            <blockquote>
+                <p>
+                    "To understand the concept, you should think of 'free' as in
+                    'free speech,' not as in 'free beer.'" — Richard Stallman,
+                    <em>What is free software?</em>
+                </p>
+            </blockquote>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman Subbab</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2</span> Lisensi Creative Commons manakah yang meniru prinsip <em>copyleft</em>, dan mengapa demikian?</li>
-        <li><span class="bloom-badge c3">C3</span> Seorang dosen ingin bahan ajarnya boleh dibagikan bebas tanpa diubah isinya dan tidak boleh dijual secara komersial. Lisensi CC apa yang tepat?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><strong>CC BY-SA</strong> (dan varian non-komersialnya <strong>CC BY-NC-SA</strong>) meniru prinsip <em>copyleft</em> karena syarat <em>ShareAlike</em> mewajibkan karya turunan mewarisi lisensi yang sama.</li>
-            <li><strong>CC BY-NC-ND</strong> (<em>Attribution-NonCommercial-NoDerivatives</em>), karena mengizinkan pembagian dengan atribusi pencipta tanpa modifikasi dan hanya untuk tujuan non-komersial.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <p>
+                Terlepas dari apakah pengguna membayar atau tidak, suatu
+                perangkat lunak berstatus <em>free software</em> apabila
+                menjamin empat kebebasan dasar yang dihitung mulai dari nol:
+            </p>
 
-    <p class="transition-note">
-      Setelah menelaah aturan hukum pada kode dan konten, langkah terakhir adalah melihat dampak strategis pilihan lisensi bagi individu, organisasi, hingga negara.
-    </p>
-
-    <h2>A.3.5. Mengapa Pilihan Lisensi Menentukan Otonomi dan Kedaulatan Digital</h2>
-
-    <p>
-      Ketika sebuah organisasi bergantung penuh pada satu vendor perangkat lunak tertutup, pemindahan data atau penyesuaian sistem menjadi sulit dan mahal. Kondisi ketergantungan mendalam pada satu penyedia tersebut dikenal sebagai <strong><em>vendor lock-in</em></strong>. Bahkan, perangkat lunak <em>proprietary</em> terkadang menjalankan tindakan di luar harapan pengguna, seperti melacak informasi pribadi.
-    </p>
-
-    <p>
-      Untuk mengukur kemandirian atas teknologi, dunia komputasi mengenal dua konsep utama:
-    </p>
-
-    <ul>
-      <li>
-        <strong><em>Digital autonomy</em> (otonomi digital):</strong> Kemampuan individu atau organisasi mengendalikan lingkungan digitalnya sendiri, termasuk bebas memilih, memakai, memodifikasi, dan mengelola perangkat lunak sesuai kebutuhan tanpa dikekang pihak luar. FOSS mendorong otonomi ini karena keterbukaan kode sumber memungkinkan pengguna memeriksa perilaku program dan menyesuaikannya.
-      </li>
-      <li>
-        <strong><em>Digital sovereignty</em> (kedaulatan digital):</strong> Perluasan konsep otonomi pada skala negara, lembaga, atau komunitas untuk mempertahankan kendali atas infrastruktur digital, data, serta keputusan teknologinya. FOSS memperkuat kedaulatan digital dengan mengurangi ketergantungan vendor, membuka pengembangan lokal, serta menghadirkan transparansi dan kemampuan audit (<em>auditability</em>) bagi sektor vital dan pemerintahan.
-      </li>
-    </ul>
-
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan — Pemeriksaan Lisensi dalam Operasional Infrastruktur TI</p>
-      <p>
-        Sebelum mengadopsi basis data, alat pemantauan, atau platform otomasi, tim infrastruktur perlu meninjau jenis lisensinya sejak awal. Lisensi <em>permissive</em> memudahkan integrasi komponen internal, sedangkan layanan berlisensi AGPL atau <em>dual licensing</em> menuntut pemahaman batas kepatuhan hukum. Memilih standar terbuka dan FOSS turut menjaga kendali migrasi agar terhindar dari <em>vendor lock-in</em>.
-      </p>
-    </div>
-
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman Subbab</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2</span> Apa perbedaan cakupan antara <em>digital autonomy</em> dan <em>digital sovereignty</em>?</li>
-        <li><span class="bloom-badge c4">C4</span> Bagaimana <em>vendor lock-in</em> pada perangkat lunak <em>proprietary</em> dapat menghambat kedaulatan digital sebuah instansi publik?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban &amp; Pembahasan Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><em>Digital autonomy</em> berfokus pada kendali individu atau organisasi atas alat dan lingkungan digitalnya sendiri. <em>Digital sovereignty</em> memperluasnya ke tingkat negara, lembaga, atau komunitas atas infrastruktur digital, data, dan keputusan teknologinya.</li>
-            <li><em>Vendor lock-in</em> menyulitkan migrasi, membatasi penyesuaian lokal, dan menyembunyikan cara kerja sistem sehingga instansi kehilangan transparansi, kemampuan audit, dan kemandirian jangka panjang.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <h2>Rangkuman Bab</h2>
-    <div class="summary-box">
-      <ul>
-        <li><em>Free software</em> berpusat pada empat kebebasan pengguna (Freedom 0 hingga Freedom 3) dan sudut pandang etis FSF. Sementara itu, <em>open source</em> (OSI) menekankan kolaborasi praktis; keduanya sering dirangkum sebagai FOSS atau FLOSS.</li>
-        <li>Lisensi mengatur hak guna atas produk digital secara kontrak: perangkat lunak <em>proprietary</em> menutup kode sumber dan membatasi pemakaian, sedangkan FOSS membuka kode dengan tingkat syarat turunan yang beragam.</li>
-        <li>Lisensi <em>copyleft</em> (GNU GPL, LGPL, AGPL, FDL) menjaga karya turunan tetap bebas, sedangkan lisensi <em>permissive</em> (2-Clause BSD, Apache) mengizinkan modifikasi ditutup selama atribusi dijaga; <em>dual licensing</em> membantu menjembatani konflik lisensi.</li>
-        <li>Creative Commons menerapkan keterbukaan pada karya non-kode melalui enam kombinasi (<code>CC BY</code> hingga <code>CC BY-NC-ND</code>). Di sisi strategis, FOSS dan standar terbuka memperkuat <em>digital autonomy</em>, <em>digital sovereignty</em>, serta mencegah <em>vendor lock-in</em>.</li>
-      </ul>
-    </div>
-
-    <h2>Latihan Praktik</h2>
-
-    <h3>Latihan Terpandu (Guided Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>Secara ringkas, apa saja "empat kebebasan" (<em>freedom 0</em> hingga <em>freedom 3</em>) yang didefinisikan oleh Richard Stallman dan Free Software Foundation?</li>
-        <li>Apa kepanjangan dari singkatan <strong>FLOSS</strong>?</li>
-        <li>
-          Anda telah mengembangkan perangkat lunak bebas dan ingin memastikan perangkat lunak tersebut beserta seluruh karya turunan di masa depan tetap bebas. Lisensi mana yang Anda pilih?
-          <ul>
-            <li>CC BY</li>
-            <li>GPL version 3</li>
-            <li>2-Clause BSD License</li>
-            <li>LGPL</li>
-          </ul>
-        </li>
-        <li>Mengapa Free Software Foundation merilis <em>GNU Affero General Public License</em> (GNU AGPL) sebagai pelengkap GNU GPL?</li>
-        <li>
-          Tentukan mana di antara lisensi berikut yang termasuk <strong><em>permissive</em></strong> dan mana yang termasuk <strong><em>copyleft</em></strong>:
-          <code>Simplified BSD License</code>, <code>GPL version 3</code>, <code>CC BY</code>, <code>CC BY-SA</code>.
-        </li>
-      </ol>
-    </div>
-
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Ringkasan empat kebebasan FSF:
             <table>
-              <thead>
-                <tr>
-                  <th>Kebebasan</th>
-                  <th>Inti Hak</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>Freedom 0</strong></td><td>Menjalankan perangkat lunak (<em>Run the software</em>)</td></tr>
-                <tr><td><strong>Freedom 1</strong></td><td>Mempelajari dan memodifikasi perangkat lunak beserta kode sumbernya (<em>Study and modify the software</em>)</td></tr>
-                <tr><td><strong>Freedom 2</strong></td><td>Mendistribusikan perangkat lunak (<em>Distribute the software</em>)</td></tr>
-                <tr><td><strong>Freedom 3</strong></td><td>Mendistribusikan perangkat lunak yang telah dimodifikasi (<em>Distribute the modified software</em>)</td></tr>
-              </tbody>
+                <thead>
+                    <tr>
+                        <th>Kebebasan</th>
+                        <th>Cakupan Hak Pengguna</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Freedom 0</strong></td>
+                        <td>
+                            Kebebasan menjalankan program sesuai keinginan untuk
+                            tujuan apa pun tanpa pembatasan lokasi, cara,
+                            ataupun maksud pemakaian.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Freedom 1</strong></td>
+                        <td>
+                            Kebebasan mempelajari cara kerja program dan
+                            mengubahnya sesuai kebutuhan. Syarat mutlaknya
+                            adalah akses ke <em>source code</em> yang dapat
+                            dibaca pemrogram, baik bagi individu maupun
+                            perusahaan.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Freedom 2</strong></td>
+                        <td>
+                            Kebebasan mendistribusikan salinan program untuk
+                            membantu orang lain, yang menjadi fondasi komunitas
+                            pengguna dan pengembang internasional.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Freedom 3</strong></td>
+                        <td>
+                            Kebebasan membagikan salinan versi modifikasi kepada
+                            publik (mensyaratkan akses <em>source code</em>).
+                            Pihak pengubah tidak boleh mencabut kebebasan asli,
+                            termasuk saat memecah cabang proyek baru (<strong
+                                ><em>fork</em></strong
+                            >).
+                        </td>
+                    </tr>
+                </tbody>
             </table>
-          </li>
-          <li><strong>Free/Libre Open Source Software</strong>.</li>
-          <li><strong>GPL version 3</strong> (karena menerapkan prinsip <em>copyleft</em> penuh agar perangkat lunak beserta seluruh karya turunannya tetap bebas).</li>
-          <li>
-            GNU AGPL menutup celah lisensi pada perangkat lunak bebas yang di-<em>host</em> di server. Di bawah GPL biasa, pengembang yang mengubah program lalu hanya menyediakan akses jaringan tanpa "mendistribusikan ulang" tidak wajib membuka kode perubahannya. GNU AGPL mewajibkan perangkat lunak beserta seluruh perubahannya tersedia untuk diunduh.
-          </li>
-          <li>
-            Klasifikasi keempat lisensi tersebut:
-            <table>
-              <thead>
-                <tr>
-                  <th>Lisensi</th>
-                  <th>Kategori</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Simplified BSD License</td><td>Permissive</td></tr>
-                <tr><td>GPL version 3</td><td>Copyleft</td></tr>
-                <tr><td>CC BY</td><td>Permissive</td></tr>
-                <tr><td>CC BY-SA</td><td>Copyleft</td></tr>
-              </tbody>
-            </table>
-          </li>
-        </ol>
-      </div>
-    </details>
 
-    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Di bawah lisensi apa (beserta versinya) aplikasi dan konten berikut tersedia?
-          <code>Apache HTTP Server</code>, <code>MySQL Community Server</code>, <code>Wikipedia articles</code>, <code>Mozilla Firefox</code>, <code>GIMP</code>.
-        </li>
-        <li>Anda telah menulis perangkat lunak <em>proprietary</em> dan ingin menggabungkannya dengan perangkat lunak bebas berlisensi GPL versi 3. Apakah hal tersebut diperbolehkan? Apa saja yang harus diperhatikan?</li>
-        <li>Sebutkan tiga contoh perangkat lunak bebas yang juga ditawarkan dalam bentuk "<em>Business Edition</em>", yakni versi <em>proprietary</em> berbayar.</li>
-        <li>
-          Evaluasi pernyataan-pernyataan berikut tentang <em>digital autonomy</em> dan <em>digital sovereignty</em> (Benar atau Salah):
-          <ul>
-            <li><em>Digital autonomy</em> berarti individu atau organisasi dapat mengendalikan data dan alat mereka sendiri.</li>
-            <li><em>Digital sovereignty</em> mengacu pada kemampuan suatu negara untuk mengatur dan melindungi infrastruktur digital serta datanya.</li>
-            <li><em>Digital autonomy</em> mewajibkan penggunaan perangkat lunak <em>proprietary</em> secara eksklusif.</li>
-            <li><em>Digital sovereignty</em> berarti data tidak boleh pernah meninggalkan batas fisik suatu negara dalam kondisi apa pun.</li>
-            <li>Penggunaan standar terbuka dan perangkat lunak <em>open source</em> dapat mendukung baik <em>digital autonomy</em> maupun <em>digital sovereignty</em>.</li>
-          </ul>
-        </li>
-      </ol>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    <strong>Banyak orang mengira</strong> perangkat lunak
+                    berbayar tidak mungkin termasuk <em>free software</em>.
+                    <strong>Padahal</strong> <em>free software</em> boleh dijual
+                    secara komersial, <strong>karena</strong> kriteria
+                    penentunya adalah keempat kebebasan pengguna (menjalankan,
+                    mempelajari, mengubah, dan membagikan ulang), bukan harga
+                    gratis.
+                </p>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Daftar lisensi masing-masing aplikasi dan konten:
-            <table>
-              <thead>
-                <tr>
-                  <th>Aplikasi / Konten</th>
-                  <th>Lisensi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Apache HTTP Server</td><td>Apache License 2.0</td></tr>
-                <tr><td>MySQL Community Server</td><td>GPL 2</td></tr>
-                <tr><td>Wikipedia articles</td><td>Creative Commons Attribution-ShareAlike (CC BY-SA)</td></tr>
-                <tr><td>Mozilla Firefox</td><td>Mozilla Public License 2.0</td></tr>
-                <tr><td>GIMP</td><td>GPL 3</td></tr>
-              </tbody>
-            </table>
-            <p><span class="verify-tag">[PERLU VERIFIKASI: Soal meminta nomor versi lisensi, tetapi kunci jawaban sumber asli tidak mencantumkan nomor versi pada CC BY-SA untuk Wikipedia.]</span></p>
-          </li>
-          <li>
-            Mengacu pada FAQ Free Software Foundation, penggabungan dimungkinkan <strong>selama perangkat lunak <em>proprietary</em> dan perangkat lunak bebas tetap terpisah satu sama lain</strong>. Pemisahan itu harus dijamin secara teknis dan dapat dikenali pengguna. Namun, jika perangkat lunak bebas diintegrasikan hingga menjadi bagian menyatu dari produk Anda, produk tersebut wajib diterbitkan di bawah lisensi GPL sesuai prinsip <em>copyleft</em>.
-          </li>
-          <li><strong>MySQL</strong>, <strong>Zammad</strong>, dan <strong>Nextcloud</strong>.</li>
-          <li>
-            Evaluasi kelima pernyataan tersebut:
-            <table>
-              <thead>
-                <tr>
-                  <th>Pernyataan</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><em>Digital autonomy</em> berarti individu atau organisasi dapat mengendalikan data dan alat mereka sendiri.</td><td><strong>Benar (True)</strong></td></tr>
-                <tr><td><em>Digital sovereignty</em> mengacu pada kemampuan suatu negara untuk mengatur dan melindungi infrastruktur digital serta datanya.</td><td><strong>Benar (True)</strong></td></tr>
-                <tr><td><em>Digital autonomy</em> mewajibkan penggunaan perangkat lunak <em>proprietary</em> secara eksklusif.</td><td><strong>Salah (False)</strong></td></tr>
-                <tr><td><em>Digital sovereignty</em> berarti data tidak boleh pernah meninggalkan batas fisik suatu negara dalam kondisi apa pun.</td><td><strong>Salah (False)</strong></td></tr>
-                <tr><td>Penggunaan standar terbuka dan perangkat lunak <em>open source</em> dapat mendukung baik <em>digital autonomy</em> maupun <em>digital sovereignty</em>.</td><td><strong>Benar (True)</strong></td></tr>
-              </tbody>
-            </table>
-          </li>
-        </ol>
-      </div>
-    </details>
-  </main>
+            <h3>Dari Free Software Menuju Open Source Software</h3>
 
-  <script src="assets/js/course-data.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
+            <p>
+                Untuk merangkum kesamaan kedua konsep, komunitas sering memakai
+                singkatan <strong>FOSS</strong> (<em
+                    >Free and Open Source Software</em
+                >) atau <strong>FLOSS</strong> (<em
+                    >Free/Libre and Open Source Software</em
+                >). Kata <em>Libre</em> ditambahkan agar makna "kebebasan" tetap
+                jelas pada bahasa selain bahasa Inggris.
+            </p>
+
+            <p>
+                Konsep <em>free software</em> menjadi landasan proyek
+                <strong>GNU</strong> ("<em>GNU is not Unix</em>") yang didirikan
+                Richard Stallman pada tahun 1985 untuk membangun tiruan Unix
+                dari awal bagi publik.
+                <span class="verify-tag"
+                    >[PERLU VERIFIKASI: Sumber asli menulis proyek GNU didirikan
+                    pada 1985; secara historis proyek GNU diumumkan pada 1983,
+                    sedangkan Free Software Foundation (FSF) didirikan pada
+                    1985.]</span
+                >
+                Gagasan serta alat proyek GNU ikut membentuk Linux yang pertama
+                kali dirilis pada tahun 1991. Bagi FSF, gerakan
+                <em>free software</em> tetap merupakan gerakan sosial, politik,
+                dan etis yang menyoroti privasi serta kebebasan pengguna
+                komputer.
+            </p>
+
+            <p>
+                Ketika Linux berkembang pesat bersama internet dan berbagai
+                perusahaan, sisi pragmatis menjadi lebih menonjol melalui
+                istilah <strong><em>open source</em></strong
+                >. Pendekatan <em>open source</em> menekankan manfaat praktis
+                seperti keterbukaan kode sumber, kolaborasi, dan efisiensi
+                pengembangan. Meski fondasi kodenya serupa, perbedaan sudut
+                pandang ini tetap berdampak nyata saat pengembang menggabungkan
+                komponen dari berbagai lisensi karena dapat memicu
+                ketidakcocokan lisensi (<em>license incompatibility</em>).
+            </p>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman Subbab</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2</span> Mengapa akses
+                        terhadap <em>source code</em> menjadi syarat mutlak pada
+                        Freedom 1 dan Freedom 3?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4</span> Apa perbedaan
+                        fokus utama antara gerakan <em>free software</em> dan
+                        gerakan <em>open source</em>, serta dampak praktis apa
+                        yang dapat muncul dari perbedaan itu?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>
+                        Lihat Kunci Jawaban &amp; Pembahasan Singkat
+                    </summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Tanpa berkas kode sumber yang dapat dibaca
+                                manusia, pengguna mustahil mempelajari cara
+                                kerja program, memodifikasinya (Freedom 1), atau
+                                membagikan perubahan tersebut secara terbuka
+                                (Freedom 3).
+                            </li>
+                            <li>
+                                <em>Free software</em> berfokus pada kebebasan
+                                pengguna dan pertimbangan etis, sedangkan
+                                <em>open source</em> menekankan manfaat praktis
+                                seperti kolaborasi dan efisiensi. Secara
+                                praktis, perbedaan aturan lisensi keduanya dapat
+                                memicu ketidakcocokan saat menggabungkan kode.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Kebebasan maupun batasan perangkat lunak tidak berdiri di ruang
+                hampa; semuanya dituangkan dalam kontrak hukum bernama lisensi
+                yang akan kita bedah selanjutnya.
+            </p>
+
+            <h2>
+                A.3.2. Bagaimana Lisensi Mengatur Hak Guna pada Produk Digital
+            </h2>
+
+            <p>
+                Saat membeli kulkas atau mobil, kepemilikan barang fisik
+                tersebut berpindah langsung kepada pembeli. Perangkat lunak
+                berbeda karena wujudnya berupa produk digital. Perusahaan tidak
+                menyerahkan kepemilikan penuh atas perangkat lunak, melainkan
+                memberikan <strong>hak guna</strong> (<em>rights of use</em>)
+                yang mengikat secara kontrak melalui <strong>lisensi</strong>.
+                Meski sebagian besar pengguna jarang membaca syarat penggunaan,
+                ketentuan lisensi tetap mengikat mereka dalam hal distribusi,
+                pertanggungjawaban, dan pemeliharaan.
+            </p>
+
+            <p>
+                Lawan utama perangkat lunak bebas adalah perangkat lunak
+                <strong><em>proprietary</em></strong> (berpemilik). Pada
+                perangkat lunak <em>proprietary</em>, kode sumbernya tertutup
+                dan pemilik mengendalikan pemakaian, modifikasi, serta
+                distribusi ulangnya. Lisensi <em>proprietary</em> melindungi
+                kekayaan intelektual dan kepentingan komersial vendor lewat
+                batasan penggunaan, biaya lisensi, dan kewajiban kepatuhan.
+                Vendor besar seperti Microsoft atau SAP menyusun lisensi khusus
+                yang memberi kendali luas atas perilaku pengguna, dan
+                pelanggarannya berujung konsekuensi hukum.
+            </p>
+
+            <p>
+                Sebaliknya, lisensi FOSS memberikan hak lebih luas serta sejak
+                awal dirancang agar mudah dipahami dan dipakai ulang oleh
+                pengembang. Karena kebutuhan tiap pengembang beragam, muncullah
+                puluhan lisensi FOSS berbeda. Gerakan
+                <em>free software</em> yang filosofis menolak sejumlah lisensi
+                <em>open source</em> jika dianggap tidak memenuhi syarat
+                kebebasan penuh. Sebaliknya, pendekatan
+                <em>open source</em> yang pragmatis umumnya mengakui lisensi
+                <em>free software</em> sebagai <em>open source</em>.
+            </p>
+
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan — Tantangan Perbedaan Hukum Internasional pada
+                    Lisensi
+                </p>
+                <p>
+                    Penyusunan lisensi global menjadi rumit karena sistem hukum
+                    antarnegara berbeda. Dalam hukum Jerman, pencipta selalu
+                    seorang individu (<em>Urheber</em>) yang hanya dapat memberi
+                    izin pakai dan tidak boleh melepaskan status
+                    kepengarangannya. Sebaliknya, hukum Amerika Serikat
+                    membolehkan perusahaan menjadi pencipta (<em>author</em>)
+                    serta mengalihkan hak eksploitasi sebagian atau seluruhnya.
+                    Karena itu, lisensi internasional kerap memuat klausul
+                    perlindungan hukum yang panjang.
+                </p>
+            </div>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman Subbab</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2</span> Mengapa transaksi
+                        perangkat lunak berbeda secara hukum dari pembelian
+                        barang fisik seperti mobil?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3</span> Mengapa FSF
+                        menolak sebagian lisensi <em>open source</em>, sementara
+                        OSI hampir selalu menerima lisensi
+                        <em>free software</em>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>
+                        Lihat Kunci Jawaban &amp; Pembahasan Singkat
+                    </summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Perangkat lunak adalah produk digital sehingga
+                                pembeli tidak menerima kepemilikan fisik barang,
+                                melainkan memperoleh hak guna (<em
+                                    >rights of use</em
+                                >) terbatas yang diatur secara kontrak oleh
+                                lisensi.
+                            </li>
+                            <li>
+                                FSF menilai lisensi berdasarkan standar filosofi
+                                empat kebebasan yang ketat. Pendekatan
+                                <em>open source</em> lebih pragmatis sehingga
+                                umumnya menerima seluruh lisensi
+                                <em>free software</em> sebagai
+                                <em>open source</em>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Di dalam keluarga besar FOSS sendiri, tidak semua lisensi
+                menerapkan aturan yang sama terhadap kode yang telah
+                dimodifikasi. Mari kita bandingkan dua pendekatan terbesarnya:
+                <em>copyleft</em> dan <em>permissive</em>.
+            </p>
+
+            <h2>
+                A.3.3. Memilih Antara Lisensi Copyleft dan Permissive saat
+                Menggabungkan Kode
+            </h2>
+
+            <p>
+                Misalkan Anda mengunduh pustaka <em>open source</em>,
+                memperbaikinya, lalu memasukkannya ke dalam aplikasi buatan
+                perusahaan Anda. Pertanyaan hukum paling penting pun muncul:
+                apakah Anda wajib membuka kode sumber aplikasi hasil modifikasi
+                tersebut kepada publik? Jawaban atas pertanyaan ini membelah
+                lisensi FOSS menjadi dua kubu utama, yakni
+                <strong><em>copyleft</em></strong> dan
+                <strong><em>permissive</em></strong
+                >.
+            </p>
+
+            <figure class="visual-figure">
+                <svg
+                    class="zed-svg"
+                    viewBox="0 0 720 276"
+                    role="img"
+                    aria-label="Spektrum lisensi perangkat lunak dari Proprietary, Permissive, Weak Copyleft, hingga Strong Copyleft"
+                >
+                    <defs>
+                        <marker
+                            id="arrow-a3-spec"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--text-muted)"
+                            />
+                        </marker>
+                    </defs>
+
+                    <!-- Spectrum Axis -->
+                    <text
+                        x="22"
+                        y="20"
+                        fill="var(--col-red)"
+                        font-size="10.5"
+                        font-weight="600"
+                    >
+                        Kode Tertutup / Kontrol Vendor
+                    </text>
+                    <text
+                        x="698"
+                        y="20"
+                        text-anchor="end"
+                        fill="var(--col-green)"
+                        font-size="10.5"
+                        font-weight="600"
+                    >
+                        Kewajiban Menjaga Kebebasan Turunan
+                    </text>
+                    <line
+                        x1="26"
+                        y1="32"
+                        x2="694"
+                        y2="32"
+                        stroke="var(--text-muted)"
+                        stroke-width="1.5"
+                        marker-start="url(#arrow-a3-spec)"
+                        marker-end="url(#arrow-a3-spec)"
+                    />
+
+                    <!-- Card 1: Proprietary -->
+                    <rect
+                        x="22"
+                        y="48"
+                        width="160"
+                        height="170"
+                        rx="5"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-red)"
+                        stroke-width="1.4"
+                    />
+                    <text
+                        x="102"
+                        y="72"
+                        text-anchor="middle"
+                        fill="var(--col-red)"
+                        font-size="12"
+                        font-weight="600"
+                    >
+                        Proprietary
+                    </text>
+                    <line
+                        x1="34"
+                        y1="84"
+                        x2="170"
+                        y2="84"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="102"
+                        y="104"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Kode sumber tertutup
+                    </text>
+                    <text
+                        x="102"
+                        y="122"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Hak guna sangat ketat
+                    </text>
+                    <text
+                        x="102"
+                        y="140"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        Ubah/sebar dilarang
+                    </text>
+                    <rect
+                        x="34"
+                        y="160"
+                        width="136"
+                        height="44"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="102"
+                        y="177"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Contoh:
+                    </text>
+                    <text
+                        x="102"
+                        y="194"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="10"
+                    >
+                        Microsoft, SAP
+                    </text>
+
+                    <!-- Card 2: Permissive -->
+                    <rect
+                        x="194"
+                        y="48"
+                        width="160"
+                        height="170"
+                        rx="5"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-yellow)"
+                        stroke-width="1.4"
+                    />
+                    <text
+                        x="274"
+                        y="72"
+                        text-anchor="middle"
+                        fill="var(--col-yellow)"
+                        font-size="12"
+                        font-weight="600"
+                    >
+                        Permissive
+                    </text>
+                    <line
+                        x1="206"
+                        y1="84"
+                        x2="342"
+                        y2="84"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="274"
+                        y="104"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Kode sumber terbuka
+                    </text>
+                    <text
+                        x="274"
+                        y="122"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Modifikasi boleh
+                    </text>
+                    <text
+                        x="274"
+                        y="140"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        jadi proprietary
+                    </text>
+                    <rect
+                        x="206"
+                        y="160"
+                        width="136"
+                        height="44"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="274"
+                        y="177"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Contoh:
+                    </text>
+                    <text
+                        x="274"
+                        y="194"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="10"
+                    >
+                        2-Clause BSD, Apache
+                    </text>
+
+                    <!-- Card 3: Weak Copyleft -->
+                    <rect
+                        x="366"
+                        y="48"
+                        width="160"
+                        height="170"
+                        rx="5"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1.4"
+                    />
+                    <text
+                        x="446"
+                        y="72"
+                        text-anchor="middle"
+                        fill="var(--accent)"
+                        font-size="12"
+                        font-weight="600"
+                    >
+                        Weak Copyleft
+                    </text>
+                    <line
+                        x1="378"
+                        y1="84"
+                        x2="514"
+                        y2="84"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="446"
+                        y="104"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Pustaka tetap bebas
+                    </text>
+                    <text
+                        x="446"
+                        y="122"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Boleh dihubungkan
+                    </text>
+                    <text
+                        x="446"
+                        y="140"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        ke program non-bebas
+                    </text>
+                    <rect
+                        x="378"
+                        y="160"
+                        width="136"
+                        height="44"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="446"
+                        y="177"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Contoh:
+                    </text>
+                    <text
+                        x="446"
+                        y="194"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="10"
+                    >
+                        GNU LGPL
+                    </text>
+
+                    <!-- Card 4: Strong Copyleft -->
+                    <rect
+                        x="538"
+                        y="48"
+                        width="160"
+                        height="170"
+                        rx="5"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="618"
+                        y="72"
+                        text-anchor="middle"
+                        fill="var(--col-green)"
+                        font-size="12"
+                        font-weight="600"
+                    >
+                        Strong Copyleft
+                    </text>
+                    <line
+                        x1="550"
+                        y1="84"
+                        x2="686"
+                        y2="84"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="618"
+                        y="104"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Turunan wajib tetap
+                    </text>
+                    <text
+                        x="618"
+                        y="122"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        berlisensi bebas
+                    </text>
+                    <text
+                        x="618"
+                        y="140"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        AGPL: layanan server
+                    </text>
+                    <rect
+                        x="550"
+                        y="160"
+                        width="136"
+                        height="44"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="618"
+                        y="177"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Contoh:
+                    </text>
+                    <text
+                        x="618"
+                        y="194"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="10"
+                    >
+                        GNU GPL, GNU AGPL
+                    </text>
+
+                    <!-- Footer note -->
+                    <rect
+                        x="22"
+                        y="232"
+                        width="676"
+                        height="30"
+                        rx="4"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="360"
+                        y="251"
+                        text-anchor="middle"
+                        fill="var(--col-purple)"
+                        font-size="10"
+                    >
+                        FOSS (Permissive s.d. Strong Copyleft) membuka kode
+                        sumber; bedanya pada aturan karya turunan.
+                    </text>
+                </svg>
+                <figcaption>
+                    <strong>Gambar A.3.1.</strong> Spektrum lisensi perangkat
+                    lunak mulai dari <em>proprietary</em> hingga berbagai
+                    tingkat <em>copyleft</em>.
+                </figcaption>
+            </figure>
+
+            <div class="analogy-box">
+                <p class="analogy-title">Analogi — Resep Masakan Komunitas</p>
+                <p>
+                    Bayangkan seorang koki membagikan resep roti secara terbuka.
+                    Pada aturan <em>permissive</em>, siapa pun boleh
+                    memodifikasi resep lalu menjual roti beresep rahasia asalkan
+                    tetap mencantumkan nama pencipta awalnya. Pada aturan
+                    <em>copyleft</em>, siapa pun yang mengubah dan membagikan
+                    resep tersebut wajib membuka resep ubahannya dengan syarat
+                    kebebasan yang sama.
+                </p>
+                <p class="analogy-limit">
+                    <strong>Batas analogi:</strong> Analogi ini berhenti berlaku
+                    ketika dua komponen perangkat lunak berlisensi
+                    <em>copyleft</em> berbeda digabungkan, sebab perangkat lunak
+                    terikat klausul hukum formal yang dapat memicu konflik
+                    ketidakcocokan lisensi.
+                </p>
+            </div>
+
+            <h3>Prinsip Copyleft dan Keluarga Lisensi GNU</h3>
+
+            <p>
+                <strong>Free Software Foundation (FSF)</strong> menyusun
+                <strong>GNU General Public License (GPL)</strong>, salah satu
+                lisensi paling penting yang dipakai banyak proyek besar termasuk
+                <strong><em>kernel</em> Linux (versi 2)</strong>. FSF juga
+                menilai lisensi pihak ketiga, mengedukasi publik tentang
+                privasi, serta menjalankan proyek terafiliasi seperti
+                <code>GPL-Violations.org</code> untuk menyelidiki dugaan
+                pelanggaran lisensi bebas.
+                <span class="verify-tag"
+                    >[PERLU VERIFIKASI: Sumber asli menyebut GPL-Violations.org
+                    sebagai proyek afiliasi FSF; perlu verifikasi status
+                    afiliasi resminya karena proyek tersebut didirikan secara
+                    independen.]</span
+                >
+            </p>
+
+            <p>
+                Prinsip inti FSF disebut <strong><em>copyleft</em></strong
+                >—kebalikan dari hak cipta (<em>copyright</em>) yang restriktif.
+                <em>Copyleft</em> mewajibkan lisensi bebas diteruskan ke setiap
+                varian modifikasi agar kebebasannya tidak ditutup di kemudian
+                hari. Kritikus kerap menyebut sifat penerusan ini sebagai
+                "viral".
+            </p>
+
+            <ul>
+                <li>
+                    <strong>GNU GPL:</strong> Lisensi <em>copyleft</em> utama
+                    yang memastikan perangkat lunak beserta seluruh karya
+                    turunannya tetap bebas.
+                </li>
+                <li>
+                    <strong
+                        >GNU LGPL (<em>Lesser General Public License</em
+                        >):</strong
+                    >
+                    Melonggarkan syarat berbagi kode saat pustaka bebas
+                    (<em>libraries</em>) dihubungkan dengan program non-bebas.
+                    Program <em>proprietary</em> pun dapat memanggil rutin
+                    pustaka bebas tersebut.
+                </li>
+                <li>
+                    <strong
+                        >GNU AGPL (<em>Affero General Public License</em
+                        >):</strong
+                    >
+                    Lebih ketat daripada GPL karena mencakup akses layanan
+                    perangkat lunak yang di-<em>host</em> di server publik.
+                    Pengembang yang mengubah dan menghostingnya wajib
+                    menyediakan kode sumber beserta perubahannya untuk diunduh.
+                </li>
+                <li>
+                    <strong
+                        >GNU FDL (<em>Free Documentation License</em>):</strong
+                    >
+                    Menerapkan prinsip kebebasan pada dokumentasi perangkat
+                    lunak.
+                </li>
+            </ul>
+
+            <p>
+                Dalam praktik, dua komponen dengan lisensi
+                <em>copyleft</em> berbeda—atau versi berbeda dari lisensi yang
+                sama—terkadang tidak dapat digabungkan karena keduanya menuntut
+                lisensinya sendiri berlaku atas hasil gabungan. Salah satu jalan
+                keluarnya adalah
+                <strong><em>dual licensing</em></strong> (lisensi ganda). Satu
+                perangkat lunak disediakan sekaligus di bawah lisensi bebas bagi
+                pemakaian mandiri dan lisensi <em>proprietary</em> berbayar
+                untuk integrasi produk tertutup.
+            </p>
+
+            <h3>Open Source Definition dan Lisensi Permissive</h3>
+
+            <p>
+                Di sisi <em>open source</em>, urusan standardisasi lisensi
+                ditangani <strong>Open Source Initiative (OSI)</strong> yang
+                didirikan pada tahun 1998 oleh
+                <strong>Eric S. Raymond</strong> dan
+                <strong>Bruce Perens</strong>. OSI mengembangkan prosedur baku
+                untuk menguji kepatuhan lisensi terhadap
+                <em>Open Source Definition</em> dan saat ini mengakui lebih dari
+                80 lisensi <em>open source</em>.
+            </p>
+
+            <p>
+                Sebagian lisensi OSI justru bertolak belakang dengan
+                <em>copyleft</em> dan dikenal sebagai lisensi
+                <strong><em>permissive</em></strong
+                >. Tujuannya mendorong penyebaran seluas mungkin dengan memberi
+                keleluasaan penuh kepada pengubah kode: mereka boleh merilis
+                modifikasinya secara terbuka atau menjadikannya produk
+                <em>proprietary</em> komersial.
+            </p>
+
+            <p>
+                Salah satu kelompok lisensi <em>permissive</em> tertua adalah
+                <strong>BSD Licenses</strong> yang lahir bersama
+                <em>Berkeley Software Distribution</em> (varian Unix dari
+                University of California, Berkeley) dan melahirkan proyek
+                NetBSD, FreeBSD, serta OpenBSD. Keringkasan lisensi
+                <em>permissive</em> tampak pada
+                <strong>2-Clause BSD License</strong> (<em
+                    >Simplified BSD License</em
+                >
+                / <em>FreeBSD License</em>). Selain klausul penafian tanggung
+                jawab (<em>liability clause</em>), syaratnya hanya dua:
+            </p>
+
+            <ol>
+                <li>
+                    Distribusi ulang berbentuk <em>source code</em> harus tetap
+                    memuat pemberitahuan hak cipta, daftar syarat tersebut, dan
+                    penafian tanggung jawab.
+                </li>
+                <li>
+                    Distribusi ulang berbentuk biner harus mencantumkan kembali
+                    pemberitahuan hak cipta, daftar syarat tersebut, dan
+                    penafian tanggung jawab pada dokumentasi atau materi
+                    penyerta distribusi.
+                </li>
+            </ol>
+
+            <p>
+                Selain BSD, lisensi <em>permissive</em> modern yang sangat
+                populer saat ini adalah <strong>Apache License</strong> yang
+                dikembangkan bersama proyek <em>web server</em> Apache.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jenis Lisensi</th>
+                        <th>Prinsip Utama</th>
+                        <th>Contoh Lisensi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Copyleft</strong></td>
+                        <td>
+                            Mewajibkan karya modifikasi tetap dirilis dengan
+                            lisensi bebas yang sama agar kebebasannya tidak
+                            dicabut.
+                        </td>
+                        <td>
+                            GNU GPL, GNU LGPL (longgar bagi pustaka), GNU AGPL
+                            (mencakup layanan <em>hosted</em>)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Permissive</strong></td>
+                        <td>
+                            Memberi kelonggaran penuh; modifikasi boleh dibuka
+                            atau ditutup menjadi <em>proprietary</em> selama
+                            syarat pemberitahuan hak cipta dipenuhi.
+                        </td>
+                        <td>
+                            2-Clause / Simplified BSD License, Apache License
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Proprietary</strong></td>
+                        <td>
+                            Kode sumber tertutup; hak guna dibatasi ketat,
+                            modifikasi dan distribusi ulang dilarang tanpa izin
+                            vendor.
+                        </td>
+                        <td>
+                            Lisensi komersial khusus vendor (seperti Microsoft
+                            atau SAP)
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    <strong>Banyak orang mengira</strong> perusahaan komersial
+                    dilarang menjalankan perangkat lunak berlisensi GNU GPL
+                    untuk keperluan bisnisnya. <strong>Padahal</strong> Freedom
+                    0 mengizinkan pemakaian untuk tujuan apa pun termasuk
+                    komersial, <strong>karena</strong> kewajiban membuka kode
+                    pada GPL baru berlaku saat modifikasi didistribusikan (atau
+                    di-<em>host</em> pada AGPL).
+                </p>
+            </div>
+
+            <div class="worked-example">
+                <div class="we-header">
+                    Contoh Kerja Bertahap — Memilih dan Mengevaluasi Lisensi
+                    Perangkat Lunak (Contoh Ilustratif)
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label">Tahap 1 — Contoh Lengkap</span>
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Sebuah
+                        tim merilis aplikasi manajemen tiket berbasis web secara
+                        bebas. Mereka ingin memastikan perusahaan lain yang
+                        memodifikasi lalu menghosting aplikasi itu di server
+                        publik tetap wajib menyediakan kode perubahannya untuk
+                        diunduh.
+                    </p>
+                    <ol>
+                        <li>
+                            <strong>Identifikasi tujuan hukum:</strong> Menjaga
+                            turunan tetap bebas sekaligus menutup celah layanan
+                            server (<em>hosted software</em>).
+                        </li>
+                        <li>
+                            <strong>Evaluasi opsi:</strong> Lisensi
+                            <em>permissive</em> (BSD/Apache) membolehkan
+                            modifikasi ditutup; GPL biasa tidak mewajibkan
+                            pembukaan kode jika layanan hanya diakses lewat
+                            jaringan tanpa distribusi program.
+                        </li>
+                        <li>
+                            <strong>Keputusan lisensi:</strong> Pilih
+                            <strong
+                                >GNU Affero General Public License (GNU
+                                AGPL)</strong
+                            >
+                            karena secara tegas mencakup perangkat lunak yang
+                            di-<em>host</em> di server.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 2 — Lengkapi Langkah Kosong</span
+                    >
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Anda
+                        menulis pustaka bebas dan ingin mempermudah pemrogram
+                        perangkat lunak <em>proprietary</em> memanggil rutin
+                        pustaka tersebut tanpa memaksa seluruh aplikasi mereka
+                        menjadi GPL. Di sisi lain, proyek lain ingin menawarkan
+                        kode secara bebas bagi pengguna mandiri sambil menjual
+                        izin integrasi tertutup kepada perusahaan. Lengkapi
+                        bagian kosong berikut:
+                    </p>
+                    <ol>
+                        <li>
+                            Untuk pustaka bebas yang mudah dihubungkan dengan
+                            program non-bebas, keluarga GNU menyediakan lisensi
+                            [____].
+                        </li>
+                        <li>
+                            Strategi menawarkan satu perangkat lunak di bawah
+                            lisensi bebas dan lisensi
+                            <em>proprietary</em> berbayar sekaligus disebut
+                            [____].
+                        </li>
+                    </ol>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci Tahap 2</summary>
+                        <div class="answer-content">
+                            <ol>
+                                <li>
+                                    <strong>GNU LGPL</strong> (<em
+                                        >Lesser General Public License</em
+                                    >), yang melonggarkan syarat berbagi kode
+                                    saat pustaka bebas dihubungkan dengan
+                                    komponen non-bebas.
+                                </li>
+                                <li>
+                                    <strong><em>Dual licensing</em></strong>
+                                    (lisensi ganda).
+                                </li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Seorang
+                        pengembang mengambil kode berlisensi 2-Clause BSD,
+                        mengubah sebagian fungsinya, lalu mengemasnya dalam
+                        perangkat lunak biner komersial tertutup tanpa
+                        menyertakan pemberitahuan hak cipta maupun
+                        <em>disclaimer</em> pada dokumentasinya. Apakah tindakan
+                        ini melanggar lisensi? Jelaskan alasannya!
+                    </p>
+                    <details class="answer-box">
+                        <summary>Lihat Pembahasan Tahap 3</summary>
+                        <div class="answer-content">
+                            <p>
+                                Ya, tindakan tersebut
+                                <strong>melanggar</strong> 2-Clause BSD License.
+                                Sifat <em>permissive</em> memang mengizinkan
+                                pengembang menjadikan modifikasinya komersial
+                                dan tertutup. Namun, syarat kedua 2-Clause BSD
+                                mewajibkan distribusi biner mencantumkan
+                                pemberitahuan hak cipta, daftar syarat lisensi,
+                                serta <em>disclaimer</em> pada dokumentasinya.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman Subbab</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2</span> Jelaskan
+                        perbedaan utama kewajiban pengubah kode antara lisensi
+                        <em>copyleft</em> dan lisensi <em>permissive</em>!
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4</span> Mengapa
+                        penggabungan dua komponen berlisensi
+                        <em>copyleft</em> berbeda dapat memicu konflik lisensi?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>
+                        Lihat Kunci Jawaban &amp; Pembahasan Singkat
+                    </summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Lisensi <em>copyleft</em> mewajibkan karya
+                                modifikasi tetap dirilis dengan lisensi bebas
+                                yang sama. Lisensi <em>permissive</em> memberi
+                                kebebasan kepada pengubah untuk merilis
+                                modifikasi secara terbuka atau menjadikannya
+                                <em>proprietary</em> selama syarat pemberitahuan
+                                hak cipta dipenuhi.
+                            </li>
+                            <li>
+                                Masing-masing lisensi <em>copyleft</em> menuntut
+                                hasil gabungan mengikuti ketentuan lisensinya
+                                sendiri sehingga kedua aturan yang saling
+                                berbeda tersebut tidak dapat diterapkan
+                                bersamaan pada satu produk akhir.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Semangat berbagi terbuka tidak berhenti pada kode program
+                komputer. Bagian berikutnya membahas bagaimana prinsip yang sama
+                diadaptasi bagi buku, materi ajar, musik, dan dokumentasi.
+            </p>
+
+            <h2>
+                A.3.4. Menerapkan Lisensi Creative Commons pada Karya Non-Kode
+            </h2>
+
+            <p>
+                Peneliti, penulis, pendidik, dan seniman ingin membagikan
+                karyanya secara terbuka, tetapi lisensi kode perangkat lunak
+                tidak sesuai dengan karakteristik karya kreatif. Kebutuhan ini
+                melahirkan <strong><em>open content licensing</em></strong
+                >, yaitu penerbitan karya kreatif di bawah lisensi yang
+                mengizinkan orang lain memakai, membagikan, dan terkadang
+                memodifikasi konten sambil tetap memberi kendali kepada
+                pencipta.
+            </p>
+
+            <p>
+                Inisiatif terpenting di bidang ini adalah
+                <strong>Creative Commons (CC)</strong>, organisasi nirlaba
+                global yang menyediakan perangkat hukum gratis untuk berbagi dan
+                memakai ulang kreativitas serta pengetahuan. Dalam penerbitan
+                tradisional, penulis lazimnya menyerahkan seluruh hak cetak dan
+                terjemahan kepada penerbit. Creative Commons mengembalikan
+                kendali itu kepada pencipta: pencipta membagikan karyanya lalu
+                menetapkan syarat penggunaan secara proaktif lewat alur
+                <em>"Choose a License"</em> hingga menghasilkan teks dan ikon
+                dari enam kombinasi berikut:
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lisensi CC</th>
+                        <th>Nama Lengkap</th>
+                        <th>Aturan Penggunaan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>CC BY</strong></td>
+                        <td><em>Attribution</em></td>
+                        <td>
+                            Siapa pun boleh menyunting dan membagikan karya
+                            selama mencantumkan nama penciptanya.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>CC BY-SA</strong></td>
+                        <td><em>Attribution-ShareAlike</em></td>
+                        <td>
+                            Seperti CC BY, tetapi karya modifikasi hanya boleh
+                            dibagikan di bawah lisensi yang sama (meniru prinsip
+                            <em>copyleft</em>).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>CC BY-ND</strong></td>
+                        <td><em>Attribution-NoDerivatives</em></td>
+                        <td>
+                            Seperti CC BY, tetapi karya hanya boleh diteruskan
+                            secara utuh tanpa perubahan.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>CC BY-NC</strong></td>
+                        <td><em>Attribution-NonCommercial</em></td>
+                        <td>
+                            Boleh disunting dan dibagikan dengan menyebut nama
+                            pencipta, tetapi hanya untuk penggunaan
+                            non-komersial.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>CC BY-NC-SA</strong></td>
+                        <td><em>Attribution-NonCommercial-ShareAlike</em></td>
+                        <td>
+                            Seperti CC BY-NC, dan karya turunannya wajib
+                            dibagikan dengan syarat yang sama (menyerupai
+                            <em>copyleft</em>).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>CC BY-NC-ND</strong></td>
+                        <td>
+                            <em>Attribution-NonCommercial-NoDerivatives</em>
+                        </td>
+                        <td>
+                            Lisensi CC paling ketat: boleh dibagikan dengan
+                            menyebut nama pencipta, tetapi tanpa perubahan dan
+                            khusus non-komersial.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman Subbab</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2</span> Lisensi Creative
+                        Commons manakah yang meniru prinsip <em>copyleft</em>,
+                        dan mengapa demikian?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3</span> Seorang dosen
+                        ingin bahan ajarnya boleh dibagikan bebas tanpa diubah
+                        isinya dan tidak boleh dijual secara komersial. Lisensi
+                        CC apa yang tepat?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>
+                        Lihat Kunci Jawaban &amp; Pembahasan Singkat
+                    </summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <strong>CC BY-SA</strong> (dan varian
+                                non-komersialnya <strong>CC BY-NC-SA</strong>)
+                                meniru prinsip <em>copyleft</em> karena syarat
+                                <em>ShareAlike</em> mewajibkan karya turunan
+                                mewarisi lisensi yang sama.
+                            </li>
+                            <li>
+                                <strong>CC BY-NC-ND</strong>
+                                (<em>Attribution-NonCommercial-NoDerivatives</em>),
+                                karena mengizinkan pembagian dengan atribusi
+                                pencipta tanpa modifikasi dan hanya untuk tujuan
+                                non-komersial.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Setelah menelaah aturan hukum pada kode dan konten, langkah
+                terakhir adalah melihat dampak strategis pilihan lisensi bagi
+                individu, organisasi, hingga negara.
+            </p>
+
+            <h2>
+                A.3.5. Mengapa Pilihan Lisensi Menentukan Otonomi dan Kedaulatan
+                Digital
+            </h2>
+
+            <p>
+                Ketika sebuah organisasi bergantung penuh pada satu vendor
+                perangkat lunak tertutup, pemindahan data atau penyesuaian
+                sistem menjadi sulit dan mahal. Kondisi ketergantungan mendalam
+                pada satu penyedia tersebut dikenal sebagai
+                <strong><em>vendor lock-in</em></strong
+                >. Bahkan, perangkat lunak <em>proprietary</em> terkadang
+                menjalankan tindakan di luar harapan pengguna, seperti melacak
+                informasi pribadi.
+            </p>
+
+            <p>
+                Untuk mengukur kemandirian atas teknologi, dunia komputasi
+                mengenal dua konsep utama:
+            </p>
+
+            <ul>
+                <li>
+                    <strong
+                        ><em>Digital autonomy</em> (otonomi digital):</strong
+                    >
+                    Kemampuan individu atau organisasi mengendalikan lingkungan
+                    digitalnya sendiri, termasuk bebas memilih, memakai,
+                    memodifikasi, dan mengelola perangkat lunak sesuai kebutuhan
+                    tanpa dikekang pihak luar. FOSS mendorong otonomi ini karena
+                    keterbukaan kode sumber memungkinkan pengguna memeriksa
+                    perilaku program dan menyesuaikannya.
+                </li>
+                <li>
+                    <strong
+                        ><em>Digital sovereignty</em> (kedaulatan
+                        digital):</strong
+                    >
+                    Perluasan konsep otonomi pada skala negara, lembaga, atau
+                    komunitas untuk mempertahankan kendali atas infrastruktur
+                    digital, data, serta keputusan teknologinya. FOSS memperkuat
+                    kedaulatan digital dengan mengurangi ketergantungan vendor,
+                    membuka pengembangan lokal, serta menghadirkan transparansi
+                    dan kemampuan audit (<em>auditability</em>) bagi sektor
+                    vital dan pemerintahan.
+                </li>
+            </ul>
+
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan — Pemeriksaan Lisensi dalam Operasional
+                    Infrastruktur TI
+                </p>
+                <p>
+                    Sebelum mengadopsi basis data, alat pemantauan, atau
+                    platform otomasi, tim infrastruktur perlu meninjau jenis
+                    lisensinya sejak awal. Lisensi
+                    <em>permissive</em> memudahkan integrasi komponen internal,
+                    sedangkan layanan berlisensi AGPL atau
+                    <em>dual licensing</em> menuntut pemahaman batas kepatuhan
+                    hukum. Memilih standar terbuka dan FOSS turut menjaga
+                    kendali migrasi agar terhindar dari <em>vendor lock-in</em>.
+                </p>
+            </div>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman Subbab</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2</span> Apa perbedaan
+                        cakupan antara <em>digital autonomy</em> dan
+                        <em>digital sovereignty</em>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4</span> Bagaimana
+                        <em>vendor lock-in</em> pada perangkat lunak
+                        <em>proprietary</em> dapat menghambat kedaulatan digital
+                        sebuah instansi publik?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>
+                        Lihat Kunci Jawaban &amp; Pembahasan Singkat
+                    </summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <em>Digital autonomy</em> berfokus pada kendali
+                                individu atau organisasi atas alat dan
+                                lingkungan digitalnya sendiri.
+                                <em>Digital sovereignty</em> memperluasnya ke
+                                tingkat negara, lembaga, atau komunitas atas
+                                infrastruktur digital, data, dan keputusan
+                                teknologinya.
+                            </li>
+                            <li>
+                                <em>Vendor lock-in</em> menyulitkan migrasi,
+                                membatasi penyesuaian lokal, dan menyembunyikan
+                                cara kerja sistem sehingga instansi kehilangan
+                                transparansi, kemampuan audit, dan kemandirian
+                                jangka panjang.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <h2>Rangkuman Bab</h2>
+            <div class="summary-box">
+                <ul>
+                    <li>
+                        <em>Free software</em> berpusat pada empat kebebasan
+                        pengguna (Freedom 0 hingga Freedom 3) dan sudut pandang
+                        etis FSF. Sementara itu, <em>open source</em> (OSI)
+                        menekankan kolaborasi praktis; keduanya sering dirangkum
+                        sebagai FOSS atau FLOSS.
+                    </li>
+                    <li>
+                        Lisensi mengatur hak guna atas produk digital secara
+                        kontrak: perangkat lunak <em>proprietary</em> menutup
+                        kode sumber dan membatasi pemakaian, sedangkan FOSS
+                        membuka kode dengan tingkat syarat turunan yang beragam.
+                    </li>
+                    <li>
+                        Lisensi <em>copyleft</em> (GNU GPL, LGPL, AGPL, FDL)
+                        menjaga karya turunan tetap bebas, sedangkan lisensi
+                        <em>permissive</em> (2-Clause BSD, Apache) mengizinkan
+                        modifikasi ditutup selama atribusi dijaga;
+                        <em>dual licensing</em> membantu menjembatani konflik
+                        lisensi.
+                    </li>
+                    <li>
+                        Creative Commons menerapkan keterbukaan pada karya
+                        non-kode melalui enam kombinasi (<code>CC BY</code>
+                        hingga <code>CC BY-NC-ND</code>). Di sisi strategis,
+                        FOSS dan standar terbuka memperkuat
+                        <em>digital autonomy</em>, <em>digital sovereignty</em>,
+                        serta mencegah <em>vendor lock-in</em>.
+                    </li>
+                </ul>
+            </div>
+
+            <h2>Latihan Praktik</h2>
+
+            <h3>Latihan Terpandu (Guided Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Secara ringkas, apa saja "empat kebebasan" (<em
+                            >freedom 0</em
+                        >
+                        hingga <em>freedom 3</em>) yang didefinisikan oleh
+                        Richard Stallman dan Free Software Foundation?
+                    </li>
+                    <li>
+                        Apa kepanjangan dari singkatan <strong>FLOSS</strong>?
+                    </li>
+                    <li>
+                        Anda telah mengembangkan perangkat lunak bebas dan ingin
+                        memastikan perangkat lunak tersebut beserta seluruh
+                        karya turunan di masa depan tetap bebas. Lisensi mana
+                        yang Anda pilih?
+                        <ul>
+                            <li>CC BY</li>
+                            <li>GPL version 3</li>
+                            <li>2-Clause BSD License</li>
+                            <li>LGPL</li>
+                        </ul>
+                    </li>
+                    <li>
+                        Mengapa Free Software Foundation merilis
+                        <em>GNU Affero General Public License</em> (GNU AGPL)
+                        sebagai pelengkap GNU GPL?
+                    </li>
+                    <li>
+                        Tentukan mana di antara lisensi berikut yang termasuk
+                        <strong><em>permissive</em></strong> dan mana yang
+                        termasuk <strong><em>copyleft</em></strong
+                        >: <code>Simplified BSD License</code>,
+                        <code>GPL version 3</code>, <code>CC BY</code>,
+                        <code>CC BY-SA</code>.
+                    </li>
+                </ol>
+            </div>
+
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Ringkasan empat kebebasan FSF:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kebebasan</th>
+                                        <th>Inti Hak</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Freedom 0</strong></td>
+                                        <td>
+                                            Menjalankan perangkat lunak (<em
+                                                >Run the software</em
+                                            >)
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Freedom 1</strong></td>
+                                        <td>
+                                            Mempelajari dan memodifikasi
+                                            perangkat lunak beserta kode
+                                            sumbernya (<em
+                                                >Study and modify the
+                                                software</em
+                                            >)
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Freedom 2</strong></td>
+                                        <td>
+                                            Mendistribusikan perangkat lunak
+                                            (<em>Distribute the software</em>)
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Freedom 3</strong></td>
+                                        <td>
+                                            Mendistribusikan perangkat lunak
+                                            yang telah dimodifikasi (<em
+                                                >Distribute the modified
+                                                software</em
+                                            >)
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                        <li>
+                            <strong>Free/Libre Open Source Software</strong>.
+                        </li>
+                        <li>
+                            <strong>GPL version 3</strong> (karena menerapkan
+                            prinsip <em>copyleft</em> penuh agar perangkat lunak
+                            beserta seluruh karya turunannya tetap bebas).
+                        </li>
+                        <li>
+                            GNU AGPL menutup celah lisensi pada perangkat lunak
+                            bebas yang di-<em>host</em> di server. Di bawah GPL
+                            biasa, pengembang yang mengubah program lalu hanya
+                            menyediakan akses jaringan tanpa "mendistribusikan
+                            ulang" tidak wajib membuka kode perubahannya. GNU
+                            AGPL mewajibkan perangkat lunak beserta seluruh
+                            perubahannya tersedia untuk diunduh.
+                        </li>
+                        <li>
+                            Klasifikasi keempat lisensi tersebut:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Lisensi</th>
+                                        <th>Kategori</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Simplified BSD License</td>
+                                        <td>Permissive</td>
+                                    </tr>
+                                    <tr>
+                                        <td>GPL version 3</td>
+                                        <td>Copyleft</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CC BY</td>
+                                        <td>Permissive</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CC BY-SA</td>
+                                        <td>Copyleft</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                    </ol>
+                </div>
+            </details>
+
+            <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Di bawah lisensi apa (beserta versinya) aplikasi dan
+                        konten berikut tersedia?
+                        <code>Apache HTTP Server</code>,
+                        <code>MySQL Community Server</code>,
+                        <code>Wikipedia articles</code>,
+                        <code>Mozilla Firefox</code>, <code>GIMP</code>.
+                    </li>
+                    <li>
+                        Anda telah menulis perangkat lunak
+                        <em>proprietary</em> dan ingin menggabungkannya dengan
+                        perangkat lunak bebas berlisensi GPL versi 3. Apakah hal
+                        tersebut diperbolehkan? Apa saja yang harus
+                        diperhatikan?
+                    </li>
+                    <li>
+                        Sebutkan tiga contoh perangkat lunak bebas yang juga
+                        ditawarkan dalam bentuk "<em>Business Edition</em>",
+                        yakni versi <em>proprietary</em> berbayar.
+                    </li>
+                    <li>
+                        Evaluasi pernyataan-pernyataan berikut tentang
+                        <em>digital autonomy</em> dan
+                        <em>digital sovereignty</em> (Benar atau Salah):
+                        <ul>
+                            <li>
+                                <em>Digital autonomy</em> berarti individu atau
+                                organisasi dapat mengendalikan data dan alat
+                                mereka sendiri.
+                            </li>
+                            <li>
+                                <em>Digital sovereignty</em> mengacu pada
+                                kemampuan suatu negara untuk mengatur dan
+                                melindungi infrastruktur digital serta datanya.
+                            </li>
+                            <li>
+                                <em>Digital autonomy</em> mewajibkan penggunaan
+                                perangkat lunak <em>proprietary</em> secara
+                                eksklusif.
+                            </li>
+                            <li>
+                                <em>Digital sovereignty</em> berarti data tidak
+                                boleh pernah meninggalkan batas fisik suatu
+                                negara dalam kondisi apa pun.
+                            </li>
+                            <li>
+                                Penggunaan standar terbuka dan perangkat lunak
+                                <em>open source</em> dapat mendukung baik
+                                <em>digital autonomy</em> maupun
+                                <em>digital sovereignty</em>.
+                            </li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Daftar lisensi masing-masing aplikasi dan konten:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Aplikasi / Konten</th>
+                                        <th>Lisensi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Apache HTTP Server</td>
+                                        <td>Apache License 2.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>MySQL Community Server</td>
+                                        <td>GPL 2</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Wikipedia articles</td>
+                                        <td>
+                                            Creative Commons
+                                            Attribution-ShareAlike (CC BY-SA)
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Mozilla Firefox</td>
+                                        <td>Mozilla Public License 2.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>GIMP</td>
+                                        <td>GPL 3</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>
+                                <span class="verify-tag"
+                                    >[PERLU VERIFIKASI: Soal meminta nomor versi
+                                    lisensi, tetapi kunci jawaban sumber asli
+                                    tidak mencantumkan nomor versi pada CC BY-SA
+                                    untuk Wikipedia.]</span
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            Mengacu pada FAQ Free Software Foundation,
+                            penggabungan dimungkinkan
+                            <strong
+                                >selama perangkat lunak <em>proprietary</em> dan
+                                perangkat lunak bebas tetap terpisah satu sama
+                                lain</strong
+                            >. Pemisahan itu harus dijamin secara teknis dan
+                            dapat dikenali pengguna. Namun, jika perangkat lunak
+                            bebas diintegrasikan hingga menjadi bagian menyatu
+                            dari produk Anda, produk tersebut wajib diterbitkan
+                            di bawah lisensi GPL sesuai prinsip
+                            <em>copyleft</em>.
+                        </li>
+                        <li>
+                            <strong>MySQL</strong>, <strong>Zammad</strong>, dan
+                            <strong>Nextcloud</strong>.
+                        </li>
+                        <li>
+                            Evaluasi kelima pernyataan tersebut:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Pernyataan</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <em>Digital autonomy</em> berarti
+                                            individu atau organisasi dapat
+                                            mengendalikan data dan alat mereka
+                                            sendiri.
+                                        </td>
+                                        <td><strong>Benar (True)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <em>Digital sovereignty</em> mengacu
+                                            pada kemampuan suatu negara untuk
+                                            mengatur dan melindungi
+                                            infrastruktur digital serta datanya.
+                                        </td>
+                                        <td><strong>Benar (True)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <em>Digital autonomy</em> mewajibkan
+                                            penggunaan perangkat lunak
+                                            <em>proprietary</em> secara
+                                            eksklusif.
+                                        </td>
+                                        <td><strong>Salah (False)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <em>Digital sovereignty</em> berarti
+                                            data tidak boleh pernah meninggalkan
+                                            batas fisik suatu negara dalam
+                                            kondisi apa pun.
+                                        </td>
+                                        <td><strong>Salah (False)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Penggunaan standar terbuka dan
+                                            perangkat lunak
+                                            <em>open source</em> dapat mendukung
+                                            baik
+                                            <em>digital autonomy</em> maupun
+                                            <em>digital sovereignty</em>.
+                                        </td>
+                                        <td><strong>Benar (True)</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                    </ol>
+                </div>
+            </details>
+        </main>
+
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>

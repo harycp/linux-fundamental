@@ -1,276 +1,306 @@
 <!doctype html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Fase 01: Linux Essentials — Learning Course ODP IT Infrastructure
-    </title>
-    <link rel="stylesheet" href="assets/css/style.css" />
-  </head>
-  <body data-page="index">
-    <main class="book-content">
-      <div class="chapter-meta">
-        <span class="meta-pill">Fase 01</span>
-        <span class="meta-pill neutral">20 Bab Lengkap</span>
-        <span class="meta-pill neutral"
-          >Terverifikasi LPI Linux Essentials v2.0</span
-        >
-      </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Fase 01: Linux Essentials — Learning Course ODP IT Infrastructure
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="index">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Fase 01</span>
+                <span class="meta-pill neutral">20 Bab Lengkap</span>
+                <span class="meta-pill neutral"
+                    >Terverifikasi LPI Linux Essentials v2.0</span
+                >
+            </div>
 
-      <h1>Fase 01: Dasar Sistem Operasi Linux (Linux Essentials)</h1>
+            <h1>Fase 01: Dasar Sistem Operasi Linux (Linux Essentials)</h1>
 
-      <p>
-        Selamat datang di buku panduan belajar
-        <strong>Fase 01: Linux Essentials</strong>. Materi di sini disusun
-        khusus sebagai fondasi utama sebelum Anda melangkah ke otomasi
-        infrastruktur menggunakan Python, Ansible, Jenkins, dan pemantauan
-        server.
-      </p>
+            <p>
+                Selamat datang di buku panduan belajar
+                <strong>Fase 01: Linux Essentials</strong>. Materi di sini
+                disusun khusus sebagai fondasi utama sebelum Anda melangkah ke
+                otomasi infrastruktur menggunakan Python, Ansible, Jenkins, dan
+                pemantauan server.
+            </p>
 
-      <p>
-        Seluruh materi pada 20 bab di situs ini
-        <strong
-          >100% mengacu dan terverifikasi dari kurikulum resmi Linux
-          Professional Institute (LPI) — Linux Essentials Version 2.0</strong
-        >
-        tanpa menambah fakta di luar sumber. Setiap bab disusun mengikuti prinsip
-        buku ajar perguruan tinggi: tujuan pembelajaran Taksonomi Bloom, urutan
-        konkret ke abstrak, diagram visual SVG adaptif, analogi beserta batasnya,
-        antisipasi miskonsepsi, contoh kerja bertahap (<em>worked examples</em>),
-        serta cek pemahaman di akhir setiap subbab.
-      </p>
+            <p>
+                Seluruh materi pada 20 bab di situs ini
+                <strong
+                    >100% mengacu dan terverifikasi dari kurikulum resmi Linux
+                    Professional Institute (LPI) — Linux Essentials Version
+                    2.0</strong
+                >
+                tanpa menambah fakta di luar sumber. Setiap bab disusun
+                mengikuti prinsip buku ajar perguruan tinggi: tujuan
+                pembelajaran Taksonomi Bloom, urutan konkret ke abstrak, diagram
+                visual SVG adaptif, analogi beserta batasnya, antisipasi
+                miskonsepsi, contoh kerja bertahap (<em>worked examples</em>),
+                serta cek pemahaman di akhir setiap subbab.
+            </p>
 
-      <div class="hero-cta-row">
-        <a href="a1-distribusi-linux.html" class="primary-btn"
-          >Mulai Belajar dari Bab A.1 &rarr;</a
-        >
-        <a href="#peta-silabus" class="secondary-btn">Lihat Peta 20 Bab</a>
-      </div>
+            <div class="hero-cta-row">
+                <a href="a1-distribusi-linux.html" class="primary-btn"
+                    >Mulai Belajar dari Bab A.1 &rarr;</a
+                >
+                <a href="#peta-silabus" class="secondary-btn"
+                    >Lihat Peta 20 Bab</a
+                >
+            </div>
 
-      <div class="callout info">
-        <p class="callout-title">
-          Cara Nyaman Menggunakan Workspace Belajar Ini
-        </p>
-        <ul>
-          <li>
-            <strong>Command Palette &amp; Navigasi Cepat:</strong> Gunakan tombol
-            <strong>Prev / Next</strong> di bar atas, tekan
-            <code>&larr;</code> / <code>&rarr;</code> untuk berpindah bab, atau
-            tekan <code>Ctrl + K</code> / <code>/</code> untuk membuka
-            <em>Command Palette</em> dan langsung mencari bab, subbab, maupun
-            perintah Linux (<code>chmod</code>, <code>systemctl</code>,
-            <code>tar</code>, <code>ssh</code>).
-          </li>
-          <li>
-            <strong>Tema &amp; Tipografi:</strong> Buka menu
-            <strong>Aa</strong> di bar atas (atau klik indikator tema di status
-            bar bawah) untuk berpindah antara <em>One Dark</em>,
-            <em>One Light</em>, dan <em>Paper</em>, sekaligus mengatur ukuran
-            huruf serta gaya heading <em>IBM Plex Sans</em> /
-            <em>IBM Plex Serif</em>.
-          </li>
-          <li>
-            <strong>Latihan Tanpa Spoiler:</strong> Setiap bab menyediakan
-            <em>Latihan Terpandu</em> dan <em>Latihan Eksplorasi</em> asli dari
-            LPI. Kerjakan dulu di terminal Ubuntu VM Anda, baru buka panel
-            pembahasan untuk mencocokkan jawaban.
-          </li>
-          <li>
-            <strong>Lacak Progres:</strong> Klik tombol
-            <strong>mark as done</strong> di bawah setiap bab; progres otomatis
-            diperbarui pada <em>Project Panel</em> di sisi kiri.
-          </li>
-        </ul>
-      </div>
+            <div class="callout info">
+                <p class="callout-title">
+                    Cara Nyaman Menggunakan Workspace Belajar Ini
+                </p>
+                <ul>
+                    <li>
+                        <strong>Command Palette &amp; Navigasi Cepat:</strong>
+                        Gunakan tombol <strong>Prev / Next</strong> di bar atas,
+                        tekan <code>&larr;</code> / <code>&rarr;</code> untuk
+                        berpindah bab, atau tekan <code>Ctrl + K</code> /
+                        <code>/</code> untuk membuka
+                        <em>Command Palette</em> dan langsung mencari bab,
+                        subbab, maupun perintah Linux (<code>chmod</code>,
+                        <code>systemctl</code>, <code>tar</code>,
+                        <code>ssh</code>).
+                    </li>
+                    <li>
+                        <strong>Tema &amp; Tipografi:</strong> Buka menu
+                        <strong>Aa</strong> di bar atas (atau klik indikator
+                        tema di status bar bawah) untuk berpindah antara
+                        <em>One Dark</em>, <em>One Light</em>, dan
+                        <em>Paper</em>, sekaligus mengatur ukuran huruf serta
+                        gaya heading <em>IBM Plex Sans</em> /
+                        <em>IBM Plex Serif</em>.
+                    </li>
+                    <li>
+                        <strong>Latihan Tanpa Spoiler:</strong> Setiap bab
+                        menyediakan <em>Latihan Terpandu</em> dan
+                        <em>Latihan Eksplorasi</em> asli dari LPI. Kerjakan dulu
+                        di terminal Ubuntu VM Anda, baru buka panel pembahasan
+                        untuk mencocokkan jawaban.
+                    </li>
+                    <li>
+                        <strong>Lacak Progres:</strong> Klik tombol
+                        <strong>mark as done</strong> di bawah setiap bab;
+                        progres otomatis diperbarui pada
+                        <em>Project Panel</em> di sisi kiri.
+                    </li>
+                </ul>
+            </div>
 
-      <h2 id="peta-silabus">Peta Silabus Fase 01 (5 Topik Utama • 20 Bab)</h2>
+            <h2 id="peta-silabus">
+                Peta Silabus Fase 01 (5 Topik Utama • 20 Bab)
+            </h2>
 
-      <p>
-        Struktur pembelajaran mengikuti urutan resmi LPI Linux Essentials v2.0
-        dari pengenalan ekosistem Linux, penguasaan terminal, pengolahan data
-        dan skrip Bash, administrasi dasar sistem serta jaringan, hingga
-        keamanan dan manajemen hak akses.
-      </p>
+            <p>
+                Struktur pembelajaran mengikuti urutan resmi LPI Linux
+                Essentials v2.0 dari pengenalan ekosistem Linux, penguasaan
+                terminal, pengolahan data dan skrip Bash, administrasi dasar
+                sistem serta jaringan, hingga keamanan dan manajemen hak akses.
+            </p>
 
-      <div class="syllabus-grid">
-        <div class="syllabus-card">
-          <div class="syllabus-card-kicker">Topic 011 • Fondasi Ekosistem</div>
-          <h3>A. Sistem Operasi Linux &amp; Open Source</h3>
-          <ul>
-            <li>
-              <a href="a1-distribusi-linux.html"
-                ><strong>A.1.</strong> Distribusi Linux &amp; Siklus Rilis</a
-              >
-            </li>
-            <li>
-              <a href="a2-aplikasi-open-source.html"
-                ><strong>A.2.</strong> Aplikasi Open Source Utama &amp;
-                Manajemen Paket</a
-              >
-            </li>
-            <li>
-              <a href="a3-lisensi-open-source.html"
-                ><strong>A.3.</strong> Perangkat Lunak Open Source &amp;
-                Lisensi</a
-              >
-            </li>
-            <li>
-              <a href="a4-penggunaan-linux.html"
-                ><strong>A.4.</strong> Penggunaan Linux di Dunia Nyata</a
-              >
-            </li>
-          </ul>
-        </div>
+            <div class="syllabus-grid">
+                <div class="syllabus-card">
+                    <div class="syllabus-card-kicker">
+                        Topic 011 • Fondasi Ekosistem
+                    </div>
+                    <h3>A. Sistem Operasi Linux &amp; Open Source</h3>
+                    <ul>
+                        <li>
+                            <a href="a1-distribusi-linux.html"
+                                ><strong>A.1.</strong> Distribusi Linux &amp;
+                                Siklus Rilis</a
+                            >
+                        </li>
+                        <li>
+                            <a href="a2-aplikasi-open-source.html"
+                                ><strong>A.2.</strong> Aplikasi Open Source
+                                Utama &amp; Manajemen Paket</a
+                            >
+                        </li>
+                        <li>
+                            <a href="a3-lisensi-open-source.html"
+                                ><strong>A.3.</strong> Perangkat Lunak Open
+                                Source &amp; Lisensi</a
+                            >
+                        </li>
+                        <li>
+                            <a href="a4-penggunaan-linux.html"
+                                ><strong>A.4.</strong> Penggunaan Linux di Dunia
+                                Nyata</a
+                            >
+                        </li>
+                    </ul>
+                </div>
 
-        <div class="syllabus-card">
-          <div class="syllabus-card-kicker">Topic 012 • Kemahiran Terminal</div>
-          <h3>B. Dasar Command Line</h3>
-          <ul>
-            <li>
-              <a href="b1-penggunaan-command-line.html"
-                ><strong>B.1.</strong> Penggunaan Command Line, Quoting &amp;
-                Variabel</a
-              >
-            </li>
-            <li>
-              <a href="b2-dokumentasi-man-pages.html"
-                ><strong>B.2.</strong> Dokumentasi, Man Pages &amp; Informasi
-                Bantuan</a
-              >
-            </li>
-            <li>
-              <a href="b3-file-direktori-path.html"
-                ><strong>B.3.</strong> File, Direktori &amp; Path</a
-              >
-            </li>
-            <li>
-              <a href="b4-manajemen-file-direktori.html"
-                ><strong>B.4.</strong> Manajemen File, Direktori &amp;
-                Globbing</a
-              >
-            </li>
-          </ul>
-        </div>
+                <div class="syllabus-card">
+                    <div class="syllabus-card-kicker">
+                        Topic 012 • Kemahiran Terminal
+                    </div>
+                    <h3>B. Dasar Command Line</h3>
+                    <ul>
+                        <li>
+                            <a href="b1-penggunaan-command-line.html"
+                                ><strong>B.1.</strong> Penggunaan Command Line,
+                                Quoting &amp; Variabel</a
+                            >
+                        </li>
+                        <li>
+                            <a href="b2-dokumentasi-man-pages.html"
+                                ><strong>B.2.</strong> Dokumentasi, Man Pages
+                                &amp; Informasi Bantuan</a
+                            >
+                        </li>
+                        <li>
+                            <a href="b3-file-direktori-path.html"
+                                ><strong>B.3.</strong> File, Direktori &amp;
+                                Path</a
+                            >
+                        </li>
+                        <li>
+                            <a href="b4-manajemen-file-direktori.html"
+                                ><strong>B.4.</strong> Manajemen File, Direktori
+                                &amp; Globbing</a
+                            >
+                        </li>
+                    </ul>
+                </div>
 
-        <div class="syllabus-card">
-          <div class="syllabus-card-kicker">
-            Topic 013 • Olah Teks &amp; Otomasi Shell
-          </div>
-          <h3>C. Pemrosesan Data &amp; Shell Scripting</h3>
-          <ul>
-            <li>
-              <a href="c1-arsip-kompresi-file.html"
-                ><strong>C.1.</strong> Arsip &amp; Kompresi File</a
-              >
-            </li>
-            <li>
-              <a href="c2-redirection-pengolahan-teks.html"
-                ><strong>C.2.</strong> I/O Redirection, Pipe &amp; Pengolahan
-                Teks</a
-              >
-            </li>
-            <li>
-              <a href="c3-shell-scripting-dasar-1.html"
-                ><strong>C.3.</strong> Dasar Shell Scripting — Bagian 1</a
-              >
-            </li>
-            <li>
-              <a href="c4-shell-scripting-dasar-2.html"
-                ><strong>C.4.</strong> Dasar Shell Scripting — Bagian 2 (Exit
-                Code &amp; Loop)</a
-              >
-            </li>
-          </ul>
-        </div>
+                <div class="syllabus-card">
+                    <div class="syllabus-card-kicker">
+                        Topic 013 • Olah Teks &amp; Otomasi Shell
+                    </div>
+                    <h3>C. Pemrosesan Data &amp; Shell Scripting</h3>
+                    <ul>
+                        <li>
+                            <a href="c1-arsip-kompresi-file.html"
+                                ><strong>C.1.</strong> Arsip &amp; Kompresi
+                                File</a
+                            >
+                        </li>
+                        <li>
+                            <a href="c2-redirection-pengolahan-teks.html"
+                                ><strong>C.2.</strong> I/O Redirection, Pipe
+                                &amp; Pengolahan Teks</a
+                            >
+                        </li>
+                        <li>
+                            <a href="c3-shell-scripting-dasar-1.html"
+                                ><strong>C.3.</strong> Dasar Shell Scripting —
+                                Bagian 1</a
+                            >
+                        </li>
+                        <li>
+                            <a href="c4-shell-scripting-dasar-2.html"
+                                ><strong>C.4.</strong> Dasar Shell Scripting —
+                                Bagian 2 (Exit Code &amp; Loop)</a
+                            >
+                        </li>
+                    </ul>
+                </div>
 
-        <div class="syllabus-card">
-          <div class="syllabus-card-kicker">Topic 014 • Operasional Sistem</div>
-          <h3>D. Dasar Administrasi Sistem Linux</h3>
-          <ul>
-            <li>
-              <a href="d1-instalasi-provisioning-linux.html"
-                ><strong>D.1.</strong> Instalasi &amp; Provisioning Linux</a
-              >
-            </li>
-            <li>
-              <a href="d2-hardware-akses-perangkat.html"
-                ><strong>D.2.</strong> Perangkat Keras &amp; Akses Device</a
-              >
-            </li>
-            <li>
-              <a href="d3-proses-layanan-log.html"
-                ><strong>D.3.</strong> Proses, Layanan systemd &amp; Log
-                Sistem</a
-              >
-            </li>
-            <li>
-              <a href="d4-konfigurasi-jaringan.html"
-                ><strong>D.4.</strong> Konfigurasi &amp; Diagnostik Jaringan</a
-              >
-            </li>
-          </ul>
-        </div>
+                <div class="syllabus-card">
+                    <div class="syllabus-card-kicker">
+                        Topic 014 • Operasional Sistem
+                    </div>
+                    <h3>D. Dasar Administrasi Sistem Linux</h3>
+                    <ul>
+                        <li>
+                            <a href="d1-instalasi-provisioning-linux.html"
+                                ><strong>D.1.</strong> Instalasi &amp;
+                                Provisioning Linux</a
+                            >
+                        </li>
+                        <li>
+                            <a href="d2-hardware-akses-perangkat.html"
+                                ><strong>D.2.</strong> Perangkat Keras &amp;
+                                Akses Device</a
+                            >
+                        </li>
+                        <li>
+                            <a href="d3-proses-layanan-log.html"
+                                ><strong>D.3.</strong> Proses, Layanan systemd
+                                &amp; Log Sistem</a
+                            >
+                        </li>
+                        <li>
+                            <a href="d4-konfigurasi-jaringan.html"
+                                ><strong>D.4.</strong> Konfigurasi &amp;
+                                Diagnostik Jaringan</a
+                            >
+                        </li>
+                    </ul>
+                </div>
 
-        <div class="syllabus-card">
-          <div class="syllabus-card-kicker">
-            Topic 015 • Keamanan &amp; Akses
-          </div>
-          <h3>E. Keamanan &amp; Hak Akses Filesystem</h3>
-          <ul>
-            <li>
-              <a href="e1-remote-login-ssh-sudo.html"
-                ><strong>E.1.</strong> Remote Login, Transfer File &amp;
-                Eskalasi Hak Akses</a
-              >
-            </li>
-            <li>
-              <a href="e2-manajemen-user-group.html"
-                ><strong>E.2.</strong> Manajemen User &amp; Group</a
-              >
-            </li>
-            <li>
-              <a href="e3-hak-akses-kepemilikan-file.html"
-                ><strong>E.3.</strong> Hak Akses &amp; Kepemilikan Filesystem</a
-              >
-            </li>
-            <li>
-              <a href="e4-direktori-file-khusus.html"
-                ><strong>E.4.</strong> Direktori Khusus, File Sementara &amp;
-                Link</a
-              >
-            </li>
-          </ul>
-        </div>
-      </div>
+                <div class="syllabus-card">
+                    <div class="syllabus-card-kicker">
+                        Topic 015 • Keamanan &amp; Akses
+                    </div>
+                    <h3>E. Keamanan &amp; Hak Akses Filesystem</h3>
+                    <ul>
+                        <li>
+                            <a href="e1-remote-login-ssh-sudo.html"
+                                ><strong>E.1.</strong> Remote Login, Transfer
+                                File &amp; Eskalasi Hak Akses</a
+                            >
+                        </li>
+                        <li>
+                            <a href="e2-manajemen-user-group.html"
+                                ><strong>E.2.</strong> Manajemen User &amp;
+                                Group</a
+                            >
+                        </li>
+                        <li>
+                            <a href="e3-hak-akses-kepemilikan-file.html"
+                                ><strong>E.3.</strong> Hak Akses &amp;
+                                Kepemilikan Filesystem</a
+                            >
+                        </li>
+                        <li>
+                            <a href="e4-direktori-file-khusus.html"
+                                ><strong>E.4.</strong> Direktori Khusus, File
+                                Sementara &amp; Link</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+            </div>
 
-      <h2 id="tips-praktik">Saran Praktik untuk Developer</h2>
-      <p>
-        Karena Anda sudah terbiasa menulis kode backend, bagian seperti
-        variabel, <code>if/else</code>, dan perulangan di Bash pada Bagian C
-        akan terasa familier secara logika, meski sintaksnya punya aturan spasi
-        dan tanda kutip yang cukup unik. Luangkan porsi praktik paling banyak
-        pada <strong>Bagian B</strong> (navigasi &amp; globbing),
-        <strong>Bagian C</strong> (pipe, redirection, regex, exit code),
-        <strong>Bagian D</strong> (<code>systemd</code>, log, jaringan), dan
-        <strong>Bagian E</strong> (SSH, <code>sudo</code>, user/group, dan
-        permission <code>chmod</code>/<code>chown</code>) karena keempat area
-        itulah yang setiap hari dipakai saat Anda mengotomasi server dengan
-        Python dan Ansible.
-      </p>
+            <h2 id="tips-praktik">Saran Praktik untuk Developer</h2>
+            <p>
+                Karena Anda sudah terbiasa menulis kode backend, bagian seperti
+                variabel, <code>if/else</code>, dan perulangan di Bash pada
+                Bagian C akan terasa familier secara logika, meski sintaksnya
+                punya aturan spasi dan tanda kutip yang cukup unik. Luangkan
+                porsi praktik paling banyak pada
+                <strong>Bagian B</strong> (navigasi &amp; globbing),
+                <strong>Bagian C</strong> (pipe, redirection, regex, exit code),
+                <strong>Bagian D</strong> (<code>systemd</code>, log, jaringan),
+                dan <strong>Bagian E</strong> (SSH, <code>sudo</code>,
+                user/group, dan permission
+                <code>chmod</code>/<code>chown</code>) karena keempat area
+                itulah yang setiap hari dipakai saat Anda mengotomasi server
+                dengan Python dan Ansible.
+            </p>
 
-      <div class="callout tip">
-        <p class="callout-title">Lingkungan Latihan yang Disarankan</p>
-        <p>
-          Buka terminal Ubuntu Server VM di VirtualBox (atau WSL2 Ubuntu)
-          berdampingan dengan halaman web ini. Setiap kali menemukan kotak
-          perintah berwarna abu-abu, ketikkan sendiri di terminal—bukan sekadar
-          dibaca—agar jari Anda terbiasa dengan pola perintah Linux.
-        </p>
-      </div>
-    </main>
+            <div class="callout tip">
+                <p class="callout-title">Lingkungan Latihan yang Disarankan</p>
+                <p>
+                    Buka terminal Ubuntu Server VM di VirtualBox (atau WSL2
+                    Ubuntu) berdampingan dengan halaman web ini. Setiap kali
+                    menemukan kotak perintah berwarna abu-abu, ketikkan sendiri
+                    di terminal—bukan sekadar dibaca—agar jari Anda terbiasa
+                    dengan pola perintah Linux.
+                </p>
+            </div>
+        </main>
 
-    <script src="assets/js/course-data.js"></script>
-    <script src="assets/js/app.js"></script>
-  </body>
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>

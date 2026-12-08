@@ -1,261 +1,473 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D.3. Proses, Layanan systemd &amp; Log Sistem — Fase 01: Linux Essentials</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-<body data-page="d3">
-  <main class="book-content">
-    <div class="chapter-meta">
-      <span class="meta-pill">Topic 014</span>
-      <span class="meta-pill neutral">Objective 014.3</span>
-      <span class="meta-pill neutral">Weight: 3</span>
-    </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            D.3. Proses, Layanan systemd &amp; Log Sistem — Fase 01: Linux
+            Essentials
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="d3">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Topic 014</span>
+                <span class="meta-pill neutral">Objective 014.3</span>
+                <span class="meta-pill neutral">Weight: 3</span>
+            </div>
 
-    <h1>D.3. Proses, Layanan systemd &amp; Log Sistem</h1>
+            <h1>D.3. Proses, Layanan systemd &amp; Log Sistem</h1>
 
-    <p>
-      Di Linux, hampir seluruh sumber daya sistem direpresentasikan sebagai berkas (<em>file</em>) di bawah direktori <em>root</em> (<code>/</code>). Program, direktori, perangkat blok, perangkat karakter, proses kernel, <em>socket</em>, partisi, hingga tautan semuanya mengikuti model berkas ini.
-    </p>
+            <p>
+                Di Linux, hampir seluruh sumber daya sistem direpresentasikan
+                sebagai berkas (<em>file</em>) di bawah direktori
+                <em>root</em> (<code>/</code>). Program, direktori, perangkat
+                blok, perangkat karakter, proses kernel, <em>socket</em>,
+                partisi, hingga tautan semuanya mengikuti model berkas ini.
+            </p>
 
-    <p>
-      Bab ini membimbing Anda menemukan lokasi program dan berkas konfigurasi serta memantau proses maupun memori melalui <code>top</code>, <code>ps</code>, <code>free</code>, dan <code>/proc/</code>. Anda juga akan mengelola layanan dengan <code>systemctl</code> dan mendiagnosis sistem lewat catatan log.
-    </p>
+            <p>
+                Bab ini membimbing Anda menemukan lokasi program dan berkas
+                konfigurasi serta memantau proses maupun memori melalui
+                <code>top</code>, <code>ps</code>, <code>free</code>, dan
+                <code>/proc/</code>. Anda juga akan mengelola layanan dengan
+                <code>systemctl</code> dan mendiagnosis sistem lewat catatan
+                log.
+            </p>
 
-    <div class="objectives-box">
-      <h3>Tujuan Pembelajaran (LPI Objective 014.3)</h3>
-      <ul>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Membedakan lokasi penyimpanan program eksekutabel (<code>/bin</code>, <code>/sbin</code>, <code>/usr/bin</code>, <code>/usr/sbin</code>, <code>/usr/local/*</code>, <code>/opt</code>) serta berkas konfigurasi di <code>/etc/</code> dan direktori <em>home</em> (<em>dotfiles</em>).
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Memantau proses berjalan dan konsumsi memori menggunakan <code>top</code>, <code>ps</code>, <code>free</code>, serta menelusuri informasi proses di <code>/proc/</code>.
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Mengelola layanan latar belakang (<em>services</em>) pada sistem berbasis <code>systemd</code> melalui <code>systemctl</code> (<code>start</code>, <code>stop</code>, <code>status</code>).
-        </li>
-        <li>
-          <span class="bloom-badge c4">C4 Menganalisis</span>
-          Mendiagnosis kejadian sistem dan kegagalan layanan melalui berkas log di <code>/var/log/</code>, <em>kernel ring buffer</em> (<code>dmesg</code>), dan <em>systemd Journal</em> (<code>journalctl</code>).
-        </li>
-      </ul>
-    </div>
+            <div class="objectives-box">
+                <h3>Tujuan Pembelajaran (LPI Objective 014.3)</h3>
+                <ul>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Membedakan lokasi penyimpanan program eksekutabel
+                        (<code>/bin</code>, <code>/sbin</code>,
+                        <code>/usr/bin</code>, <code>/usr/sbin</code>,
+                        <code>/usr/local/*</code>, <code>/opt</code>) serta
+                        berkas konfigurasi di <code>/etc/</code> dan direktori
+                        <em>home</em> (<em>dotfiles</em>).
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Memantau proses berjalan dan konsumsi memori menggunakan
+                        <code>top</code>, <code>ps</code>, <code>free</code>,
+                        serta menelusuri informasi proses di
+                        <code>/proc/</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Mengelola layanan latar belakang (<em>services</em>)
+                        pada sistem berbasis <code>systemd</code> melalui
+                        <code>systemctl</code> (<code>start</code>,
+                        <code>stop</code>, <code>status</code>).
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Mendiagnosis kejadian sistem dan kegagalan layanan
+                        melalui berkas log di <code>/var/log/</code>,
+                        <em>kernel ring buffer</em> (<code>dmesg</code>), dan
+                        <em>systemd Journal</em> (<code>journalctl</code>).
+                    </li>
+                </ul>
+            </div>
 
-    <div class="chapter-map">
-      <p class="chapter-map-title">Peta Alur Bab</p>
-      <ol>
-        <li><a href="#d3-1">Di Mana Linux Menyimpan Program Eksekutabel dan Berkas Konfigurasi</a></li>
-        <li><a href="#d3-2">Bagaimana Memantau Proses Berjalan dan Memori melalui top, ps, free, dan /proc/</a></li>
-        <li><a href="#d3-3">Bagaimana systemd dan systemctl Mengelola Siklus Hidup Layanan Sistem</a></li>
-        <li><a href="#d3-4">Bagaimana Melacak Kejadian Sistem melalui /var/log/, dmesg, dan journalctl</a></li>
-        <li><a href="#d3-rangkuman">Rangkuman Bab</a></li>
-        <li><a href="#d3-latihan">Latihan Praktik (LPI)</a></li>
-      </ol>
-    </div>
+            <div class="chapter-map">
+                <p class="chapter-map-title">Peta Alur Bab</p>
+                <ol>
+                    <li>
+                        <a href="#d3-1"
+                            >Di Mana Linux Menyimpan Program Eksekutabel dan
+                            Berkas Konfigurasi</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d3-2"
+                            >Bagaimana Memantau Proses Berjalan dan Memori
+                            melalui top, ps, free, dan /proc/</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d3-3"
+                            >Bagaimana systemd dan systemctl Mengelola Siklus
+                            Hidup Layanan Sistem</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d3-4"
+                            >Bagaimana Melacak Kejadian Sistem melalui
+                            /var/log/, dmesg, dan journalctl</a
+                        >
+                    </li>
+                    <li><a href="#d3-rangkuman">Rangkuman Bab</a></li>
+                    <li><a href="#d3-latihan">Latihan Praktik (LPI)</a></li>
+                </ol>
+            </div>
 
-    <h2 id="d3-1">D.3.1. Di Mana Linux Menyimpan Program Eksekutabel dan Berkas Konfigurasi</h2>
+            <h2 id="d3-1">
+                D.3.1. Di Mana Linux Menyimpan Program Eksekutabel dan Berkas
+                Konfigurasi
+            </h2>
 
-    <p>
-      Saat Anda menjalankan sebuah perintah di terminal, sistem operasi perlu menemukan berkas programnya lalu membaca pengaturan perilakunya. Memahami pemisahan antara lokasi program dan lokasi konfigurasi membantu Anda menelusuri perilaku aplikasi secara cepat.
-    </p>
+            <p>
+                Saat Anda menjalankan sebuah perintah di terminal, sistem
+                operasi perlu menemukan berkas programnya lalu membaca
+                pengaturan perilakunya. Memahami pemisahan antara lokasi program
+                dan lokasi konfigurasi membantu Anda menelusuri perilaku
+                aplikasi secara cepat.
+            </p>
 
-    <p>
-      Secara formal, <strong>program</strong> adalah berkas eksekutabel berisi rangkaian instruksi bagi prosesor, baik berupa berkas biner (<em>binary</em>) maupun berkas teks eksekutabel yang disebut <strong>script</strong>. Sementara itu, <strong>berkas konfigurasi</strong> (<em>configuration file</em>) umumnya berupa berkas teks biasa yang mengendalikan cara kerja program tersebut.
-    </p>
+            <p>
+                Secara formal, <strong>program</strong> adalah berkas
+                eksekutabel berisi rangkaian instruksi bagi prosesor, baik
+                berupa berkas biner (<em>binary</em>) maupun berkas teks
+                eksekutabel yang disebut <strong>script</strong>. Sementara itu,
+                <strong>berkas konfigurasi</strong> (<em>configuration file</em
+                >) umumnya berupa berkas teks biasa yang mengendalikan cara
+                kerja program tersebut.
+            </p>
 
-    <h3>Lokasi Penyimpanan Berkas Biner (Executable)</h3>
+            <h3>Lokasi Penyimpanan Berkas Biner (Executable)</h3>
 
-    <p>
-      Linux mengelompokkan berkas eksekutabel ke beberapa direktori standar di bawah <code>/</code> berdasarkan peruntukan dan cara pemasangannya.
-    </p>
+            <p>
+                Linux mengelompokkan berkas eksekutabel ke beberapa direktori
+                standar di bawah <code>/</code> berdasarkan peruntukan dan cara
+                pemasangannya.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Direktori</th>
-          <th>Peruntukan dan Contoh Program</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>/sbin</code></td>
-          <td>Berkas biner inti bagi administrasi sistem, seperti <code>parted</code> atau <code>ip</code>.</td>
-        </tr>
-        <tr>
-          <td><code>/bin</code></td>
-          <td>Berkas biner inti yang dibutuhkan seluruh pengguna, seperti <code>ls</code>, <code>mv</code>, atau <code>mkdir</code>.</td>
-        </tr>
-        <tr>
-          <td><code>/usr/sbin</code></td>
-          <td>Berkas biner administrasi sistem, seperti <code>adduser</code>, <code>deluser</code>, atau <code>groupadd</code>.</td>
-        </tr>
-        <tr>
-          <td><code>/usr/bin</code></td>
-          <td>Sebagian besar berkas eksekutabel bagi seluruh pengguna, seperti <code>free</code>, <code>pstree</code>, <code>sudo</code>, dan <code>man</code>.</td>
-        </tr>
-        <tr>
-          <td><code>/usr/local/sbin</code></td>
-          <td>Program administrasi sistem yang dipasang manual secara lokal di luar manajer paket.</td>
-        </tr>
-        <tr>
-          <td><code>/usr/local/bin</code></td>
-          <td>Program pengguna biasa yang dipasang manual secara lokal di luar manajer paket.</td>
-        </tr>
-        <tr>
-          <td><code>/opt</code></td>
-          <td>Terkadang dipakai untuk menyimpan aplikasi opsional dari pihak ketiga.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Direktori</th>
+                        <th>Peruntukan dan Contoh Program</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>/sbin</code></td>
+                        <td>
+                            Berkas biner inti bagi administrasi sistem, seperti
+                            <code>parted</code> atau <code>ip</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/bin</code></td>
+                        <td>
+                            Berkas biner inti yang dibutuhkan seluruh pengguna,
+                            seperti <code>ls</code>, <code>mv</code>, atau
+                            <code>mkdir</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/usr/sbin</code></td>
+                        <td>
+                            Berkas biner administrasi sistem, seperti
+                            <code>adduser</code>, <code>deluser</code>, atau
+                            <code>groupadd</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/usr/bin</code></td>
+                        <td>
+                            Sebagian besar berkas eksekutabel bagi seluruh
+                            pengguna, seperti <code>free</code>,
+                            <code>pstree</code>, <code>sudo</code>, dan
+                            <code>man</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/usr/local/sbin</code></td>
+                        <td>
+                            Program administrasi sistem yang dipasang manual
+                            secara lokal di luar manajer paket.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/usr/local/bin</code></td>
+                        <td>
+                            Program pengguna biasa yang dipasang manual secara
+                            lokal di luar manajer paket.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>/opt</code></td>
+                        <td>
+                            Terkadang dipakai untuk menyimpan aplikasi opsional
+                            dari pihak ketiga.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <p>
-      Sebagian besar distribusi Linux modern menerapkan tata letak <em>merged</em> <code>/usr</code>, sehingga <code>/bin</code> dan <code>/sbin</code> menjadi <em>symbolic link</em> menuju direktori di bawah <code>/usr</code>. Beberapa distribusi seperti Slackware tetap mempertahankan pemisahan klasiknya. Selain itu, pengguna biasa dapat menaruh program pribadi di <code>/home/&lt;username&gt;/bin</code> atau <code>/home/&lt;username&gt;/.local/bin</code>.
-    </p>
+            <p>
+                Sebagian besar distribusi Linux modern menerapkan tata letak
+                <em>merged</em> <code>/usr</code>, sehingga
+                <code>/bin</code> dan <code>/sbin</code> menjadi
+                <em>symbolic link</em> menuju direktori di bawah
+                <code>/usr</code>. Beberapa distribusi seperti Slackware tetap
+                mempertahankan pemisahan klasiknya. Selain itu, pengguna biasa
+                dapat menaruh program pribadi di
+                <code>/home/&lt;username&gt;/bin</code> atau
+                <code>/home/&lt;username&gt;/.local/bin</code>.
+            </p>
 
-    <p>
-      Untuk menemukan lokasi berkas eksekutabel suatu perintah, jalankan <code>type</code>. Tanpa opsi, <code>type</code> hanya menampilkan kecocokan pertama pada <code>PATH</code>. Tambahkan opsi <code>-a</code> untuk menampilkan seluruh lokasi sesuai urutan pencarian <em>shell</em>.
-    </p>
+            <p>
+                Untuk menemukan lokasi berkas eksekutabel suatu perintah,
+                jalankan <code>type</code>. Tanpa opsi, <code>type</code> hanya
+                menampilkan kecocokan pertama pada <code>PATH</code>. Tambahkan
+                opsi <code>-a</code> untuk menampilkan seluruh lokasi sesuai
+                urutan pencarian <em>shell</em>.
+            </p>
 
-    <pre><code class="language-bash">$ type -a less</code></pre>
+            <pre><code class="language-bash">$ type -a less</code></pre>
 
-    <pre><code class="language-output">less is /usr/bin/less
+            <pre><code class="language-output">less is /usr/bin/less
 less is /bin/less</code></pre>
 
-    <h3>Berkas Konfigurasi Sistem di /etc/</h3>
+            <h3>Berkas Konfigurasi Sistem di /etc/</h3>
 
-    <p>
-      Pada masa awal Unix, direktori dipisahkan menurut jenis isinya sementara <code>/etc</code> (dari kata <em>et cetera</em>) menampung berkas lain di luar kategori utama. Seiring waktu, hampir seluruh isi direktori ini berupa berkas konfigurasi sehingga <code>/etc</code> menjadi pusat konfigurasi tingkat sistem.
-    </p>
+            <p>
+                Pada masa awal Unix, direktori dipisahkan menurut jenis isinya
+                sementara <code>/etc</code> (dari kata <em>et cetera</em>)
+                menampung berkas lain di luar kategori utama. Seiring waktu,
+                hampir seluruh isi direktori ini berupa berkas konfigurasi
+                sehingga <code>/etc</code> menjadi pusat konfigurasi tingkat
+                sistem.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Pola Penamaan di <code>/etc/</code></th>
-          <th>Contoh Berkas atau Direktori</th>
-          <th>Fungsi Utama</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Tanpa ekstensi / <em>ad hoc</em></strong></td>
-          <td><code>group</code>, <code>hostname</code>, <code>hosts</code>, <code>passwd</code>, <code>profile</code>, <code>shadow</code></td>
-          <td><code>group</code>: basis data grup. <code>hostname</code>: nama host. <code>hosts</code>: pemetaan IP dan host. <code>passwd</code>: basis data pengguna (7 kolom). <code>profile</code>: konfigurasi Bourne/Bash. <code>shadow</code>: berkas terenkripsi kata sandi. <span class="verify-tag">[PERLU VERIFIKASI: sumber asli menyebut /etc/shadow sebagai berkas terenkripsi; secara kriptografi, /etc/shadow menyimpan hash satu arah kata sandi beserta salt]</span></td>
-        </tr>
-        <tr>
-          <td><strong>Berakhiran <code>rc</code> (<em>run commands</em>)</strong></td>
-          <td><code>bash.bashrc</code> (Debian) / <code>bashrc</code> (Red Hat), <code>nanorc</code></td>
-          <td>Berkas inisialisasi program: <code>bash.bashrc</code>/<code>bashrc</code> untuk Bash interaktif seluruh sistem dan <code>nanorc</code> untuk editor teks GNU <code>nano</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>Berakhiran <code>.conf</code></strong></td>
-          <td><code>resolv.conf</code>, <code>sysctl.conf</code></td>
-          <td><code>resolv.conf</code> mengatur <em>resolver</em> DNS; <code>sysctl.conf</code> mengatur variabel sistem bagi kernel.</td>
-        </tr>
-        <tr>
-          <td><strong>Direktori berakhiran <code>.d</code></strong></td>
-          <td><code>logrotate.d</code> (bersama <code>logrotate.conf</code>)</td>
-          <td>Menyusun konfigurasi secara modular agar lebih teratur dan mudah dikelola.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pola Penamaan di <code>/etc/</code></th>
+                        <th>Contoh Berkas atau Direktori</th>
+                        <th>Fungsi Utama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>Tanpa ekstensi / <em>ad hoc</em></strong>
+                        </td>
+                        <td>
+                            <code>group</code>, <code>hostname</code>,
+                            <code>hosts</code>, <code>passwd</code>,
+                            <code>profile</code>, <code>shadow</code>
+                        </td>
+                        <td>
+                            <code>group</code>: basis data grup.
+                            <code>hostname</code>: nama host.
+                            <code>hosts</code>: pemetaan IP dan host.
+                            <code>passwd</code>: basis data pengguna (7 kolom).
+                            <code>profile</code>: konfigurasi Bourne/Bash.
+                            <code>shadow</code>: berkas terenkripsi kata sandi.
+                            <span class="verify-tag"
+                                >[PERLU VERIFIKASI: sumber asli menyebut
+                                /etc/shadow sebagai berkas terenkripsi; secara
+                                kriptografi, /etc/shadow menyimpan hash satu
+                                arah kata sandi beserta salt]</span
+                            >
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong
+                                >Berakhiran <code>rc</code> (<em
+                                    >run commands</em
+                                >)</strong
+                            >
+                        </td>
+                        <td>
+                            <code>bash.bashrc</code> (Debian) /
+                            <code>bashrc</code> (Red Hat), <code>nanorc</code>
+                        </td>
+                        <td>
+                            Berkas inisialisasi program:
+                            <code>bash.bashrc</code>/<code>bashrc</code> untuk
+                            Bash interaktif seluruh sistem dan
+                            <code>nanorc</code> untuk editor teks GNU
+                            <code>nano</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong>Berakhiran <code>.conf</code></strong>
+                        </td>
+                        <td>
+                            <code>resolv.conf</code>, <code>sysctl.conf</code>
+                        </td>
+                        <td>
+                            <code>resolv.conf</code> mengatur
+                            <em>resolver</em> DNS;
+                            <code>sysctl.conf</code> mengatur variabel sistem
+                            bagi kernel.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <strong
+                                >Direktori berakhiran <code>.d</code></strong
+                            >
+                        </td>
+                        <td>
+                            <code>logrotate.d</code> (bersama
+                            <code>logrotate.conf</code>)
+                        </td>
+                        <td>
+                            Menyusun konfigurasi secara modular agar lebih
+                            teratur dan mudah dikelola.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <p>
-      Selain <code>/etc</code>, perangkat lunak yang dipasang manual di luar manajer paket distribusi kerap meletakkan berkas konfigurasi tingkat sistemnya di <code>/usr/local/etc</code>.
-    </p>
+            <p>
+                Selain <code>/etc</code>, perangkat lunak yang dipasang manual
+                di luar manajer paket distribusi kerap meletakkan berkas
+                konfigurasi tingkat sistemnya di <code>/usr/local/etc</code>.
+            </p>
 
-    <h3>Berkas Konfigurasi Pengguna di HOME (Dotfiles)</h3>
+            <h3>Berkas Konfigurasi Pengguna di HOME (Dotfiles)</h3>
 
-    <p>
-      Pada tingkat pengguna individual, pengaturan pribadi disimpan sebagai berkas tersembunyi di direktori <em>home</em> (<code>~</code>). Karena diawali tanda titik (<code>.</code>), berkas tersebut disebut <strong>dotfiles</strong>. Sebagian <em>dotfiles</em> merupakan skrip Bash yang langsung dijalankan ketika pengguna masuk ke sesi <em>shell</em>.
-    </p>
+            <p>
+                Pada tingkat pengguna individual, pengaturan pribadi disimpan
+                sebagai berkas tersembunyi di direktori
+                <em>home</em> (<code>~</code>). Karena diawali tanda titik
+                (<code>.</code>), berkas tersebut disebut
+                <strong>dotfiles</strong>. Sebagian <em>dotfiles</em> merupakan
+                skrip Bash yang langsung dijalankan ketika pengguna masuk ke
+                sesi <em>shell</em>.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Dotfile di <code>~</code></th>
-          <th>Peran dalam Sesi Shell</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>.bash_history</code></td>
-          <td>Menyimpan riwayat perintah baris perintah pengguna.</td>
-        </tr>
-        <tr>
-          <td><code>.bash_logout</code></td>
-          <td>Menyimpan perintah yang dijalankan saat keluar dari <em>login shell</em>.</td>
-        </tr>
-        <tr>
-          <td><code>.bashrc</code></td>
-          <td>Skrip inisialisasi bagi <em>non-login shell</em>.</td>
-        </tr>
-        <tr>
-          <td><code>.profile</code></td>
-          <td>Skrip inisialisasi bagi <em>login shell</em> pada seluruh <em>shell</em> kompatibel Bourne.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Dotfile di <code>~</code></th>
+                        <th>Peran dalam Sesi Shell</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>.bash_history</code></td>
+                        <td>
+                            Menyimpan riwayat perintah baris perintah pengguna.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>.bash_logout</code></td>
+                        <td>
+                            Menyimpan perintah yang dijalankan saat keluar dari
+                            <em>login shell</em>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>.bashrc</code></td>
+                        <td>
+                            Skrip inisialisasi bagi <em>non-login shell</em>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>.profile</code></td>
+                        <td>
+                            Skrip inisialisasi bagi <em>login shell</em> pada
+                            seluruh <em>shell</em> kompatibel Bourne.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <p>
-      Program milik pengguna lainnya memuat konfigurasinya saat program dijalankan. Pengaturan tersebut dapat berupa berkas tunggal seperti <code>.gitconfig</code> atau direktori berisi beberapa berkas terkait seperti <code>.emacs.d</code> dan <code>.ssh</code>.
-    </p>
+            <p>
+                Program milik pengguna lainnya memuat konfigurasinya saat
+                program dijalankan. Pengaturan tersebut dapat berupa berkas
+                tunggal seperti <code>.gitconfig</code> atau direktori berisi
+                beberapa berkas terkait seperti <code>.emacs.d</code> dan
+                <code>.ssh</code>.
+            </p>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.3.1</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Apa perbedaan peruntukan antara berkas konfigurasi di direktori <code>/etc/</code> dan <em>dotfiles</em> di direktori <code>~</code>?
-        </li>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Mengapa sejumlah program di <code>/etc/</code> melengkapi berkas <code>*.conf</code> dengan direktori berakhiran <code>.d</code> seperti <code>logrotate.d</code>?
-        </li>
-        <li>
-          <span class="bloom-badge c1">C1 Mengingat</span>
-          Perintah apa yang menampilkan seluruh lokasi berkas eksekutabel <code>less</code> sesuai urutan pencarian <code>PATH</code>?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Berkas di <code>/etc/</code> berlaku menyeluruh bagi seluruh sistem, sedangkan <em>dotfiles</em> di <code>~</code> hanya mengatur konfigurasi pribadi untuk satu akun pengguna.</li>
-            <li>Untuk membangun konfigurasi secara modular agar lebih rapi dan andal.</li>
-            <li><code>type -a less</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.3.1</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Apa perbedaan peruntukan antara berkas konfigurasi di
+                        direktori <code>/etc/</code> dan <em>dotfiles</em> di
+                        direktori <code>~</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Mengapa sejumlah program di
+                        <code>/etc/</code> melengkapi berkas
+                        <code>*.conf</code> dengan direktori berakhiran
+                        <code>.d</code> seperti <code>logrotate.d</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c1">C1 Mengingat</span>
+                        Perintah apa yang menampilkan seluruh lokasi berkas
+                        eksekutabel <code>less</code> sesuai urutan pencarian
+                        <code>PATH</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Berkas di <code>/etc/</code> berlaku menyeluruh
+                                bagi seluruh sistem, sedangkan
+                                <em>dotfiles</em> di <code>~</code> hanya
+                                mengatur konfigurasi pribadi untuk satu akun
+                                pengguna.
+                            </li>
+                            <li>
+                                Untuk membangun konfigurasi secara modular agar
+                                lebih rapi dan andal.
+                            </li>
+                            <li><code>type -a less</code>.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah mengetahui lokasi program dan konfigurasinya di disk, kini kita mempelajari apa yang terjadi saat program dijalankan di memori sebagai proses.
-    </p>
+            <p class="transition-note">
+                Setelah mengetahui lokasi program dan konfigurasinya di disk,
+                kini kita mempelajari apa yang terjadi saat program dijalankan
+                di memori sebagai proses.
+            </p>
 
-    <h2 id="d3-2">D.3.2. Bagaimana Memantau Proses Berjalan dan Memori melalui top, ps, free, dan /proc/</h2>
+            <h2 id="d3-2">
+                D.3.2. Bagaimana Memantau Proses Berjalan dan Memori melalui
+                top, ps, free, dan /proc/
+            </h2>
 
-    <p>
-      Program yang tersimpan di disk bersifat pasif sampai dijalankan. Setiap kali pengguna atau sistem menjalankan perintah, sistem operasi mengeksekusi program tersebut dan menciptakan satu atau lebih <strong>proses</strong> (<em>process</em>).
-    </p>
+            <p>
+                Program yang tersimpan di disk bersifat pasif sampai dijalankan.
+                Setiap kali pengguna atau sistem menjalankan perintah, sistem
+                operasi mengeksekusi program tersebut dan menciptakan satu atau
+                lebih <strong>proses</strong> (<em>process</em>).
+            </p>
 
-    <p>
-      Proses di Linux membentuk struktur hierarki. Saat komputer menyala, kernel memulai proses pertama, lalu proses tersebut melahirkan proses lain secara berantai. Setiap proses memperoleh pengenal bilangan bulat positif berurutan bernama <strong>PID</strong> (<em>Process ID</em>) serta mencatat induknya melalui <strong>PPID</strong> (<em>Parent Process ID</em>).
-    </p>
+            <p>
+                Proses di Linux membentuk struktur hierarki. Saat komputer
+                menyala, kernel memulai proses pertama, lalu proses tersebut
+                melahirkan proses lain secara berantai. Setiap proses memperoleh
+                pengenal bilangan bulat positif berurutan bernama
+                <strong>PID</strong> (<em>Process ID</em>) serta mencatat
+                induknya melalui <strong>PPID</strong> (<em
+                    >Parent Process ID</em
+                >).
+            </p>
 
-    <h3>Memantau Proses Secara Dinamis dengan top</h3>
+            <h3>Memantau Proses Secara Dinamis dengan top</h3>
 
-    <p>
-      Perintah <code>top</code> menampilkan daftar proses aktif secara dinamis yang diperbarui terus-menerus. Selain daftar proses, bagian atasnya menyajikan ringkasan beban CPU dan memori seluruh sistem.
-    </p>
+            <p>
+                Perintah <code>top</code> menampilkan daftar proses aktif secara
+                dinamis yang diperbarui terus-menerus. Selain daftar proses,
+                bagian atasnya menyajikan ringkasan beban CPU dan memori seluruh
+                sistem.
+            </p>
 
-    <pre><code class="language-bash">$ top</code></pre>
+            <pre><code class="language-bash">$ top</code></pre>
 
-    <pre><code class="language-output">top - 11:10:29 up  2:21,  1 user,  load average: 0,11, 0,20, 0,14
+            <pre><code class="language-output">top - 11:10:29 up  2:21,  1 user,  load average: 0,11, 0,20, 0,14
 Tasks:  73 total,   1 running,  72 sleeping,   0 stopped,   0 zombie
 %Cpu(s):  0,0 us,  0,3 sy,  0,0 ni, 99,7 id,  0,0 wa,  0,0 hi,  0,0 si,  0,0 st
 KiB Mem :  1020332 total,   909492 free,    38796 used,    72044 buff/cache
@@ -270,194 +482,291 @@ KiB Swap:  1046524 total,  1046524 free,        0 used.   873264 avail Mem
     3 root      20   0       0      0      0 S  0,0  0,0   0:00.02 ksoftirqd/0
 (...)</code></pre>
 
-    <p>
-      Pada baris <code>%Cpu(s)</code>, empat indikator utama menggambarkan pembagian waktu prosesor:
-    </p>
+            <p>
+                Pada baris <code>%Cpu(s)</code>, empat indikator utama
+                menggambarkan pembagian waktu prosesor:
+            </p>
 
-    <ul>
-      <li><code>us</code>: Persentase waktu CPU oleh proses pengguna (<em>user processes</em>).</li>
-      <li><code>sy</code>: Persentase waktu CPU oleh proses kernel atau sistem.</li>
-      <li><code>ni</code>: Persentase waktu CPU oleh proses dengan prioritas termodifikasi.</li>
-      <li><code>id</code>: Persentase waktu CPU dalam kondisi menganggur (<em>idle</em>).</li>
-    </ul>
+            <ul>
+                <li>
+                    <code>us</code>: Persentase waktu CPU oleh proses pengguna
+                    (<em>user processes</em>).
+                </li>
+                <li>
+                    <code>sy</code>: Persentase waktu CPU oleh proses kernel
+                    atau sistem.
+                </li>
+                <li>
+                    <code>ni</code>: Persentase waktu CPU oleh proses dengan
+                    prioritas termodifikasi.
+                </li>
+                <li>
+                    <code>id</code>: Persentase waktu CPU dalam kondisi
+                    menganggur (<em>idle</em>).
+                </li>
+            </ul>
 
-    <p>
-      Secara bawaan, <code>top</code> mengurutkan proses dari pemakaian CPU terbesar ke terkecil. Selama <code>top</code> berjalan, Anda dapat mengubah urutan secara interaktif dengan tombol kapital berikut.
-    </p>
+            <p>
+                Secara bawaan, <code>top</code> mengurutkan proses dari
+                pemakaian CPU terbesar ke terkecil. Selama
+                <code>top</code> berjalan, Anda dapat mengubah urutan secara
+                interaktif dengan tombol kapital berikut.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Tombol di <code>top</code></th>
-          <th>Fungsi Pengurutan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>M</code></td>
-          <td>Mengurutkan proses berdasarkan pemakaian memori.</td>
-        </tr>
-        <tr>
-          <td><code>N</code></td>
-          <td>Mengurutkan proses berdasarkan nomor PID.</td>
-        </tr>
-        <tr>
-          <td><code>T</code></td>
-          <td>Mengurutkan proses berdasarkan lama waktu berjalan.</td>
-        </tr>
-        <tr>
-          <td><code>P</code></td>
-          <td>Mengurutkan proses berdasarkan persentase pemakaian CPU.</td>
-        </tr>
-        <tr>
-          <td><code>R</code></td>
-          <td>Membalik arah urutan (menurun ke menaik atau sebaliknya).</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tombol di <code>top</code></th>
+                        <th>Fungsi Pengurutan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>M</code></td>
+                        <td>
+                            Mengurutkan proses berdasarkan pemakaian memori.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>N</code></td>
+                        <td>Mengurutkan proses berdasarkan nomor PID.</td>
+                    </tr>
+                    <tr>
+                        <td><code>T</code></td>
+                        <td>
+                            Mengurutkan proses berdasarkan lama waktu berjalan.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>P</code></td>
+                        <td>
+                            Mengurutkan proses berdasarkan persentase pemakaian
+                            CPU.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>R</code></td>
+                        <td>
+                            Membalik arah urutan (menurun ke menaik atau
+                            sebaliknya).
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <h3>Mengambil Cuplikan Statis Proses dengan ps</h3>
+            <h3>Mengambil Cuplikan Statis Proses dengan ps</h3>
 
-    <p>
-      Berbeda dari <code>top</code> yang terus bergerak, perintah <code>ps</code> menghasilkan cuplikan statis (<em>snapshot</em>) kondisi proses pada satu saat. Tanpa opsi, <code>ps</code> hanya menampilkan proses yang terikat ke <em>shell</em> saat ini beserta kolom <code>PID</code>, terminal (<code>TTY</code>), waktu CPU (<code>TIME</code>), dan perintah (<code>CMD</code>).
-    </p>
+            <p>
+                Berbeda dari <code>top</code> yang terus bergerak, perintah
+                <code>ps</code> menghasilkan cuplikan statis (<em>snapshot</em>)
+                kondisi proses pada satu saat. Tanpa opsi, <code>ps</code> hanya
+                menampilkan proses yang terikat ke <em>shell</em> saat ini
+                beserta kolom <code>PID</code>, terminal (<code>TTY</code>),
+                waktu CPU (<code>TIME</code>), dan perintah (<code>CMD</code>).
+            </p>
 
-    <pre><code class="language-bash">$ ps</code></pre>
+            <pre><code class="language-bash">$ ps</code></pre>
 
-    <pre><code class="language-output">  PID TTY          TIME CMD
+            <pre><code class="language-output">  PID TTY          TIME CMD
  2318 pts/0    00:00:00 bash
  2443 pts/0    00:00:00 ps</code></pre>
 
-    <p>
-      Opsi <code>-f</code> menampilkan format lengkap (<em>full-format</em>) yang menambahkan pemilik proses (<code>UID</code>) serta proses induknya (<code>PPID</code>).
-    </p>
+            <p>
+                Opsi <code>-f</code> menampilkan format lengkap
+                (<em>full-format</em>) yang menambahkan pemilik proses
+                (<code>UID</code>) serta proses induknya (<code>PPID</code>).
+            </p>
 
-    <pre><code class="language-bash">$ ps -f</code></pre>
+            <pre><code class="language-bash">$ ps -f</code></pre>
 
-    <pre><code class="language-output">UID        PID  PPID  C STIME TTY          TIME CMD
+            <pre><code class="language-output">UID        PID  PPID  C STIME TTY          TIME CMD
 carol     2318  1682  0 08:38 pts/1    00:00:00 bash
 carol     2443  2318  0 08:46 pts/1    00:00:00 ps -f</code></pre>
 
-    <p>
-      Untuk melihat seluruh proses di sistem dalam format rinci berorientasi pengguna, gunakan opsi <code>aux</code>. Opsi ini tidak memerlukan tanda hubung (<code>-</code>) di depannya dan urutannya bebas (<code>aux</code>, <code>axu</code>, atau <code>xua</code> memberi hasil sama).
-    </p>
+            <p>
+                Untuk melihat seluruh proses di sistem dalam format rinci
+                berorientasi pengguna, gunakan opsi <code>aux</code>. Opsi ini
+                tidak memerlukan tanda hubung (<code>-</code>) di depannya dan
+                urutannya bebas (<code>aux</code>, <code>axu</code>, atau
+                <code>xua</code> memberi hasil sama).
+            </p>
 
-    <pre><code class="language-bash">$ ps aux</code></pre>
+            <pre><code class="language-bash">$ ps aux</code></pre>
 
-    <pre><code class="language-output">USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+            <pre><code class="language-output">USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
 carol     2318  0.0  0.1  21336  5140 pts/1    Ss   08:38   0:00 bash
 carol     2492  0.0  0.0  38304  3332 pts/1    R+   08:51   0:00 ps aux
 carol     1780  0.0  0.1  21440  5412 pts/0    Ss   08:28   0:00 bash
 carol     2291  0.0  0.7 305352 28736 pts/0    Sl+  08:35   0:00 emacs index.en.adoc -nw
 (...)</code></pre>
 
-    <p>
-      Untuk menyoroti persentase pemakaian memori tiap proses, jalankan <code>ps</code> bersama opsi <code>v</code>.
-    </p>
+            <p>
+                Untuk menyoroti persentase pemakaian memori tiap proses,
+                jalankan <code>ps</code> bersama opsi <code>v</code>.
+            </p>
 
-    <pre><code class="language-bash">$ ps v</code></pre>
+            <pre><code class="language-bash">$ ps v</code></pre>
 
-    <pre><code class="language-output">  PID TTY      STAT   TIME  MAJFL   TRS   DRS   RSS %MEM COMMAND
+            <pre><code class="language-output">  PID TTY      STAT   TIME  MAJFL   TRS   DRS   RSS %MEM COMMAND
  1163 tty2     Ssl+   0:00      1    67 201224 5576  0.1 /usr/lib/gdm3/gdm-x-session (...)
 (...)</code></pre>
 
-    <h3>Memeriksa Ringkasan Memori dengan free</h3>
+            <h3>Memeriksa Ringkasan Memori dengan free</h3>
 
-    <p>
-      Perintah <code>free -h</code> menampilkan ringkasan menyeluruh pemakaian RAM dan <em>swap</em> dalam satuan yang mudah dibaca manusia (<em>human-readable</em>). Ringkasan <code>total</code>, <code>used</code>, dan <code>available</code> memudahkan penilaian cepat terhadap tekanan memori server.
-    </p>
+            <p>
+                Perintah <code>free -h</code> menampilkan ringkasan menyeluruh
+                pemakaian RAM dan <em>swap</em> dalam satuan yang mudah dibaca
+                manusia (<em>human-readable</em>). Ringkasan <code>total</code>,
+                <code>used</code>, dan <code>available</code> memudahkan
+                penilaian cepat terhadap tekanan memori server.
+            </p>
 
-    <pre><code class="language-bash">$ free -h</code></pre>
+            <pre><code class="language-bash">$ free -h</code></pre>
 
-    <pre><code class="language-output">              total        used        free      shared  buff/cache   available
+            <pre><code class="language-output">              total        used        free      shared  buff/cache   available
 Mem:          7.7Gi       2.1Gi       3.2Gi       150Mi       2.4Gi       5.1Gi
 Swap:         2.0Gi          0B       2.0Gi</code></pre>
 
-    <h3>Menjelajahi Informasi Proses di /proc/</h3>
+            <h3>Menjelajahi Informasi Proses di /proc/</h3>
 
-    <p>
-      Direktori <code>/proc</code> adalah sistem berkas virtual (<em>virtual</em> atau <em>pseudo filesystem</em>) yang memuat informasi proses berjalan, konfigurasi kernel, dan perangkat keras sistem. Setiap proses aktif memiliki satu subdirektori bernomor sesuai PID miliknya.
-    </p>
+            <p>
+                Direktori <code>/proc</code> adalah sistem berkas virtual (<em
+                    >virtual</em
+                >
+                atau <em>pseudo filesystem</em>) yang memuat informasi proses
+                berjalan, konfigurasi kernel, dan perangkat keras sistem. Setiap
+                proses aktif memiliki satu subdirektori bernomor sesuai PID
+                miliknya.
+            </p>
 
-    <pre><code class="language-bash">$ ls /proc</code></pre>
+            <pre><code class="language-bash">$ ls /proc</code></pre>
 
-    <pre><code class="language-output">1    108  13   17   21   27   354  41   665  8    9
+            <pre><code class="language-output">1    108  13   17   21   27   354  41   665  8    9
 10   109  14   173  22   28   355  42   7    804  915
 103  11   140  18   23   29   356  428  749  810  918
 104  111  148  181  24   3    367  432  75   811
 (...)</code></pre>
 
-    <p>
-      Seluruh rincian sebuah proses tersedia di dalam subdirektorinya. Sebagai contoh, perintah berikut menampilkan isi direktori proses pertama (PID <code>1</code>) beserta berkas perintah yang menjalankannya.
-    </p>
+            <p>
+                Seluruh rincian sebuah proses tersedia di dalam subdirektorinya.
+                Sebagai contoh, perintah berikut menampilkan isi direktori
+                proses pertama (PID <code>1</code>) beserta berkas perintah yang
+                menjalankannya.
+            </p>
 
-    <pre><code class="language-bash">$ sudo ls /proc/1/</code></pre>
+            <pre><code class="language-bash">$ sudo ls /proc/1/</code></pre>
 
-    <pre><code class="language-output">attr       cmdline          environ  io        mem       ns
+            <pre><code class="language-output">attr       cmdline          environ  io        mem       ns
 autogroup  comm             exe      limits    mountinfo numa_maps
 auxv       coredump_filter  fd       loginuid  mounts    oom_adj
 ...</code></pre>
 
-    <pre><code class="language-bash">$ cat /proc/1/cmdline; echo</code></pre>
+            <pre><code class="language-bash">$ cat /proc/1/cmdline; echo</code></pre>
 
-    <pre><code class="language-output">/usr/lib/systemd/systemd--switched-root--system--deserialize=32</code></pre>
+            <pre><code class="language-output">/usr/lib/systemd/systemd--switched-root--system--deserialize=32</code></pre>
 
-    <p>
-      Pada distribusi lama, PID 1 umumnya adalah <code>/sbin/init</code>. Pada Linux modern, posisi itu dipegang <code>systemd</code> sebagai sistem inisialisasi (<em>init system</em>) yang memulai dan mengelola seluruh proses lain.
-    </p>
+            <p>
+                Pada distribusi lama, PID 1 umumnya adalah
+                <code>/sbin/init</code>. Pada Linux modern, posisi itu dipegang
+                <code>systemd</code> sebagai sistem inisialisasi (<em
+                    >init system</em
+                >) yang memulai dan mengelola seluruh proses lain.
+            </p>
 
-    <div class="callout tip">
-      <p class="callout-title">Fungsi <code>; echo</code> pada Perintah Pembacaan <code>cmdline</code></p>
-      <p>
-        Tanda titik koma (<code>;</code>) menggabungkan dua perintah agar berjalan berurutan. Karena <code>/proc/1/cmdline</code> tidak diakhiri baris baru (<em>newline</em>), perintah <code>echo</code> mencetak baris baru agar kursor terminal tetap rapi.
-      </p>
-    </div>
+            <div class="callout tip">
+                <p class="callout-title">
+                    Fungsi <code>; echo</code> pada Perintah Pembacaan
+                    <code>cmdline</code>
+                </p>
+                <p>
+                    Tanda titik koma (<code>;</code>) menggabungkan dua perintah
+                    agar berjalan berurutan. Karena
+                    <code>/proc/1/cmdline</code> tidak diakhiri baris baru
+                    (<em>newline</em>), perintah <code>echo</code> mencetak
+                    baris baru agar kursor terminal tetap rapi.
+                </p>
+            </div>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira direktori <code>/proc/</code> menyimpan berkas proses secara permanen di dalam disk layaknya folder biasa. Padahal seluruh isi <code>/proc/</code> tidak pernah ditulis ke disk melainkan hanya berada di memori, karena <code>/proc/</code> merupakan <em>virtual filesystem</em> yang dibangun dinamis oleh kernel setiap sistem menyala.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira direktori <code>/proc/</code> menyimpan
+                    berkas proses secara permanen di dalam disk layaknya folder
+                    biasa. Padahal seluruh isi <code>/proc/</code> tidak pernah
+                    ditulis ke disk melainkan hanya berada di memori, karena
+                    <code>/proc/</code> merupakan
+                    <em>virtual filesystem</em> yang dibangun dinamis oleh
+                    kernel setiap sistem menyala.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.3.2</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Apa perbedaan keluaran perintah <code>top</code> dibandingkan <code>ps aux</code>, dan tombol apa yang ditekan di dalam <code>top</code> untuk mengurutkan berdasarkan memori?
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Jika proses <code>sshd</code> memiliki PID <code>734</code>, direktori manakah di bawah <code>/proc/</code> yang menyimpan rincian proses tersebut?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><code>top</code> menampilkan daftar proses secara dinamis yang terus diperbarui, sedangkan <code>ps aux</code> menampilkan cuplikan statis seluruh proses pada satu momen. Tekan tombol kapital <code>M</code> di dalam <code>top</code> untuk mengurutkan berdasarkan pemakaian memori.</li>
-            <li>Direktori <code>/proc/734</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.3.2</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Apa perbedaan keluaran perintah
+                        <code>top</code> dibandingkan <code>ps aux</code>, dan
+                        tombol apa yang ditekan di dalam <code>top</code> untuk
+                        mengurutkan berdasarkan memori?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Jika proses <code>sshd</code> memiliki PID
+                        <code>734</code>, direktori manakah di bawah
+                        <code>/proc/</code> yang menyimpan rincian proses
+                        tersebut?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <code>top</code> menampilkan daftar proses
+                                secara dinamis yang terus diperbarui, sedangkan
+                                <code>ps aux</code> menampilkan cuplikan statis
+                                seluruh proses pada satu momen. Tekan tombol
+                                kapital <code>M</code> di dalam
+                                <code>top</code> untuk mengurutkan berdasarkan
+                                pemakaian memori.
+                            </li>
+                            <li>Direktori <code>/proc/734</code>.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah melihat bahwa <code>systemd</code> berjalan sebagai PID 1 yang mengawasi proses lain, kini kita mempelajari cara mengendalikan layanan latar belakangnya melalui <code>systemctl</code>.
-    </p>
+            <p class="transition-note">
+                Setelah melihat bahwa <code>systemd</code> berjalan sebagai PID
+                1 yang mengawasi proses lain, kini kita mempelajari cara
+                mengendalikan layanan latar belakangnya melalui
+                <code>systemctl</code>.
+            </p>
 
-    <h2 id="d3-3">D.3.3. Bagaimana systemd dan systemctl Mengelola Siklus Hidup Layanan Sistem</h2>
+            <h2 id="d3-3">
+                D.3.3. Bagaimana systemd dan systemctl Mengelola Siklus Hidup
+                Layanan Sistem
+            </h2>
 
-    <p>
-      Layanan server seperti SSH, <em>web server</em>, dan basis data harus terus beroperasi di latar belakang tanpa bergantung pada sesi login pengguna. Pada sistem Linux modern, pengelolaan layanan tersebut ditangani oleh <strong>systemd</strong>.
-    </p>
+            <p>
+                Layanan server seperti SSH, <em>web server</em>, dan basis data
+                harus terus beroperasi di latar belakang tanpa bergantung pada
+                sesi login pengguna. Pada sistem Linux modern, pengelolaan
+                layanan tersebut ditangani oleh <strong>systemd</strong>.
+            </p>
 
-    <p>
-      Secara formal, setiap objek atau sumber daya yang dikelola <code>systemd</code> disebut <strong>unit</strong>—meliputi <em>services</em>, <em>sockets</em>, <em>devices</em>, <em>mounts</em>, dan <em>timers</em>. Secara khusus, <strong>service unit</strong> mewakili layanan latar belakang. Administrator mengendalikan dan memeriksa unit <code>systemd</code> memakai perintah <code>systemctl</code>.
-    </p>
+            <p>
+                Secara formal, setiap objek atau sumber daya yang dikelola
+                <code>systemd</code> disebut <strong>unit</strong>—meliputi
+                <em>services</em>, <em>sockets</em>, <em>devices</em>,
+                <em>mounts</em>, dan <em>timers</em>. Secara khusus,
+                <strong>service unit</strong> mewakili layanan latar belakang.
+                Administrator mengendalikan dan memeriksa unit
+                <code>systemd</code> memakai perintah <code>systemctl</code>.
+            </p>
 
-    <pre><code class="language-bash"># Menyalakan layanan ssh
+            <pre><code class="language-bash"># Menyalakan layanan ssh
 $ sudo systemctl start ssh
 
 # Menghentikan layanan ssh yang sedang berjalan
@@ -466,376 +775,1033 @@ $ sudo systemctl stop ssh
 # Memeriksa status layanan ssh saat ini
 $ systemctl status ssh</code></pre>
 
-    <p>
-      Keluaran dari <code>systemctl status ssh</code> menyajikan tiga informasi kunci bagi pengecekan cepat:
-    </p>
+            <p>
+                Keluaran dari <code>systemctl status ssh</code> menyajikan tiga
+                informasi kunci bagi pengecekan cepat:
+            </p>
 
-    <ul>
-      <li>Status layanan saat ini, apakah aktif (<em>active</em>) atau tidak aktif (<em>inactive</em>).</li>
-      <li>Nomor pengenal proses (<em>PID</em>) milik layanan tersebut.</li>
-      <li>Cuplikan pesan log terbaru yang dihasilkan layanan.</li>
-    </ul>
+            <ul>
+                <li>
+                    Status layanan saat ini, apakah aktif (<em>active</em>) atau
+                    tidak aktif (<em>inactive</em>).
+                </li>
+                <li>
+                    Nomor pengenal proses (<em>PID</em>) milik layanan tersebut.
+                </li>
+                <li>Cuplikan pesan log terbaru yang dihasilkan layanan.</li>
+            </ul>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.3.3</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c1">C1 Mengingat</span>
-          Apa yang dimaksud dengan <em>unit</em> dan <em>service unit</em> dalam ekosistem <code>systemd</code>?
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Tuliskan perintah untuk menghentikan layanan <code>ssh</code> lalu memverifikasi apakah layanan tersebut sudah berstatus tidak aktif.
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><em>Unit</em> adalah setiap jenis sumber daya yang dikelola <code>systemd</code> (seperti <em>services</em>, <em>sockets</em>, <em>devices</em>, <em>mounts</em>, dan <em>timers</em>), sedangkan <em>service unit</em> khusus mewakili proses layanan latar belakang.</li>
-            <li>Jalankan <code>sudo systemctl stop ssh</code> diikuti <code>systemctl status ssh</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.3.3</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c1">C1 Mengingat</span>
+                        Apa yang dimaksud dengan <em>unit</em> dan
+                        <em>service unit</em> dalam ekosistem
+                        <code>systemd</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Tuliskan perintah untuk menghentikan layanan
+                        <code>ssh</code> lalu memverifikasi apakah layanan
+                        tersebut sudah berstatus tidak aktif.
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <em>Unit</em> adalah setiap jenis sumber daya
+                                yang dikelola <code>systemd</code> (seperti
+                                <em>services</em>, <em>sockets</em>,
+                                <em>devices</em>, <em>mounts</em>, dan
+                                <em>timers</em>), sedangkan
+                                <em>service unit</em> khusus mewakili proses
+                                layanan latar belakang.
+                            </li>
+                            <li>
+                                Jalankan
+                                <code>sudo systemctl stop ssh</code> diikuti
+                                <code>systemctl status ssh</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Saat <code>systemctl status</code> hanya menampilkan beberapa baris log terakhir, administrator membutuhkan sarana pencatatan log yang lengkap untuk menelusuri akar gangguan secara menyeluruh.
-    </p>
+            <p class="transition-note">
+                Saat <code>systemctl status</code> hanya menampilkan beberapa
+                baris log terakhir, administrator membutuhkan sarana pencatatan
+                log yang lengkap untuk menelusuri akar gangguan secara
+                menyeluruh.
+            </p>
 
-    <h2 id="d3-4">D.3.4. Bagaimana Melacak Kejadian Sistem melalui /var/log/, dmesg, dan journalctl</h2>
+            <h2 id="d3-4">
+                D.3.4. Bagaimana Melacak Kejadian Sistem melalui /var/log/,
+                dmesg, dan journalctl
+            </h2>
 
-    <p>
-      Begitu kernel dan proses mulai berjalan, keduanya memproduksi catatan aktivitas secara terus-menerus. Tanpa sistem pencatatan terpusat dan terstandar, pelacakan sumber gangguan di server akan sangat menyulitkan administrator.
-    </p>
+            <p>
+                Begitu kernel dan proses mulai berjalan, keduanya memproduksi
+                catatan aktivitas secara terus-menerus. Tanpa sistem pencatatan
+                terpusat dan terstandar, pelacakan sumber gangguan di server
+                akan sangat menyulitkan administrator.
+            </p>
 
-    <p>
-      Catatan peristiwa tersebut dikirim ke <strong>berkas log</strong> (<em>log files</em>). Log berfungsi sebagai bukti utama dalam pemecahan masalah (<em>troubleshooting</em>), audit keamanan, pengamatan statistik sistem, serta prediksi tren beban kerja.
-    </p>
+            <p>
+                Catatan peristiwa tersebut dikirim ke
+                <strong>berkas log</strong> (<em>log files</em>). Log berfungsi
+                sebagai bukti utama dalam pemecahan masalah
+                (<em>troubleshooting</em>), audit keamanan, pengamatan statistik
+                sistem, serta prediksi tren beban kerja.
+            </p>
 
-    <h3>Berkas Log Teks di /var/log/</h3>
+            <h3>Berkas Log Teks di /var/log/</h3>
 
-    <p>
-      Karena ukuran dan isi catatan terus berubah seiring waktu, berkas log umumnya ditempatkan di direktori <code>/var/log/</code>. Nama setiap berkas biasanya mencerminkan jenis peristiwa yang dicatatnya.
-    </p>
+            <p>
+                Karena ukuran dan isi catatan terus berubah seiring waktu,
+                berkas log umumnya ditempatkan di direktori
+                <code>/var/log/</code>. Nama setiap berkas biasanya mencerminkan
+                jenis peristiwa yang dicatatnya.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Berkas Log</th>
-          <th>Jenis Informasi yang Dicatat</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>/var/log/auth.log</code></td>
-          <td>Informasi aktivitas autentikasi pengguna.</td>
-        </tr>
-        <tr>
-          <td><code>/var/log/kern.log</code></td>
-          <td>Pesan yang berasal dari kernel Linux.</td>
-        </tr>
-        <tr>
-          <td><code>/var/log/syslog</code></td>
-          <td>Informasi dan aktivitas umum sistem.</td>
-        </tr>
-        <tr>
-          <td><code>/var/log/messages</code></td>
-          <td>Catatan data sistem dan aplikasi.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Berkas Log</th>
+                        <th>Jenis Informasi yang Dicatat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>/var/log/auth.log</code></td>
+                        <td>Informasi aktivitas autentikasi pengguna.</td>
+                    </tr>
+                    <tr>
+                        <td><code>/var/log/kern.log</code></td>
+                        <td>Pesan yang berasal dari kernel Linux.</td>
+                    </tr>
+                    <tr>
+                        <td><code>/var/log/syslog</code></td>
+                        <td>Informasi dan aktivitas umum sistem.</td>
+                    </tr>
+                    <tr>
+                        <td><code>/var/log/messages</code></td>
+                        <td>Catatan data sistem dan aplikasi.</td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <div class="callout info">
-      <p class="callout-title">Perbedaan Nama Log Antar-Distribusi</p>
-      <p>
-        Nama persis dan isi berkas log di direktori <code>/var/log/</code> dapat berbeda antar distribusi Linux sesuai kebijakan masing-masing pengelola distribusi.
-      </p>
-    </div>
+            <div class="callout info">
+                <p class="callout-title">Perbedaan Nama Log Antar-Distribusi</p>
+                <p>
+                    Nama persis dan isi berkas log di direktori
+                    <code>/var/log/</code> dapat berbeda antar distribusi Linux
+                    sesuai kebijakan masing-masing pengelola distribusi.
+                </p>
+            </div>
 
-    <h3>Kernel Ring Buffer dan Perintah dmesg</h3>
+            <h3>Kernel Ring Buffer dan Perintah dmesg</h3>
 
-    <p>
-      Pada detik-detik awal proses <em>boot</em>, layanan pencatat log biasa belum aktif berjalan. Untuk menjaga agar pesan awal kernel tidak hilang, Linux menyimpan catatan kernel di <strong>kernel ring buffer</strong>—struktur data berukuran tetap di memori yang merekam pesan <em>boot</em> sekaligus pesan kernel berjalan.
-    </p>
+            <p>
+                Pada detik-detik awal proses <em>boot</em>, layanan pencatat log
+                biasa belum aktif berjalan. Untuk menjaga agar pesan awal kernel
+                tidak hilang, Linux menyimpan catatan kernel di
+                <strong>kernel ring buffer</strong>—struktur data berukuran
+                tetap di memori yang merekam pesan <em>boot</em> sekaligus pesan
+                kernel berjalan.
+            </p>
 
-    <p>
-      Perintah <code>dmesg</code> mencetak isi <em>kernel ring buffer</em> (yang dahulu juga dicatat pada <code>/var/log/dmesg</code>). Karena isinya panjang, administrator lazim menyaringnya memakai <code>grep</code> atau membacanya per halaman dengan <code>less</code>.
-    </p>
+            <p>
+                Perintah <code>dmesg</code> mencetak isi
+                <em>kernel ring buffer</em> (yang dahulu juga dicatat pada
+                <code>/var/log/dmesg</code>). Karena isinya panjang,
+                administrator lazim menyaringnya memakai <code>grep</code> atau
+                membacanya per halaman dengan <code>less</code>.
+            </p>
 
-    <pre><code class="language-bash">$ sudo dmesg | grep boot</code></pre>
+            <pre><code class="language-bash">$ sudo dmesg | grep boot</code></pre>
 
-    <pre><code class="language-output">[    0.000000] secureboot: Secure boot disabled
+            <pre><code class="language-output">[    0.000000] secureboot: Secure boot disabled
 [    0.000000] alternatives: applying boot alternatives
 [    0.000000] Kernel command line: BOOT_IMAGE=/boot/vmlinuz-6.8.0-100-generic root=UUID=0c00eea2-089b-4002-90e1-ca43db4a623e ro
 (...)</code></pre>
 
-    <div class="analogy-box">
-      <p class="analogy-title">Analogi: Perekam Kamera Pengawas Berkapasitas Tetap</p>
-      <p>
-        Bayangkan <strong>kernel ring buffer</strong> seperti media rekam kamera pengawas berkapasitas tetap yang menulis secara melingkar. Begitu ruangnya penuh oleh peristiwa baru, catatan yang paling tua otomatis tergeser dan hilang agar catatan terkini selalu tertampung.
-      </p>
-      <p class="analogy-limit">
-        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika administrator memerlukan penyimpanan log permanen lintas <em>reboot</em> atau kueri terstruktur per layanan, karena kebutuhan tersebut ditangani oleh <code>systemd-journald</code> atau berkas log di <code>/var/log/</code>.
-      </p>
-    </div>
+            <div class="analogy-box">
+                <p class="analogy-title">
+                    Analogi: Perekam Kamera Pengawas Berkapasitas Tetap
+                </p>
+                <p>
+                    Bayangkan <strong>kernel ring buffer</strong> seperti media
+                    rekam kamera pengawas berkapasitas tetap yang menulis secara
+                    melingkar. Begitu ruangnya penuh oleh peristiwa baru,
+                    catatan yang paling tua otomatis tergeser dan hilang agar
+                    catatan terkini selalu tertampung.
+                </p>
+                <p class="analogy-limit">
+                    <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku
+                    ketika administrator memerlukan penyimpanan log permanen
+                    lintas <em>reboot</em> atau kueri terstruktur per layanan,
+                    karena kebutuhan tersebut ditangani oleh
+                    <code>systemd-journald</code> atau berkas log di
+                    <code>/var/log/</code>.
+                </p>
+            </div>
 
-    <h3>Systemd Journal: systemd-journald dan journalctl</h3>
+            <h3>Systemd Journal: systemd-journald dan journalctl</h3>
 
-    <p>
-      Sebagai bagian dari <code>systemd</code>, Linux modern menjalankan <em>daemon</em> pencatat bernama <strong>systemd-journald</strong> untuk mengumpulkan, menyimpan, dan mengelola log sistem serta layanan. Berbeda dari sistem log lama berbasis teks biasa, <code>systemd-journald</code> memakai <strong>format biner</strong> agar penyimpanan lebih efisien dan mendukung penyaringan lanjutan.
-    </p>
+            <p>
+                Sebagai bagian dari <code>systemd</code>, Linux modern
+                menjalankan <em>daemon</em> pencatat bernama
+                <strong>systemd-journald</strong> untuk mengumpulkan, menyimpan,
+                dan mengelola log sistem serta layanan. Berbeda dari sistem log
+                lama berbasis teks biasa, <code>systemd-journald</code> memakai
+                <strong>format biner</strong> agar penyimpanan lebih efisien dan
+                mendukung penyaringan lanjutan.
+            </p>
 
-    <p>
-      Utilitas <code>journalctl</code> membaca dan menganalisis isi <em>journal</em> tersebut. Jika dipanggil tanpa opsi, <code>journalctl</code> mencetak seluruh catatan <em>journal</em>. Tabel berikut merangkum empat opsi penyaringan utamanya.
-    </p>
+            <p>
+                Utilitas <code>journalctl</code> membaca dan menganalisis isi
+                <em>journal</em> tersebut. Jika dipanggil tanpa opsi,
+                <code>journalctl</code> mencetak seluruh catatan
+                <em>journal</em>. Tabel berikut merangkum empat opsi penyaringan
+                utamanya.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Opsi <code>journalctl</code></th>
-          <th>Fungsi dan Contoh Penggunaan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>-k</code> atau <code>--dmesg</code></td>
-          <td>Menampilkan pesan kernel, setara dengan <code>dmesg</code>.<br />Contoh: <code>sudo journalctl -k</code></td>
-        </tr>
-        <tr>
-          <td><code>-b</code> atau <code>--boot</code></td>
-          <td>Menampilkan catatan log dari proses <em>boot</em> sistem.</td>
-        </tr>
-        <tr>
-          <td><code>-u &lt;unit&gt;</code></td>
-          <td>Menampilkan pesan khusus untuk satu unit <code>systemd</code>.<br />Contoh: <code>journalctl -u apache2.service</code></td>
-        </tr>
-        <tr>
-          <td><code>-f</code></td>
-          <td>Menampilkan entri terbaru lalu terus mencetak entri baru yang masuk secara langsung, mirip <code>tail -f</code>.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Opsi <code>journalctl</code></th>
+                        <th>Fungsi dan Contoh Penggunaan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>-k</code> atau <code>--dmesg</code></td>
+                        <td>
+                            Menampilkan pesan kernel, setara dengan
+                            <code>dmesg</code>.<br />Contoh:
+                            <code>sudo journalctl -k</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>-b</code> atau <code>--boot</code></td>
+                        <td>
+                            Menampilkan catatan log dari proses
+                            <em>boot</em> sistem.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>-u &lt;unit&gt;</code></td>
+                        <td>
+                            Menampilkan pesan khusus untuk satu unit
+                            <code>systemd</code>.<br />Contoh:
+                            <code>journalctl -u apache2.service</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>-f</code></td>
+                        <td>
+                            Menampilkan entri terbaru lalu terus mencetak entri
+                            baru yang masuk secara langsung, mirip
+                            <code>tail -f</code>.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira pesan lama pada <code>dmesg</code> bertahan selamanya dan log <code>systemd-journald</code> berbentuk teks biasa. Padahal pesan tertua di <em>ring buffer</em> otomatis hilang tergeser pesan baru, karena kapasitas memorinya tetap. Selain itu, <code>systemd-journald</code> menyimpan log dalam format biner sehingga harus dibaca memakai <code>journalctl</code>.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira pesan lama pada
+                    <code>dmesg</code> bertahan selamanya dan log
+                    <code>systemd-journald</code> berbentuk teks biasa. Padahal
+                    pesan tertua di <em>ring buffer</em> otomatis hilang
+                    tergeser pesan baru, karena kapasitas memorinya tetap.
+                    Selain itu, <code>systemd-journald</code> menyimpan log
+                    dalam format biner sehingga harus dibaca memakai
+                    <code>journalctl</code>.
+                </p>
+            </div>
 
-    <figure class="visual-figure">
-      <svg class="zed-svg" viewBox="0 0 720 390" role="img" aria-label="Peta direktori program eksekutabel dan konfigurasi Linux serta alur pencatatan log melalui kernel ring buffer, systemd-journald, dan /var/log">
-        <defs>
-          <marker id="d3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="720" height="390" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="360" y="25" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-heading)">PETA DIREKTORI PROGRAM/KONFIGURASI &amp; ALUR LOG LINUX</text>
+            <figure class="visual-figure">
+                <svg
+                    class="zed-svg"
+                    viewBox="0 0 720 390"
+                    role="img"
+                    aria-label="Peta direktori program eksekutabel dan konfigurasi Linux serta alur pencatatan log melalui kernel ring buffer, systemd-journald, dan /var/log"
+                >
+                    <defs>
+                        <marker
+                            id="d3-arr"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--accent)"
+                            />
+                        </marker>
+                    </defs>
+                    <rect
+                        x="0"
+                        y="0"
+                        width="720"
+                        height="390"
+                        rx="6"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="360"
+                        y="25"
+                        text-anchor="middle"
+                        font-size="12"
+                        font-weight="600"
+                        fill="var(--text-heading)"
+                    >
+                        PETA DIREKTORI PROGRAM/KONFIGURASI &amp; ALUR LOG LINUX
+                    </text>
 
-        <!-- Panel Atas: Peta Direktori -->
-        <rect x="20" y="40" width="680" height="150" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="34" y="59" font-size="10.5" font-weight="600" fill="var(--accent)">A. LOKASI PROGRAM EKSEKUTABEL &amp; BERKAS KONFIGURASI</text>
+                    <!-- Panel Atas: Peta Direktori -->
+                    <rect
+                        x="20"
+                        y="40"
+                        width="680"
+                        height="150"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="34"
+                        y="59"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        A. LOKASI PROGRAM EKSEKUTABEL &amp; BERKAS KONFIGURASI
+                    </text>
 
-        <rect x="34" y="70" width="208" height="108" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
-        <text x="44" y="88" font-size="10.5" font-weight="600" fill="var(--col-green)">Biner Sistem (type -a)</text>
-        <text x="44" y="106" font-size="9.5" fill="var(--text-primary)">/bin &amp; /sbin (link /usr)</text>
-        <text x="44" y="122" font-size="9.5" fill="var(--text-primary)">/usr/bin &amp; /usr/sbin</text>
-        <text x="44" y="138" font-size="9.5" fill="var(--text-primary)">/usr/local/{bin,sbin}</text>
-        <text x="44" y="154" font-size="9.5" fill="var(--text-primary)">/opt, ~/bin, ~/.local/bin</text>
-        <text x="44" y="170" font-size="9" fill="var(--text-muted)">Program biner &amp; skrip</text>
+                    <rect
+                        x="34"
+                        y="70"
+                        width="208"
+                        height="108"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="88"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        Biner Sistem (type -a)
+                    </text>
+                    <text
+                        x="44"
+                        y="106"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        /bin &amp; /sbin (link /usr)
+                    </text>
+                    <text
+                        x="44"
+                        y="122"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        /usr/bin &amp; /usr/sbin
+                    </text>
+                    <text
+                        x="44"
+                        y="138"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        /usr/local/{bin,sbin}
+                    </text>
+                    <text
+                        x="44"
+                        y="154"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        /opt, ~/bin, ~/.local/bin
+                    </text>
+                    <text x="44" y="170" font-size="9" fill="var(--text-muted)">
+                        Program biner &amp; skrip
+                    </text>
 
-        <rect x="256" y="70" width="208" height="108" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
-        <text x="266" y="88" font-size="10.5" font-weight="600" fill="var(--accent)">Konfigurasi Sistem: /etc/</text>
-        <text x="266" y="106" font-size="9.5" fill="var(--text-primary)">Tanpa ekst: passwd, hosts</text>
-        <text x="266" y="122" font-size="9.5" fill="var(--text-primary)">Akhiran rc: nanorc, bashrc</text>
-        <text x="266" y="138" font-size="9.5" fill="var(--text-primary)">Akhiran .conf: resolv.conf</text>
-        <text x="266" y="154" font-size="9.5" fill="var(--text-primary)">Modular .d: logrotate.d</text>
-        <text x="266" y="170" font-size="9" fill="var(--text-muted)">Lokal: /usr/local/etc</text>
+                    <rect
+                        x="256"
+                        y="70"
+                        width="208"
+                        height="108"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="266"
+                        y="88"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        Konfigurasi Sistem: /etc/
+                    </text>
+                    <text
+                        x="266"
+                        y="106"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Tanpa ekst: passwd, hosts
+                    </text>
+                    <text
+                        x="266"
+                        y="122"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Akhiran rc: nanorc, bashrc
+                    </text>
+                    <text
+                        x="266"
+                        y="138"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Akhiran .conf: resolv.conf
+                    </text>
+                    <text
+                        x="266"
+                        y="154"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Modular .d: logrotate.d
+                    </text>
+                    <text
+                        x="266"
+                        y="170"
+                        font-size="9"
+                        fill="var(--text-muted)"
+                    >
+                        Lokal: /usr/local/etc
+                    </text>
 
-        <rect x="478" y="70" width="208" height="108" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.2" />
-        <text x="488" y="88" font-size="10.5" font-weight="600" fill="var(--col-purple)">Konfigurasi User: ~/ (Dot)</text>
-        <text x="488" y="106" font-size="9.5" fill="var(--text-primary)">.profile (login shell)</text>
-        <text x="488" y="122" font-size="9.5" fill="var(--text-primary)">.bashrc (non-login shell)</text>
-        <text x="488" y="138" font-size="9.5" fill="var(--text-primary)">.bash_history &amp; _logout</text>
-        <text x="488" y="154" font-size="9.5" fill="var(--text-primary)">.gitconfig, .ssh, .emacs.d</text>
-        <text x="488" y="170" font-size="9" fill="var(--text-muted)">Pengaturan pribadi per user</text>
+                    <rect
+                        x="478"
+                        y="70"
+                        width="208"
+                        height="108"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="488"
+                        y="88"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-purple)"
+                    >
+                        Konfigurasi User: ~/ (Dot)
+                    </text>
+                    <text
+                        x="488"
+                        y="106"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        .profile (login shell)
+                    </text>
+                    <text
+                        x="488"
+                        y="122"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        .bashrc (non-login shell)
+                    </text>
+                    <text
+                        x="488"
+                        y="138"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        .bash_history &amp; _logout
+                    </text>
+                    <text
+                        x="488"
+                        y="154"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        .gitconfig, .ssh, .emacs.d
+                    </text>
+                    <text
+                        x="488"
+                        y="170"
+                        font-size="9"
+                        fill="var(--text-muted)"
+                    >
+                        Pengaturan pribadi per user
+                    </text>
 
-        <!-- Panel Bawah: Alur Logging -->
-        <rect x="20" y="204" width="680" height="170" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="34" y="223" font-size="10.5" font-weight="600" fill="var(--col-yellow)">B. ALUR PENCATATAN &amp; PEMBACAAN LOG SISTEM</text>
+                    <!-- Panel Bawah: Alur Logging -->
+                    <rect
+                        x="20"
+                        y="204"
+                        width="680"
+                        height="170"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="34"
+                        y="223"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-yellow)"
+                    >
+                        B. ALUR PENCATATAN &amp; PEMBACAAN LOG SISTEM
+                    </text>
 
-        <!-- Baris 1: Kernel Ring Buffer -->
-        <rect x="34" y="236" width="182" height="54" rx="3" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.2" />
-        <text x="44" y="256" font-size="10.5" font-weight="600" fill="var(--col-yellow)">Kernel &amp; Proses Boot</text>
-        <text x="44" y="274" font-size="9.5" fill="var(--text-muted)">Pesan awal &amp; event kernel</text>
+                    <!-- Baris 1: Kernel Ring Buffer -->
+                    <rect
+                        x="34"
+                        y="236"
+                        width="182"
+                        height="54"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-yellow)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="256"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-yellow)"
+                    >
+                        Kernel &amp; Proses Boot
+                    </text>
+                    <text
+                        x="44"
+                        y="274"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        Pesan awal &amp; event kernel
+                    </text>
 
-        <line x1="216" y1="263" x2="244" y2="263" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3-arr)" />
+                    <line
+                        x1="216"
+                        y1="263"
+                        x2="244"
+                        y2="263"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#d3-arr)"
+                    />
 
-        <rect x="248" y="236" width="206" height="54" rx="3" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1.2" />
-        <text x="258" y="256" font-size="10.5" font-weight="600" fill="var(--text-heading)">Kernel Ring Buffer (RAM)</text>
-        <text x="258" y="274" font-size="9.5" fill="var(--text-muted)">Ukuran tetap; lama tergeser</text>
+                    <rect
+                        x="248"
+                        y="236"
+                        width="206"
+                        height="54"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="258"
+                        y="256"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--text-heading)"
+                    >
+                        Kernel Ring Buffer (RAM)
+                    </text>
+                    <text
+                        x="258"
+                        y="274"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        Ukuran tetap; lama tergeser
+                    </text>
 
-        <line x1="454" y1="263" x2="484" y2="263" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3-arr)" />
+                    <line
+                        x1="454"
+                        y1="263"
+                        x2="484"
+                        y2="263"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#d3-arr)"
+                    />
 
-        <rect x="488" y="236" width="198" height="54" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
-        <text x="498" y="256" font-size="10.5" font-weight="600" fill="var(--col-green)">dmesg | grep boot</text>
-        <text x="498" y="274" font-size="9.5" fill="var(--text-primary)">atau: sudo journalctl -k</text>
+                    <rect
+                        x="488"
+                        y="236"
+                        width="198"
+                        height="54"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="498"
+                        y="256"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        dmesg | grep boot
+                    </text>
+                    <text
+                        x="498"
+                        y="274"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        atau: sudo journalctl -k
+                    </text>
 
-        <!-- Baris 2: Services & Journal -->
-        <rect x="34" y="304" width="182" height="56" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
-        <text x="44" y="323" font-size="10.5" font-weight="600" fill="var(--accent)">systemd &amp; Proses (/proc)</text>
-        <text x="44" y="340" font-size="9.5" fill="var(--text-muted)">Service unit (systemctl)</text>
-        <text x="44" y="353" font-size="9.5" fill="var(--text-muted)">Autentikasi &amp; aplikasi</text>
+                    <!-- Baris 2: Services & Journal -->
+                    <rect
+                        x="34"
+                        y="304"
+                        width="182"
+                        height="56"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="323"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        systemd &amp; Proses (/proc)
+                    </text>
+                    <text
+                        x="44"
+                        y="340"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        Service unit (systemctl)
+                    </text>
+                    <text
+                        x="44"
+                        y="353"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        Autentikasi &amp; aplikasi
+                    </text>
 
-        <line x1="216" y1="332" x2="244" y2="332" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3-arr)" />
+                    <line
+                        x1="216"
+                        y1="332"
+                        x2="244"
+                        y2="332"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#d3-arr)"
+                    />
 
-        <rect x="248" y="304" width="206" height="56" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.2" />
-        <text x="258" y="323" font-size="10.5" font-weight="600" fill="var(--col-purple)">systemd-journald (Biner)</text>
-        <text x="258" y="340" font-size="9.5" fill="var(--text-primary)">&amp; Berkas Teks /var/log/</text>
-        <text x="258" y="353" font-size="9.5" fill="var(--text-muted)">auth.log, syslog, kern.log</text>
+                    <rect
+                        x="248"
+                        y="304"
+                        width="206"
+                        height="56"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="258"
+                        y="323"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-purple)"
+                    >
+                        systemd-journald (Biner)
+                    </text>
+                    <text
+                        x="258"
+                        y="340"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        &amp; Berkas Teks /var/log/
+                    </text>
+                    <text
+                        x="258"
+                        y="353"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        auth.log, syslog, kern.log
+                    </text>
 
-        <line x1="454" y1="332" x2="484" y2="332" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3-arr)" />
+                    <line
+                        x1="454"
+                        y1="332"
+                        x2="484"
+                        y2="332"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#d3-arr)"
+                    />
 
-        <rect x="488" y="304" width="198" height="56" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
-        <text x="498" y="323" font-size="10.5" font-weight="600" fill="var(--col-green)">journalctl -u/-b/-f</text>
-        <text x="498" y="340" font-size="9.5" fill="var(--text-primary)">Kueri unit, boot, live log</text>
-        <text x="498" y="353" font-size="9.5" fill="var(--text-muted)">atau baca /var/log/messages</text>
-      </svg>
-      <figcaption>
-        <strong>Gambar D.3.1.</strong> Pemetaan lokasi direktori program dan konfigurasi Linux (bagian A) serta jalur pengumpulan hingga pemeriksaan catatan log dari kernel dan layanan (bagian B).
-      </figcaption>
-    </figure>
+                    <rect
+                        x="488"
+                        y="304"
+                        width="198"
+                        height="56"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="498"
+                        y="323"
+                        font-size="10.5"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        journalctl -u/-b/-f
+                    </text>
+                    <text
+                        x="498"
+                        y="340"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Kueri unit, boot, live log
+                    </text>
+                    <text
+                        x="498"
+                        y="353"
+                        font-size="9.5"
+                        fill="var(--text-muted)"
+                    >
+                        atau baca /var/log/messages
+                    </text>
+                </svg>
+                <figcaption>
+                    <strong>Gambar D.3.1.</strong> Pemetaan lokasi direktori
+                    program dan konfigurasi Linux (bagian A) serta jalur
+                    pengumpulan hingga pemeriksaan catatan log dari kernel dan
+                    layanan (bagian B).
+                </figcaption>
+            </figure>
 
-    <div class="worked-example">
-      <div class="we-header">Worked Example: Triase Proses, Layanan, dan Log Sistem (Contoh Ilustratif)</div>
+            <div class="worked-example">
+                <div class="we-header">
+                    Worked Example: Triase Proses, Layanan, dan Log Sistem
+                    (Contoh Ilustratif)
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Disertai Alasan)</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Pengguna melaporkan server web merespons lambat dan koneksi SSH terputus. Administrator melakukan pemeriksaan bertahap sebagai berikut:
-        </p>
-        <ol>
-          <li><strong>Periksa tekanan memori:</strong> Jalankan <code>free -h</code>. <em>Alasan:</em> Kolom <code>available</code> yang tipis disertai pemakaian <code>Swap</code> tinggi segera menunjukkan tekanan RAM fisik.</li>
-          <li><strong>Periksa beban CPU dan proses teratas:</strong> Jalankan <code>top</code> lalu tekan <code>M</code> jika ingin mengurutkan berdasarkan memori. <em>Alasan:</em> Baris <code>%Cpu(s)</code> memisahkan beban pengguna (<code>us</code>), sistem (<code>sy</code>), dan waktu luang (<code>id</code>).</li>
-          <li><strong>Periksa status dan log SSH:</strong> Jalankan <code>systemctl status ssh</code> diikuti <code>journalctl -u ssh</code>. <em>Alasan:</em> <code>status</code> menampilkan keadaan aktif dan PID layanan, sedangkan <code>journalctl -u</code> memuat kronologi pesan galat lengkapnya.</li>
-        </ol>
-      </div>
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 1 — Contoh Lengkap (Disertai Alasan)</span
+                    >
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Pengguna
+                        melaporkan server web merespons lambat dan koneksi SSH
+                        terputus. Administrator melakukan pemeriksaan bertahap
+                        sebagai berikut:
+                    </p>
+                    <ol>
+                        <li>
+                            <strong>Periksa tekanan memori:</strong> Jalankan
+                            <code>free -h</code>. <em>Alasan:</em> Kolom
+                            <code>available</code> yang tipis disertai pemakaian
+                            <code>Swap</code> tinggi segera menunjukkan tekanan
+                            RAM fisik.
+                        </li>
+                        <li>
+                            <strong
+                                >Periksa beban CPU dan proses teratas:</strong
+                            >
+                            Jalankan <code>top</code> lalu tekan
+                            <code>M</code> jika ingin mengurutkan berdasarkan
+                            memori. <em>Alasan:</em> Baris
+                            <code>%Cpu(s)</code> memisahkan beban pengguna
+                            (<code>us</code>), sistem (<code>sy</code>), dan
+                            waktu luang (<code>id</code>).
+                        </li>
+                        <li>
+                            <strong>Periksa status dan log SSH:</strong>
+                            Jalankan <code>systemctl status ssh</code> diikuti
+                            <code>journalctl -u ssh</code>. <em>Alasan:</em>
+                            <code>status</code> menampilkan keadaan aktif dan
+                            PID layanan, sedangkan
+                            <code>journalctl -u</code> memuat kronologi pesan
+                            galat lengkapnya.
+                        </li>
+                    </ol>
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded)</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Anda menemukan proses <code>apache2</code> dengan PID <code>444</code> pada keluaran <code>top</code> dan ingin memeriksa perintah pemicunya di <code>/proc</code> serta memantau log baru layanan <code>apache2.service</code> secara langsung.
-        </p>
-        <ol>
-          <li>Baca perintah yang menjalankan proses PID <code>444</code>: <code>cat /proc/[ ... ]/cmdline; echo</code>.</li>
-          <li>Pantau entri log terbaru layanan <code>apache2.service</code> secara berkelanjutan: <code>journalctl -u apache2.service [ ... ]</code>.</li>
-        </ol>
-        <details class="answer-box">
-          <summary>Lihat Kunci &amp; Pembahasan Tahap 2</summary>
-          <div class="answer-content">
-            <ol>
-              <li><code>cat /proc/444/cmdline; echo</code> — setiap proses aktif memiliki subdirektori di <code>/proc/</code> sesuai nomor PID-nya.</li>
-              <li><code>journalctl -u apache2.service -f</code> — opsi <code>-f</code> terus menampilkan entri baru yang masuk ke <em>journal</em>, mirip <code>tail -f</code>.</li>
-            </ol>
-          </div>
-        </details>
-      </div>
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 2 — Lengkapi Langkah Kosong (Faded)</span
+                    >
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Anda
+                        menemukan proses <code>apache2</code> dengan PID
+                        <code>444</code> pada keluaran <code>top</code> dan
+                        ingin memeriksa perintah pemicunya di
+                        <code>/proc</code> serta memantau log baru layanan
+                        <code>apache2.service</code> secara langsung.
+                    </p>
+                    <ol>
+                        <li>
+                            Baca perintah yang menjalankan proses PID
+                            <code>444</code>:
+                            <code>cat /proc/[ ... ]/cmdline; echo</code>.
+                        </li>
+                        <li>
+                            Pantau entri log terbaru layanan
+                            <code>apache2.service</code> secara berkelanjutan:
+                            <code>journalctl -u apache2.service [ ... ]</code>.
+                        </li>
+                    </ol>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci &amp; Pembahasan Tahap 2</summary>
+                        <div class="answer-content">
+                            <ol>
+                                <li>
+                                    <code>cat /proc/444/cmdline; echo</code> —
+                                    setiap proses aktif memiliki subdirektori di
+                                    <code>/proc/</code> sesuai nomor PID-nya.
+                                </li>
+                                <li>
+                                    <code
+                                        >journalctl -u apache2.service -f</code
+                                    >
+                                    — opsi <code>-f</code> terus menampilkan
+                                    entri baru yang masuk ke <em>journal</em>,
+                                    mirip <code>tail -f</code>.
+                                </li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Setelah pemeliharaan, layanan <code>ssh</code> berstatus <em>inactive</em>. Tuliskan urutan perintah untuk: (a) memeriksa pesan kernel dari <em>journal</em> guna memastikan tidak ada galat kernel, (b) menyalakan kembali layanan <code>ssh</code>, dan (c) memverifikasi bahwa layanan kini berstatus <em>active</em>.
-        </p>
-        <details class="answer-box">
-          <summary>Lihat Kunci &amp; Pembahasan Tahap 3</summary>
-          <div class="answer-content">
-            <pre><code class="language-bash">$ sudo journalctl -k
+                <div class="we-stage">
+                    <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Setelah
+                        pemeliharaan, layanan <code>ssh</code> berstatus
+                        <em>inactive</em>. Tuliskan urutan perintah untuk: (a)
+                        memeriksa pesan kernel dari <em>journal</em> guna
+                        memastikan tidak ada galat kernel, (b) menyalakan
+                        kembali layanan <code>ssh</code>, dan (c) memverifikasi
+                        bahwa layanan kini berstatus <em>active</em>.
+                    </p>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci &amp; Pembahasan Tahap 3</summary>
+                        <div class="answer-content">
+                            <pre><code class="language-bash">$ sudo journalctl -k
 $ sudo systemctl start ssh
 $ systemctl status ssh</code></pre>
-            <p>
-              Opsi <code>-k</code> (atau <code>--dmesg</code>) menampilkan pesan kernel dari <em>journal</em>, <code>start</code> menyalakan layanan <code>ssh</code>, dan <code>status</code> mengonfirmasi status aktif beserta PID terbarunya.
-            </p>
-          </div>
-        </details>
-      </div>
-    </div>
+                            <p>
+                                Opsi <code>-k</code> (atau <code>--dmesg</code>)
+                                menampilkan pesan kernel dari <em>journal</em>,
+                                <code>start</code> menyalakan layanan
+                                <code>ssh</code>, dan
+                                <code>status</code> mengonfirmasi status aktif
+                                beserta PID terbarunya.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan</p>
-      <p>
-        Sebagai contoh ilustratif alur triase server, administrator memadukan <code>top</code>, <code>free -h</code>, <code>systemctl status</code>, <code>journalctl -u &lt;unit&gt; -f</code>, dan <code>dmesg</code>. Urutan ini membantu memisahkan gangguan CPU/RAM, layanan terhenti, dan masalah kernel.
-      </p>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">Pengayaan</p>
+                <p>
+                    Sebagai contoh ilustratif alur triase server, administrator
+                    memadukan <code>top</code>, <code>free -h</code>,
+                    <code>systemctl status</code>,
+                    <code>journalctl -u &lt;unit&gt; -f</code>, dan
+                    <code>dmesg</code>. Urutan ini membantu memisahkan gangguan
+                    CPU/RAM, layanan terhenti, dan masalah kernel.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.3.4</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Mengapa Linux menyediakan <em>kernel ring buffer</em> padahal sudah terdapat layanan pencatat log sistem?
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Opsi <code>journalctl</code> manakah yang digunakan untuk (a) melihat catatan proses <em>boot</em> dan (b) menampilkan pesan kernel yang setara dengan <code>dmesg</code>?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Untuk menyimpan pesan yang lahir sangat awal saat proses <em>boot</em> sebelum layanan pencatat log reguler selesai berjalan.</li>
-            <li>(a) Opsi <code>-b</code> atau <code>--boot</code>; (b) Opsi <code>-k</code> atau <code>--dmesg</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.3.4</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Mengapa Linux menyediakan
+                        <em>kernel ring buffer</em> padahal sudah terdapat
+                        layanan pencatat log sistem?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Opsi <code>journalctl</code> manakah yang digunakan
+                        untuk (a) melihat catatan proses <em>boot</em> dan (b)
+                        menampilkan pesan kernel yang setara dengan
+                        <code>dmesg</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Untuk menyimpan pesan yang lahir sangat awal
+                                saat proses <em>boot</em> sebelum layanan
+                                pencatat log reguler selesai berjalan.
+                            </li>
+                            <li>
+                                (a) Opsi <code>-b</code> atau
+                                <code>--boot</code>; (b) Opsi
+                                <code>-k</code> atau <code>--dmesg</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <h2 id="d3-rangkuman">Rangkuman Bab</h2>
-    <div class="summary-box">
-      <ul>
-        <li>Program eksekutabel Linux disimpan pada direktori standar seperti <code>/bin</code>, <code>/sbin</code>, <code>/usr/bin</code>, <code>/usr/sbin</code>, <code>/usr/local/*</code>, dan <code>/opt</code>, serta dapat dilacak dengan perintah <code>type</code>.</li>
-        <li>Berkas konfigurasi tingkat sistem tersimpan di <code>/etc/</code> (dengan pola tanpa ekstensi, <code>rc</code>, <code>.conf</code>, dan direktori <code>.d</code>), sedangkan pengaturan pribadi tersimpan sebagai <em>dotfiles</em> di <code>~</code>.</li>
-        <li>Setiap program yang dijalankan membentuk proses dengan pengenal <code>PID</code> dan induk <code>PPID</code>, yang dapat dipantau secara dinamis melalui <code>top</code> atau statis melalui <code>ps</code>.</li>
-        <li>Perintah <code>free</code> merangkum penggunaan RAM dan <em>swap</em>, sementara <em>virtual filesystem</em> <code>/proc/</code> menyajikan data <em>runtime</em> proses secara langsung di memori.</li>
-        <li>Layanan latar belakang (<em>service units</em>) pada sistem berbasis <code>systemd</code> dikelola dengan <code>systemctl</code> (<code>start</code>, <code>stop</code>, <code>status</code>).</li>
-        <li>Catatan aktivitas sistem tersedia pada berkas teks di <code>/var/log/</code>, <em>kernel ring buffer</em> (<code>dmesg</code>), dan <em>journal</em> biner <code>systemd-journald</code> yang diperiksa melalui <code>journalctl</code>.</li>
-      </ul>
-    </div>
+            <h2 id="d3-rangkuman">Rangkuman Bab</h2>
+            <div class="summary-box">
+                <ul>
+                    <li>
+                        Program eksekutabel Linux disimpan pada direktori
+                        standar seperti <code>/bin</code>, <code>/sbin</code>,
+                        <code>/usr/bin</code>, <code>/usr/sbin</code>,
+                        <code>/usr/local/*</code>, dan <code>/opt</code>, serta
+                        dapat dilacak dengan perintah <code>type</code>.
+                    </li>
+                    <li>
+                        Berkas konfigurasi tingkat sistem tersimpan di
+                        <code>/etc/</code> (dengan pola tanpa ekstensi,
+                        <code>rc</code>, <code>.conf</code>, dan direktori
+                        <code>.d</code>), sedangkan pengaturan pribadi tersimpan
+                        sebagai <em>dotfiles</em> di <code>~</code>.
+                    </li>
+                    <li>
+                        Setiap program yang dijalankan membentuk proses dengan
+                        pengenal <code>PID</code> dan induk <code>PPID</code>,
+                        yang dapat dipantau secara dinamis melalui
+                        <code>top</code> atau statis melalui <code>ps</code>.
+                    </li>
+                    <li>
+                        Perintah <code>free</code> merangkum penggunaan RAM dan
+                        <em>swap</em>, sementara <em>virtual filesystem</em>
+                        <code>/proc/</code> menyajikan data
+                        <em>runtime</em> proses secara langsung di memori.
+                    </li>
+                    <li>
+                        Layanan latar belakang (<em>service units</em>) pada
+                        sistem berbasis <code>systemd</code> dikelola dengan
+                        <code>systemctl</code> (<code>start</code>,
+                        <code>stop</code>, <code>status</code>).
+                    </li>
+                    <li>
+                        Catatan aktivitas sistem tersedia pada berkas teks di
+                        <code>/var/log/</code>,
+                        <em>kernel ring buffer</em> (<code>dmesg</code>), dan
+                        <em>journal</em> biner
+                        <code>systemd-journald</code> yang diperiksa melalui
+                        <code>journalctl</code>.
+                    </li>
+                </ul>
+            </div>
 
-    <h2 id="d3-latihan">Latihan Praktik (LPI)</h2>
+            <h2 id="d3-latihan">Latihan Praktik (LPI)</h2>
 
-    <h3>Latihan Terpandu (Guided Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Gunakan perintah <code>type</code> untuk menemukan lokasi berkas eksekutabel dari program berikut di sistem Anda (jawaban bervariasi antar distribusi):
-          <table>
-            <thead>
-              <tr>
-                <th>Program</th>
-                <th>Path ke Executable</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><code>top</code></td><td>...</td></tr>
-              <tr><td><code>ps</code></td><td>...</td></tr>
-              <tr><td><code>cut</code></td><td>...</td></tr>
-              <tr><td><code>useradd</code></td><td>...</td></tr>
-              <tr><td><code>free</code></td><td>...</td></tr>
-              <tr><td><code>systemctl</code></td><td>...</td></tr>
-            </tbody>
-          </table>
-        </li>
-        <li>
-          Di manakah lokasi berkas-berkas berikut pada sistem Anda—di <code>/etc</code> atau di direktori <em>home</em> (<code>~</code>)?
-          <br />Daftar berkas: <code>.bashrc</code>, <code>bash.bashrc</code>, <code>passwd</code>, <code>.profile</code>, <code>resolv.conf</code>, <code>sysctl.conf</code>.
-        </li>
-        <li>
-          Perhatikan cuplikan keluaran <code>top</code> berikut, lalu jawab tiga pertanyaan di bawahnya:
-          <pre><code class="language-bash">carol@debian:~$ top</code></pre>
-          <pre><code class="language-output">top - 13:39:16 up 31 min,  1 user,  load average: 0.12, 0.15, 0.10
+            <h3>Latihan Terpandu (Guided Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Gunakan perintah <code>type</code> untuk menemukan
+                        lokasi berkas eksekutabel dari program berikut di sistem
+                        Anda (jawaban bervariasi antar distribusi):
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Program</th>
+                                    <th>Path ke Executable</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>top</code></td>
+                                    <td>...</td>
+                                </tr>
+                                <tr>
+                                    <td><code>ps</code></td>
+                                    <td>...</td>
+                                </tr>
+                                <tr>
+                                    <td><code>cut</code></td>
+                                    <td>...</td>
+                                </tr>
+                                <tr>
+                                    <td><code>useradd</code></td>
+                                    <td>...</td>
+                                </tr>
+                                <tr>
+                                    <td><code>free</code></td>
+                                    <td>...</td>
+                                </tr>
+                                <tr>
+                                    <td><code>systemctl</code></td>
+                                    <td>...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </li>
+                    <li>
+                        Di manakah lokasi berkas-berkas berikut pada sistem
+                        Anda—di <code>/etc</code> atau di direktori
+                        <em>home</em> (<code>~</code>)? <br />Daftar berkas:
+                        <code>.bashrc</code>, <code>bash.bashrc</code>,
+                        <code>passwd</code>, <code>.profile</code>,
+                        <code>resolv.conf</code>, <code>sysctl.conf</code>.
+                    </li>
+                    <li>
+                        Perhatikan cuplikan keluaran <code>top</code> berikut,
+                        lalu jawab tiga pertanyaan di bawahnya:
+                        <pre><code class="language-bash">carol@debian:~$ top</code></pre>
+                        <pre><code class="language-output">top - 13:39:16 up 31 min,  1 user,  load average: 0.12, 0.15, 0.10
 Tasks:  73 total,   2 running,  71 sleeping,   0 stopped,   0 zombie
 %Cpu(s):  1.1 us,  0.4 sy,  0.0 ni, 98.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st
 KiB Mem :  1020332 total,   698700 free,   170664 used,   150968 buff/cache
@@ -851,137 +1817,265 @@ KiB Swap:  1046524 total,  1046524 free,        0 used.   710956 avail Mem
     3 root      20   0       0      0      0 S  0.0  0.0   0:00.09 ksoftirqd/0
     4 root      20   0       0      0      0 S  0.0  0.0   0:00.87 kworker/0:0
 (...)</code></pre>
-          <ul>
-            <li>Proses mana saja yang dijalankan oleh pengguna <code>carol</code>?</li>
-            <li>Direktori virtual mana di <code>/proc</code> yang harus dibuka untuk mencari data perintah <code>top</code> tersebut?</li>
-            <li>Proses mana yang dijalankan paling pertama dan bagaimana Anda mengetahuinya?</li>
-          </ul>
-        </li>
-        <li>Perintah apakah yang digunakan untuk memeriksa apakah layanan <code>ssh</code> sedang aktif berjalan?</li>
-      </ol>
-    </div>
+                        <ul>
+                            <li>
+                                Proses mana saja yang dijalankan oleh pengguna
+                                <code>carol</code>?
+                            </li>
+                            <li>
+                                Direktori virtual mana di
+                                <code>/proc</code> yang harus dibuka untuk
+                                mencari data perintah <code>top</code> tersebut?
+                            </li>
+                            <li>
+                                Proses mana yang dijalankan paling pertama dan
+                                bagaimana Anda mengetahuinya?
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        Perintah apakah yang digunakan untuk memeriksa apakah
+                        layanan <code>ssh</code> sedang aktif berjalan?
+                    </li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Contoh lokasi standar pada sistem Linux modern (dapat bervariasi antar distribusi):
-            <table>
-              <thead>
-                <tr>
-                  <th>Program</th>
-                  <th>Path ke Executable</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>top</code></td><td><code>/usr/bin/top</code></td></tr>
-                <tr><td><code>ps</code></td><td><code>/usr/bin/ps</code></td></tr>
-                <tr><td><code>cut</code></td><td><code>/usr/bin/cut</code></td></tr>
-                <tr><td><code>useradd</code></td><td><code>/usr/sbin/useradd</code></td></tr>
-                <tr><td><code>free</code></td><td><code>/usr/bin/free</code></td></tr>
-                <tr><td><code>systemctl</code></td><td><code>/usr/bin/systemctl</code></td></tr>
-              </tbody>
-            </table>
-          </li>
-          <li>
-            Lokasi masing-masing berkas:
-            <table>
-              <thead>
-                <tr>
-                  <th>Berkas</th>
-                  <th><code>/etc</code></th>
-                  <th><code>~</code></th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>.bashrc</code></td><td></td><td><strong>X</strong></td></tr>
-                <tr><td><code>bash.bashrc</code></td><td><strong>X</strong></td><td></td></tr>
-                <tr><td><code>passwd</code></td><td><strong>X</strong></td><td></td></tr>
-                <tr><td><code>.profile</code></td><td></td><td><strong>X</strong></td></tr>
-                <tr><td><code>resolv.conf</code></td><td><strong>X</strong></td><td></td></tr>
-                <tr><td><code>sysctl.conf</code></td><td><strong>X</strong></td><td></td></tr>
-              </tbody>
-            </table>
-          </li>
-          <li>
-            <ul>
-              <li><strong>Proses milik <code>carol</code>:</strong> Hanya satu yang tampak pada potongan keluaran di atas, yaitu <code>top</code>.</li>
-              <li><strong>Direktori di <code>/proc</code>:</strong> <code>/proc/887</code> sesuai nomor <code>PID</code> dari proses <code>top</code>.</li>
-              <li><strong>Proses pertama:</strong> <code>systemd</code>, karena memiliki <strong>PID 1</strong>.</li>
-            </ul>
-          </li>
-          <li>
-            Gunakan perintah berikut:
-            <pre><code class="language-bash">$ systemctl status ssh</code></pre>
-          </li>
-        </ol>
-      </div>
-    </details>
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Contoh lokasi standar pada sistem Linux modern
+                            (dapat bervariasi antar distribusi):
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Program</th>
+                                        <th>Path ke Executable</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>top</code></td>
+                                        <td><code>/usr/bin/top</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>ps</code></td>
+                                        <td><code>/usr/bin/ps</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>cut</code></td>
+                                        <td><code>/usr/bin/cut</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>useradd</code></td>
+                                        <td><code>/usr/sbin/useradd</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>free</code></td>
+                                        <td><code>/usr/bin/free</code></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>systemctl</code></td>
+                                        <td><code>/usr/bin/systemctl</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                        <li>
+                            Lokasi masing-masing berkas:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Berkas</th>
+                                        <th><code>/etc</code></th>
+                                        <th><code>~</code></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>.bashrc</code></td>
+                                        <td></td>
+                                        <td><strong>X</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>bash.bashrc</code></td>
+                                        <td><strong>X</strong></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>passwd</code></td>
+                                        <td><strong>X</strong></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>.profile</code></td>
+                                        <td></td>
+                                        <td><strong>X</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>resolv.conf</code></td>
+                                        <td><strong>X</strong></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>sysctl.conf</code></td>
+                                        <td><strong>X</strong></td>
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                        <li>
+                            <ul>
+                                <li>
+                                    <strong
+                                        >Proses milik
+                                        <code>carol</code>:</strong
+                                    >
+                                    Hanya satu yang tampak pada potongan
+                                    keluaran di atas, yaitu <code>top</code>.
+                                </li>
+                                <li>
+                                    <strong
+                                        >Direktori di
+                                        <code>/proc</code>:</strong
+                                    >
+                                    <code>/proc/887</code> sesuai nomor
+                                    <code>PID</code> dari proses
+                                    <code>top</code>.
+                                </li>
+                                <li>
+                                    <strong>Proses pertama:</strong>
+                                    <code>systemd</code>, karena memiliki
+                                    <strong>PID 1</strong>.
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            Gunakan perintah berikut:
+                            <pre><code class="language-bash">$ systemctl status ssh</code></pre>
+                        </li>
+                    </ol>
+                </div>
+            </details>
 
-    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Seorang administrator mendapati server Linux melambat dan menduga sistem kekurangan memori. Berdasarkan keluaran <code>free -h</code> berikut, jelaskan apakah memori yang tersedia mencukupi dan apakah ruang <em>swap</em> terpakai berat.
-          <pre><code class="language-bash">$ free -h</code></pre>
-          <pre><code class="language-output">              total        used        free      shared  buff/cache   available
+            <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Seorang administrator mendapati server Linux melambat
+                        dan menduga sistem kekurangan memori. Berdasarkan
+                        keluaran <code>free -h</code> berikut, jelaskan apakah
+                        memori yang tersedia mencukupi dan apakah ruang
+                        <em>swap</em> terpakai berat.
+                        <pre><code class="language-bash">$ free -h</code></pre>
+                        <pre><code class="language-output">              total        used        free      shared  buff/cache   available
 Mem:          7.6Gi       6.8Gi       120Mi       180Mi       700Mi       350Mi
 Swap:         2.0Gi       1.4Gi       600Mi</code></pre>
-        </li>
-        <li>
-          Seorang administrator menduga server Linux kelebihan beban karena aplikasi merespons lambat. Analisis keluaran <code>top</code> berikut:
-          <pre><code class="language-bash">$ top</code></pre>
-          <pre><code class="language-output">top - 18:45:12 up 5 days,  3:20,  2 users,  load average: 3.75, 4.10, 4.25
+                    </li>
+                    <li>
+                        Seorang administrator menduga server Linux kelebihan
+                        beban karena aplikasi merespons lambat. Analisis
+                        keluaran <code>top</code> berikut:
+                        <pre><code class="language-bash">$ top</code></pre>
+                        <pre><code class="language-output">top - 18:45:12 up 5 days,  3:20,  2 users,  load average: 3.75, 4.10, 4.25
 Tasks: 215 total,   3 running,  212 sleeping,   0 stopped,   0 zombie
 %Cpu(s): 85.2 us, 10.5 sy,  0.0 ni,  3.1 id,  0.5 wa,  0.0 hi,  0.7 si
 MiB Mem :   7980.0 total,    120.0 free,   6900.0 used,    960.0 buff/cache
 MiB Swap:   2048.0 total,    500.0 free,   1548.0 used</code></pre>
-        </li>
-        <li>
-          Gunakan perintah <code>journalctl</code> untuk memeriksa log layanan sistem seperti <code>ssh</code>. Identifikasi:
-          <ul>
-            <li>Apakah layanan berhasil menyala.</li>
-            <li>Apakah terdapat pesan peringatan atau galat.</li>
-            <li>Tanggal dan waktu dari entri log terbaru.</li>
-          </ul>
-        </li>
-      </ol>
-    </div>
+                    </li>
+                    <li>
+                        Gunakan perintah <code>journalctl</code> untuk memeriksa
+                        log layanan sistem seperti <code>ssh</code>.
+                        Identifikasi:
+                        <ul>
+                            <li>Apakah layanan berhasil menyala.</li>
+                            <li>
+                                Apakah terdapat pesan peringatan atau galat.
+                            </li>
+                            <li>Tanggal dan waktu dari entri log terbaru.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Kolom <code>available</code> menyisakan <code>350Mi</code> memori bagi aplikasi, sementara ruang <em>swap</em> sudah terpakai <code>1.4Gi</code> dari <code>2.0Gi</code>. Kombinasi memori tersedia yang tipis dan pemakaian <em>swap</em> tinggi menandakan RAM fisik berada di bawah tekanan berat. Akibatnya, sistem melambat karena akses ke ruang <em>swap</em> di disk jauh lebih lambat dibanding RAM fisik.
-          </li>
-          <li>
-            Nilai <code>load average</code> (<code>3.75, 4.10, 4.25</code>) tinggi, menandakan banyak proses mengantre giliran CPU. Pada baris <code>%Cpu(s)</code>, proses pengguna memakai <code>85.2%</code> (<code>us</code>), sistem memakai <code>10.5%</code> (<code>sy</code>), dan waktu menganggur tinggal <code>3.1%</code> (<code>id</code>). Dari sisi memori, RAM kosong hanya <code>120.0 MiB</code> sedangkan <em>swap</em> sudah terpakai <code>1548.0 MiB</code>. Gabungan kepadatan CPU dan ketergantungan pada <em>swap</em> membuat server terbebani berat sehingga respons melambat.
-          </li>
-          <li>
-            Jalankan <code>journalctl -u ssh</code> untuk membaca catatan layanan SSH:
-            <pre><code class="language-bash">$ journalctl -u ssh</code></pre>
-            <pre><code class="language-output">May 02 18:20 server systemd[1]: Starting OpenSSH server...
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Kolom <code>available</code> menyisakan
+                            <code>350Mi</code> memori bagi aplikasi, sementara
+                            ruang <em>swap</em> sudah terpakai
+                            <code>1.4Gi</code> dari <code>2.0Gi</code>.
+                            Kombinasi memori tersedia yang tipis dan pemakaian
+                            <em>swap</em> tinggi menandakan RAM fisik berada di
+                            bawah tekanan berat. Akibatnya, sistem melambat
+                            karena akses ke ruang <em>swap</em> di disk jauh
+                            lebih lambat dibanding RAM fisik.
+                        </li>
+                        <li>
+                            Nilai <code>load average</code> (<code
+                                >3.75, 4.10, 4.25</code
+                            >) tinggi, menandakan banyak proses mengantre
+                            giliran CPU. Pada baris <code>%Cpu(s)</code>, proses
+                            pengguna memakai
+                            <code>85.2%</code> (<code>us</code>), sistem memakai
+                            <code>10.5%</code> (<code>sy</code>), dan waktu
+                            menganggur tinggal
+                            <code>3.1%</code> (<code>id</code>). Dari sisi
+                            memori, RAM kosong hanya
+                            <code>120.0 MiB</code> sedangkan <em>swap</em> sudah
+                            terpakai <code>1548.0 MiB</code>. Gabungan kepadatan
+                            CPU dan ketergantungan pada <em>swap</em> membuat
+                            server terbebani berat sehingga respons melambat.
+                        </li>
+                        <li>
+                            Jalankan <code>journalctl -u ssh</code> untuk
+                            membaca catatan layanan SSH:
+                            <pre><code class="language-bash">$ journalctl -u ssh</code></pre>
+                            <pre><code class="language-output">May 02 18:20 server systemd[1]: Starting OpenSSH server...
 May 02 18:20 server sshd[812]: Server listening on 0.0.0.0 port 22.
 May 02 18:20 server sshd[812]: Server listening on :: port 22.
 May 02 18:20 server systemd[1]: Started OpenSSH server.</code></pre>
-            <ul>
-              <li><code>Starting OpenSSH server...</code> menandakan <code>systemd</code> sedang menginisialisasi layanan.</li>
-              <li><code>Server listening on ... port 22</code> memastikan server SSH siap menerima koneksi.</li>
-              <li><code>Started OpenSSH server.</code> mengonfirmasi layanan berhasil menyala normal.</li>
-              <li>Stempel waktu di awal baris (<code>May 02 18:20</code>) menunjukkan tanggal dan jam peristiwa.</li>
-              <li>Jika terjadi kegagalan, log menampilkan pesan galat seperti:
-                <pre><code class="language-output">May 02 18:25 server sshd[900]: error: Bind to port 22 failed</code></pre>
-              </li>
-            </ul>
-          </li>
-        </ol>
-      </div>
-    </details>
-  </main>
+                            <ul>
+                                <li>
+                                    <code>Starting OpenSSH server...</code>
+                                    menandakan <code>systemd</code> sedang
+                                    menginisialisasi layanan.
+                                </li>
+                                <li>
+                                    <code>Server listening on ... port 22</code>
+                                    memastikan server SSH siap menerima koneksi.
+                                </li>
+                                <li>
+                                    <code>Started OpenSSH server.</code>
+                                    mengonfirmasi layanan berhasil menyala
+                                    normal.
+                                </li>
+                                <li>
+                                    Stempel waktu di awal baris (<code
+                                        >May 02 18:20</code
+                                    >) menunjukkan tanggal dan jam peristiwa.
+                                </li>
+                                <li>
+                                    Jika terjadi kegagalan, log menampilkan
+                                    pesan galat seperti:
+                                    <pre><code class="language-output">May 02 18:25 server sshd[900]: error: Bind to port 22 failed</code></pre>
+                                </li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </details>
+        </main>
 
-  <script src="assets/js/course-data.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>

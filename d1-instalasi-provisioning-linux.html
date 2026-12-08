@@ -1,756 +1,1772 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D.1. Instalasi &amp; Provisioning Linux — Fase 01: Linux Essentials</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-<body data-page="d1">
-  <main class="book-content">
-    <div class="chapter-meta">
-      <span class="meta-pill">Topic 014</span>
-      <span class="meta-pill neutral">Objective 014.1</span>
-      <span class="meta-pill neutral">Weight: 1</span>
-    </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            D.1. Instalasi &amp; Provisioning Linux — Fase 01: Linux Essentials
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="d1">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Topic 014</span>
+                <span class="meta-pill neutral">Objective 014.1</span>
+                <span class="meta-pill neutral">Weight: 1</span>
+            </div>
 
-    <h1>D.1. Instalasi &amp; Provisioning Linux</h1>
+            <h1>D.1. Instalasi &amp; Provisioning Linux</h1>
 
-    <p>
-      Setiap penyediaan komputer di rumah, perusahaan, atau komputasi awan (<em>cloud</em>) selalu dimulai dengan pemilihan sistem operasi. Keputusan yang tepat bergantung pada pemahaman karakteristik sistem operasi serta metode pemasangannya.
-    </p>
+            <p>
+                Setiap penyediaan komputer di rumah, perusahaan, atau komputasi
+                awan (<em>cloud</em>) selalu dimulai dengan pemilihan sistem
+                operasi. Keputusan yang tepat bergantung pada pemahaman
+                karakteristik sistem operasi serta metode pemasangannya.
+            </p>
 
-    <p>
-      Bab ini membimbing Anda membandingkan Windows, macOS, dan Linux secara objektif. Anda juga akan mempelajari cara memilih distribusi Linux, menyiapkan media pemasangan, serta menjalankan Linux pada <em>cloud instance</em>.
-    </p>
+            <p>
+                Bab ini membimbing Anda membandingkan Windows, macOS, dan Linux
+                secara objektif. Anda juga akan mempelajari cara memilih
+                distribusi Linux, menyiapkan media pemasangan, serta menjalankan
+                Linux pada <em>cloud instance</em>.
+            </p>
 
-    <div class="objectives-box">
-      <h3>Tujuan Pembelajaran (LPI Objective 014.1)</h3>
-      <ul>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Membandingkan Windows, macOS, dan Linux berdasarkan lisensi, dukungan perangkat keras, manajemen paket, keamanan, dan virtualisasi.
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Memilih kategori distribusi Linux sesuai kebutuhan penggunaan serta memeriksa identitas kernel dan distribusi dari baris perintah.
-        </li>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Membedakan metode penyediaan (<em>provisioning</em>) Linux melalui berkas ISO, <em>operating system image</em>, <em>dual boot</em>, dan <em>Windows Subsystem for Linux</em> (WSL).
-        </li>
-        <li>
-          <span class="bloom-badge c4">C4 Menganalisis</span>
-          Mengevaluasi keunggulan, antarmuka pengelolaan, serta praktik keamanan saat menjalankan Linux pada <em>cloud instance</em>.
-        </li>
-      </ul>
-    </div>
+            <div class="objectives-box">
+                <h3>Tujuan Pembelajaran (LPI Objective 014.1)</h3>
+                <ul>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Membandingkan Windows, macOS, dan Linux berdasarkan
+                        lisensi, dukungan perangkat keras, manajemen paket,
+                        keamanan, dan virtualisasi.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Memilih kategori distribusi Linux sesuai kebutuhan
+                        penggunaan serta memeriksa identitas kernel dan
+                        distribusi dari baris perintah.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Membedakan metode penyediaan (<em>provisioning</em>)
+                        Linux melalui berkas ISO,
+                        <em>operating system image</em>, <em>dual boot</em>, dan
+                        <em>Windows Subsystem for Linux</em> (WSL).
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Mengevaluasi keunggulan, antarmuka pengelolaan, serta
+                        praktik keamanan saat menjalankan Linux pada
+                        <em>cloud instance</em>.
+                    </li>
+                </ul>
+            </div>
 
-    <div class="chapter-map">
-      <p class="chapter-map-title">Peta Alur Bab</p>
-      <ol>
-        <li><a href="#d1-1">Mengapa Windows, macOS, dan Linux Berbeda dalam Lisensi, Perangkat Keras, dan Paket</a></li>
-        <li><a href="#d1-2">Bagaimana Memilih Distribusi Linux Berdasarkan Kebutuhan Stabilitas dan Pembaruan</a></li>
-        <li><a href="#d1-3">Cara Memasang dan Menjalankan Linux: ISO, OS Image, Dual Boot, dan WSL</a></li>
-        <li><a href="#d1-4">Mengapa Cloud Instance Mempercepat Penyediaan Server Linux</a></li>
-        <li><a href="#d1-rangkuman">Rangkuman Bab</a></li>
-        <li><a href="#d1-latihan">Latihan Praktik (LPI)</a></li>
-      </ol>
-    </div>
+            <div class="chapter-map">
+                <p class="chapter-map-title">Peta Alur Bab</p>
+                <ol>
+                    <li>
+                        <a href="#d1-1"
+                            >Mengapa Windows, macOS, dan Linux Berbeda dalam
+                            Lisensi, Perangkat Keras, dan Paket</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d1-2"
+                            >Bagaimana Memilih Distribusi Linux Berdasarkan
+                            Kebutuhan Stabilitas dan Pembaruan</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d1-3"
+                            >Cara Memasang dan Menjalankan Linux: ISO, OS Image,
+                            Dual Boot, dan WSL</a
+                        >
+                    </li>
+                    <li>
+                        <a href="#d1-4"
+                            >Mengapa Cloud Instance Mempercepat Penyediaan
+                            Server Linux</a
+                        >
+                    </li>
+                    <li><a href="#d1-rangkuman">Rangkuman Bab</a></li>
+                    <li><a href="#d1-latihan">Latihan Praktik (LPI)</a></li>
+                </ol>
+            </div>
 
-    <h2 id="d1-1">D.1.1. Mengapa Windows, macOS, dan Linux Berbeda dalam Lisensi, Perangkat Keras, dan Paket</h2>
+            <h2 id="d1-1">
+                D.1.1. Mengapa Windows, macOS, dan Linux Berbeda dalam Lisensi,
+                Perangkat Keras, dan Paket
+            </h2>
 
-    <p>
-      Saat melihat layar komputer modern, Windows, macOS, dan Linux tampak menawarkan fitur dasar yang serupa. Ketiganya menyediakan antarmuka grafis, eksekusi banyak tugas secara bersamaan (<em>multitasking</em>), konektivitas jaringan, dan dukungan aplikasi modern.
-    </p>
+            <p>
+                Saat melihat layar komputer modern, Windows, macOS, dan Linux
+                tampak menawarkan fitur dasar yang serupa. Ketiganya menyediakan
+                antarmuka grafis, eksekusi banyak tugas secara bersamaan
+                (<em>multitasking</em>), konektivitas jaringan, dan dukungan
+                aplikasi modern.
+            </p>
 
-    <p>
-      Di balik kemiripan visual tersebut, ketiga sistem operasi menerapkan filosofi desain dan pendekatan administrasi yang berbeda. Perbedaan ini mencakup cara pengembangan kode, cakupan perangkat keras, pembaruan perangkat lunak, model keamanan, hingga dukungan virtualisasi.
-    </p>
+            <p>
+                Di balik kemiripan visual tersebut, ketiga sistem operasi
+                menerapkan filosofi desain dan pendekatan administrasi yang
+                berbeda. Perbedaan ini mencakup cara pengembangan kode, cakupan
+                perangkat keras, pembaruan perangkat lunak, model keamanan,
+                hingga dukungan virtualisasi.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Aspek</th>
-          <th>Windows</th>
-          <th>macOS</th>
-          <th>Linux</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Lisensi &amp; Pengembang</strong></td>
-          <td>Perangkat lunak berpemilik (<em>proprietary</em>) milik Microsoft; kode sumber tertutup dan berlisensi komersial atau OEM.</td>
-          <td>Perangkat lunak berpemilik milik Apple; berbasis <em>Darwin</em> (turunan BSD dan NeXTSTEP).</td>
-          <td>Perangkat lunak bebas dan terbuka (<em>free and open source software</em>); dikembangkan kolaboratif lintas komunitas global.</td>
-        </tr>
-        <tr>
-          <td><strong>Dukungan Perangkat Keras</strong></td>
-          <td>Luas untuk beragam produsen PC, laptop, dan <em>workstation</em>.</td>
-          <td>Eksklusif bagi perangkat Apple seperti MacBook, iMac, dan Mac Mini.</td>
-          <td>Luas lintas arsitektur CPU (<code>x86</code>, <code>x86_64</code>, <code>ARM</code>, <code>ARM64</code>, dan lainnya).</td>
-        </tr>
-        <tr>
-          <td><strong>Instalasi Perangkat Lunak</strong></td>
-          <td>Berkas pemasang <code>.exe</code> dan <code>.msi</code> dari situs vendor, media, atau toko aplikasi; pembaruan sering terpisah.</td>
-          <td>Citra disk <code>.dmg</code>, paket <code>.pkg</code> (diseret ke folder <code>Applications</code>), atau App Store.</td>
-          <td>Manajer paket terpusat (<code>apt</code>, <code>dnf</code>, <code>zypper</code>, <code>apk</code>) dari repositori resmi.</td>
-        </tr>
-        <tr>
-          <td><strong>Model Keamanan</strong></td>
-          <td>Arsitektur izin tersendiri; secara historis lebih sering menjadi sasaran <em>malware</em> pada desktop.</td>
-          <td>Model izin mirip Unix berbasis pengguna, grup, dan hak akses berkas.</td>
-          <td>Model izin mirip Unix yang memisahkan hak administratif dari aktivitas pengguna biasa.</td>
-        </tr>
-        <tr>
-          <td><strong>Virtualisasi &amp; Container</strong></td>
-          <td>Hyper-V untuk menjalankan mesin virtual Windows dan Linux.</td>
-          <td>Kerangka virtualisasi Apple dan aplikasi pihak ketiga.</td>
-          <td>KVM bawaan untuk mesin virtual; fondasi <em>container</em> (Docker, Podman) via <em>namespaces</em> dan <em>cgroups</em>.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspek</th>
+                        <th>Windows</th>
+                        <th>macOS</th>
+                        <th>Linux</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Lisensi &amp; Pengembang</strong></td>
+                        <td>
+                            Perangkat lunak berpemilik (<em>proprietary</em>)
+                            milik Microsoft; kode sumber tertutup dan berlisensi
+                            komersial atau OEM.
+                        </td>
+                        <td>
+                            Perangkat lunak berpemilik milik Apple; berbasis
+                            <em>Darwin</em> (turunan BSD dan NeXTSTEP).
+                        </td>
+                        <td>
+                            Perangkat lunak bebas dan terbuka (<em
+                                >free and open source software</em
+                            >); dikembangkan kolaboratif lintas komunitas
+                            global.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dukungan Perangkat Keras</strong></td>
+                        <td>
+                            Luas untuk beragam produsen PC, laptop, dan
+                            <em>workstation</em>.
+                        </td>
+                        <td>
+                            Eksklusif bagi perangkat Apple seperti MacBook,
+                            iMac, dan Mac Mini.
+                        </td>
+                        <td>
+                            Luas lintas arsitektur CPU (<code>x86</code>,
+                            <code>x86_64</code>, <code>ARM</code>,
+                            <code>ARM64</code>, dan lainnya).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Instalasi Perangkat Lunak</strong></td>
+                        <td>
+                            Berkas pemasang <code>.exe</code> dan
+                            <code>.msi</code> dari situs vendor, media, atau
+                            toko aplikasi; pembaruan sering terpisah.
+                        </td>
+                        <td>
+                            Citra disk <code>.dmg</code>, paket
+                            <code>.pkg</code> (diseret ke folder
+                            <code>Applications</code>), atau App Store.
+                        </td>
+                        <td>
+                            Manajer paket terpusat (<code>apt</code>,
+                            <code>dnf</code>, <code>zypper</code>,
+                            <code>apk</code>) dari repositori resmi.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Model Keamanan</strong></td>
+                        <td>
+                            Arsitektur izin tersendiri; secara historis lebih
+                            sering menjadi sasaran <em>malware</em> pada
+                            desktop.
+                        </td>
+                        <td>
+                            Model izin mirip Unix berbasis pengguna, grup, dan
+                            hak akses berkas.
+                        </td>
+                        <td>
+                            Model izin mirip Unix yang memisahkan hak
+                            administratif dari aktivitas pengguna biasa.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Virtualisasi &amp; Container</strong></td>
+                        <td>
+                            Hyper-V untuk menjalankan mesin virtual Windows dan
+                            Linux.
+                        </td>
+                        <td>
+                            Kerangka virtualisasi Apple dan aplikasi pihak
+                            ketiga.
+                        </td>
+                        <td>
+                            KVM bawaan untuk mesin virtual; fondasi
+                            <em>container</em> (Docker, Podman) via
+                            <em>namespaces</em> dan <em>cgroups</em>.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <h3>Model Lisensi dan Pengembangan</h3>
+            <h3>Model Lisensi dan Pengembangan</h3>
 
-    <p>
-      Cara sistem operasi dikembangkan menentukan siapa yang mengendalikan kode sumber serta bagaimana sistem itu diedarkan. Sistem berpemilik dikendalikan oleh satu perusahaan, sedangkan sistem sumber terbuka dibangun secara kolaboratif oleh komunitas dan organisasi.
-    </p>
+            <p>
+                Cara sistem operasi dikembangkan menentukan siapa yang
+                mengendalikan kode sumber serta bagaimana sistem itu diedarkan.
+                Sistem berpemilik dikendalikan oleh satu perusahaan, sedangkan
+                sistem sumber terbuka dibangun secara kolaboratif oleh komunitas
+                dan organisasi.
+            </p>
 
-    <p>
-      <strong>Windows</strong> merupakan perangkat lunak berpemilik dari Microsoft yang pertama kali dirilis pada 1985. Kode sumbernya tertutup dan didistribusikan melalui lisensi komersial. Pada komputer pribadi, produsen perangkat keras lazim memasang Windows sejak awal lewat lisensi <strong>OEM</strong> (<em>Original Equipment Manufacturer</em>).
-    </p>
+            <p>
+                <strong>Windows</strong> merupakan perangkat lunak berpemilik
+                dari Microsoft yang pertama kali dirilis pada 1985. Kode
+                sumbernya tertutup dan didistribusikan melalui lisensi
+                komersial. Pada komputer pribadi, produsen perangkat keras lazim
+                memasang Windows sejak awal lewat lisensi
+                <strong>OEM</strong> (<em>Original Equipment Manufacturer</em>).
+            </p>
 
-    <p>
-      <strong>macOS</strong> juga berstatus berpemilik dan dikembangkan secara tertutup oleh Apple. Sistem ini bertumpu pada <strong>Darwin</strong>, yakni sistem operasi mirip Unix turunan BSD serta komponen NeXTSTEP yang diakuisisi Apple pada 1990-an. Apple merancang macOS khusus untuk perangkat keras buatannya sehingga ekosistem perangkat dan sistem operasinya terintegrasi erat.
-    </p>
+            <p>
+                <strong>macOS</strong> juga berstatus berpemilik dan
+                dikembangkan secara tertutup oleh Apple. Sistem ini bertumpu
+                pada <strong>Darwin</strong>, yakni sistem operasi mirip Unix
+                turunan BSD serta komponen NeXTSTEP yang diakuisisi Apple pada
+                1990-an. Apple merancang macOS khusus untuk perangkat keras
+                buatannya sehingga ekosistem perangkat dan sistem operasinya
+                terintegrasi erat.
+            </p>
 
-    <p>
-      <strong>Linux</strong> berbeda karena berstatus perangkat lunak bebas dan sumber terbuka (<em>free and open source software</em>). Linus Torvalds merilis kernel Linux pertama kali pada 1991, lalu pengembang global memperluasnya secara kolaboratif. Setiap pengguna berhak memakai, mempelajari, memodifikasi, dan mendistribusikan ulang kode sumbernya.
-    </p>
+            <p>
+                <strong>Linux</strong> berbeda karena berstatus perangkat lunak
+                bebas dan sumber terbuka (<em>free and open source software</em
+                >). Linus Torvalds merilis kernel Linux pertama kali pada 1991,
+                lalu pengembang global memperluasnya secara kolaboratif. Setiap
+                pengguna berhak memakai, mempelajari, memodifikasi, dan
+                mendistribusikan ulang kode sumbernya.
+            </p>
 
-    <h3>Fleksibilitas Sistem dan Dukungan Perangkat Keras</h3>
+            <h3>Fleksibilitas Sistem dan Dukungan Perangkat Keras</h3>
 
-    <p>
-      Perbedaan kendali perangkat keras memengaruhi seberapa luas sistem operasi dapat dipasang. Microsoft merancang Windows agar kompatibel dengan beragam perangkat konsumen dari banyak vendor tanpa konfigurasi manual yang rumit. Sebaliknya, Apple mengoptimalkan macOS khusus pada lini produknya sehingga performa, <em>driver</em>, dan manajemen dayanya tetap konsisten.
-    </p>
+            <p>
+                Perbedaan kendali perangkat keras memengaruhi seberapa luas
+                sistem operasi dapat dipasang. Microsoft merancang Windows agar
+                kompatibel dengan beragam perangkat konsumen dari banyak vendor
+                tanpa konfigurasi manual yang rumit. Sebaliknya, Apple
+                mengoptimalkan macOS khusus pada lini produknya sehingga
+                performa, <em>driver</em>, dan manajemen dayanya tetap
+                konsisten.
+            </p>
 
-    <p>
-      Linux unggul dalam keluwesan karena mendukung banyak arsitektur prosesor dan menerapkan desain modular. Administrator dapat memasang sistem minimal yang hanya memuat alat baris perintah (<em>command-line</em>), atau merakit lingkungan desktop penuh dengan aplikasi grafis. Sifat modular ini membuat Linux cocok untuk kebutuhan sederhana hingga infrastruktur berskala besar.
-    </p>
+            <p>
+                Linux unggul dalam keluwesan karena mendukung banyak arsitektur
+                prosesor dan menerapkan desain modular. Administrator dapat
+                memasang sistem minimal yang hanya memuat alat baris perintah
+                (<em>command-line</em>), atau merakit lingkungan desktop penuh
+                dengan aplikasi grafis. Sifat modular ini membuat Linux cocok
+                untuk kebutuhan sederhana hingga infrastruktur berskala besar.
+            </p>
 
-    <h3>Instalasi Perangkat Lunak dan Manajemen Paket</h3>
+            <h3>Instalasi Perangkat Lunak dan Manajemen Paket</h3>
 
-    <p>
-      Pembaruan puluhan aplikasi secara terpisah sering merepotkan pengguna dan rawan menyisakan celah keamanan. Pada Windows, pengguna umumnya mengunduh berkas pemasang <code>.exe</code> atau <code>.msi</code> satu per satu dari situs vendor. Banyak aplikasi Windows menjalankan mekanisme pembaruan masing-masing sehingga perawatan perangkat lunak berjalan terpisah.
-    </p>
+            <p>
+                Pembaruan puluhan aplikasi secara terpisah sering merepotkan
+                pengguna dan rawan menyisakan celah keamanan. Pada Windows,
+                pengguna umumnya mengunduh berkas pemasang
+                <code>.exe</code> atau <code>.msi</code> satu per satu dari
+                situs vendor. Banyak aplikasi Windows menjalankan mekanisme
+                pembaruan masing-masing sehingga perawatan perangkat lunak
+                berjalan terpisah.
+            </p>
 
-    <p>
-      macOS membagikan aplikasi melalui berkas citra disk <code>.dmg</code>, paket <code>.pkg</code>, atau App Store terpusat. Pengguna grafis sering memasang aplikasi cukup dengan menyeret berkas aplikasi ke dalam direktori <code>Applications</code>.
-    </p>
+            <p>
+                macOS membagikan aplikasi melalui berkas citra disk
+                <code>.dmg</code>, paket <code>.pkg</code>, atau App Store
+                terpusat. Pengguna grafis sering memasang aplikasi cukup dengan
+                menyeret berkas aplikasi ke dalam direktori
+                <code>Applications</code>.
+            </p>
 
-    <p>
-      Distribusi Linux menyelesaikan masalah pembaruan terpisah melalui <strong>sistem manajemen paket terpusat</strong> (<em>centralized package management</em>). Alat seperti <code>apt</code>, <code>dnf</code>, <code>zypper</code>, dan <code>apk</code> mengunduh, memasang, memperbarui, serta menghapus paket beserta dependensinya dari repositori resmi. Pendekatan ini menjaga konsistensi sekaligus meningkatkan keamanan karena repositori tepercaya memverifikasi setiap paket.
-    </p>
+            <p>
+                Distribusi Linux menyelesaikan masalah pembaruan terpisah
+                melalui <strong>sistem manajemen paket terpusat</strong> (<em
+                    >centralized package management</em
+                >). Alat seperti <code>apt</code>, <code>dnf</code>,
+                <code>zypper</code>, dan <code>apk</code> mengunduh, memasang,
+                memperbarui, serta menghapus paket beserta dependensinya dari
+                repositori resmi. Pendekatan ini menjaga konsistensi sekaligus
+                meningkatkan keamanan karena repositori tepercaya memverifikasi
+                setiap paket.
+            </p>
 
-    <h3>Keamanan, Stabilitas, Virtualisasi, dan Container</h3>
+            <h3>Keamanan, Stabilitas, Virtualisasi, dan Container</h3>
 
-    <p>
-      Keamanan dan kestabilan menentukan kelayakan sistem operasi di lingkungan multi-pengguna maupun jaringan. Linux dan macOS sama-sama menerapkan model izin mirip Unix berbasis pengguna (<em>user</em>), grup (<em>group</em>), dan hak akses berkas. Pemisahan hak administratif dari akun pengguna biasa menekan risiko perubahan sistem yang tidak disengaja maupun akses tidak sah.
-    </p>
+            <p>
+                Keamanan dan kestabilan menentukan kelayakan sistem operasi di
+                lingkungan multi-pengguna maupun jaringan. Linux dan macOS
+                sama-sama menerapkan model izin mirip Unix berbasis pengguna
+                (<em>user</em>), grup (<em>group</em>), dan hak akses berkas.
+                Pemisahan hak administratif dari akun pengguna biasa menekan
+                risiko perubahan sistem yang tidak disengaja maupun akses tidak
+                sah.
+            </p>
 
-    <p>
-      Windows modern turut menyediakan fitur keamanan yang kuat dengan arsitektur izin berbeda. Meskipun demikian, pangsa desktopnya yang luas membuat Windows secara historis lebih sering menjadi sasaran perangkat perusak (<em>malware</em>). Di sisi lain, administrator server mengandalkan Linux karena sistem ini stabil beroperasi dalam waktu panjang tanpa gangguan.
-    </p>
+            <p>
+                Windows modern turut menyediakan fitur keamanan yang kuat dengan
+                arsitektur izin berbeda. Meskipun demikian, pangsa desktopnya
+                yang luas membuat Windows secara historis lebih sering menjadi
+                sasaran perangkat perusak (<em>malware</em>). Di sisi lain,
+                administrator server mengandalkan Linux karena sistem ini stabil
+                beroperasi dalam waktu panjang tanpa gangguan.
+            </p>
 
-    <p>
-      Ketiga sistem operasi juga mendukung <strong>virtualisasi</strong>, yaitu teknologi yang menjalankan beberapa sistem terisolasi di atas satu perangkat keras fisik. Windows menyediakan <strong>Hyper-V</strong>, macOS menyediakan kerangka virtualisasi Apple, sedangkan Linux menyediakan <strong>KVM</strong> secara bawaan. Selain mesin virtual, Linux menjadi fondasi <em>container</em> seperti <strong>Docker</strong> dan <strong>Podman</strong> melalui fitur kernel <em>namespaces</em> dan <em>control groups</em> (<em>cgroups</em>).
-    </p>
+            <p>
+                Ketiga sistem operasi juga mendukung
+                <strong>virtualisasi</strong>, yaitu teknologi yang menjalankan
+                beberapa sistem terisolasi di atas satu perangkat keras fisik.
+                Windows menyediakan <strong>Hyper-V</strong>, macOS menyediakan
+                kerangka virtualisasi Apple, sedangkan Linux menyediakan
+                <strong>KVM</strong> secara bawaan. Selain mesin virtual, Linux
+                menjadi fondasi <em>container</em> seperti
+                <strong>Docker</strong> dan <strong>Podman</strong> melalui
+                fitur kernel <em>namespaces</em> dan
+                <em>control groups</em> (<em>cgroups</em>).
+            </p>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan</p>
-      <p>
-        Selain arsitektur populer <code>x86</code>, <code>x86_64</code>, <code>ARM</code>, dan <code>ARM64</code>, kernel Linux juga mendukung <code>PowerPC</code>, <code>IBM Z</code>, dan <code>RISC-V</code>. Cakupan luas ini memungkinkan Linux berjalan di <em>router</em>, sistem tertanam (<em>embedded systems</em>), ponsel pintar, server perusahaan, infrastruktur <em>cloud</em>, hingga superkomputer dengan kontribusi aktif berbagai perusahaan teknologi besar.
-      </p>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">Pengayaan</p>
+                <p>
+                    Selain arsitektur populer <code>x86</code>,
+                    <code>x86_64</code>, <code>ARM</code>, dan
+                    <code>ARM64</code>, kernel Linux juga mendukung
+                    <code>PowerPC</code>, <code>IBM Z</code>, dan
+                    <code>RISC-V</code>. Cakupan luas ini memungkinkan Linux
+                    berjalan di <em>router</em>, sistem tertanam (<em
+                        >embedded systems</em
+                    >), ponsel pintar, server perusahaan, infrastruktur
+                    <em>cloud</em>, hingga superkomputer dengan kontribusi aktif
+                    berbagai perusahaan teknologi besar.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.1.1</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c1">C1 Mengingat</span>
-          Sistem operasi dasar apakah yang menjadi fondasi macOS buatan Apple?
-        </li>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Jelaskan perbedaan mekanisme pemasangan dan pembaruan aplikasi antara Windows tradisional dan distribusi Linux.
-        </li>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Dua fitur kernel Linux apakah yang memungkinkan <em>container</em> seperti Docker dan Podman mengisolasi aplikasi sambil berbagi satu kernel?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><strong>Darwin</strong>, yakni sistem operasi mirip Unix yang berasal dari BSD dan komponen NeXTSTEP.</li>
-            <li>Windows tradisional memakai berkas <code>.exe</code> atau <code>.msi</code> dari vendor dengan pembaruan terpisah per program. Linux memakai manajer paket terpusat (seperti <code>apt</code> atau <code>dnf</code>) dari repositori resmi untuk memasang dan memperbarui sistem beserta dependensinya sekaligus.</li>
-            <li><strong>Namespaces</strong> dan <strong>control groups</strong> (<em>cgroups</em>).</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.1.1</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c1">C1 Mengingat</span>
+                        Sistem operasi dasar apakah yang menjadi fondasi macOS
+                        buatan Apple?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Jelaskan perbedaan mekanisme pemasangan dan pembaruan
+                        aplikasi antara Windows tradisional dan distribusi
+                        Linux.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Dua fitur kernel Linux apakah yang memungkinkan
+                        <em>container</em> seperti Docker dan Podman mengisolasi
+                        aplikasi sambil berbagi satu kernel?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <strong>Darwin</strong>, yakni sistem operasi
+                                mirip Unix yang berasal dari BSD dan komponen
+                                NeXTSTEP.
+                            </li>
+                            <li>
+                                Windows tradisional memakai berkas
+                                <code>.exe</code> atau <code>.msi</code> dari
+                                vendor dengan pembaruan terpisah per program.
+                                Linux memakai manajer paket terpusat (seperti
+                                <code>apt</code> atau <code>dnf</code>) dari
+                                repositori resmi untuk memasang dan memperbarui
+                                sistem beserta dependensinya sekaligus.
+                            </li>
+                            <li>
+                                <strong>Namespaces</strong> dan
+                                <strong>control groups</strong>
+                                (<em>cgroups</em>).
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah memahami keunggulan arsitektur dan fleksibilitas Linux dibandingkan Windows dan macOS, kini kita perlu mengetahui bagaimana ekosistem Linux dikemas ke dalam berbagai distribusi yang berbeda.
-    </p>
+            <p class="transition-note">
+                Setelah memahami keunggulan arsitektur dan fleksibilitas Linux
+                dibandingkan Windows dan macOS, kini kita perlu mengetahui
+                bagaimana ekosistem Linux dikemas ke dalam berbagai distribusi
+                yang berbeda.
+            </p>
 
-    <h2 id="d1-2">D.1.2. Bagaimana Memilih Distribusi Linux Berdasarkan Kebutuhan Stabilitas dan Pembaruan</h2>
+            <h2 id="d1-2">
+                D.1.2. Bagaimana Memilih Distribusi Linux Berdasarkan Kebutuhan
+                Stabilitas dan Pembaruan
+            </h2>
 
-    <p>
-      Banyak pemula terkejut saat menemukan ratusan nama sistem Linux seperti Ubuntu, Fedora, Debian, atau Arch Linux. Keberagaman ini muncul karena Linux tidak diedarkan sebagai satu produk tunggal oleh satu perusahaan.
-    </p>
+            <p>
+                Banyak pemula terkejut saat menemukan ratusan nama sistem Linux
+                seperti Ubuntu, Fedora, Debian, atau Arch Linux. Keberagaman ini
+                muncul karena Linux tidak diedarkan sebagai satu produk tunggal
+                oleh satu perusahaan.
+            </p>
 
-    <p>
-      Secara formal, sebuah <strong>distribusi Linux</strong> (<em>distribution</em>) adalah sistem operasi utuh yang memadukan kernel Linux dengan utilitas sistem, pustaka, antarmuka desktop, dan aplikasi. Pengelola distribusi menguji, memaketkan, serta memelihara seluruh komponen tersebut agar berjalan selaras. Keragaman ini memberi keleluasaan memilih sistem sesuai kebutuhan, tetapi juga menciptakan variasi dalam dokumentasi, konfigurasi, dan manajer paket.
-    </p>
+            <p>
+                Secara formal, sebuah
+                <strong>distribusi Linux</strong> (<em>distribution</em>) adalah
+                sistem operasi utuh yang memadukan kernel Linux dengan utilitas
+                sistem, pustaka, antarmuka desktop, dan aplikasi. Pengelola
+                distribusi menguji, memaketkan, serta memelihara seluruh
+                komponen tersebut agar berjalan selaras. Keragaman ini memberi
+                keleluasaan memilih sistem sesuai kebutuhan, tetapi juga
+                menciptakan variasi dalam dokumentasi, konfigurasi, dan manajer
+                paket.
+            </p>
 
-    <div class="analogy-box">
-      <p class="analogy-title">Analogi: Mesin Mobil dan Kendaraan Utuh</p>
-      <p>
-        Bayangkan <strong>kernel Linux</strong> sebagai mesin penggerak utama mobil. Mesin saja tidak dapat langsung dikendarai tanpa rangka, kemudi, rem, dan dasbor. Sebuah <strong>distribusi Linux</strong> ibarat mobil utuh yang merakit mesin tersebut bersama kelengkapan khusus—misalnya truk angkut untuk server perusahaan atau mobil kota yang praktis untuk desktop harian.
-      </p>
-      <p class="analogy-limit">
-        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku pada salinan dan pembaruan komponen. Satu kernel perangkat lunak dapat disalin bebas oleh banyak komunitas dan diperbarui lewat repositori tanpa mengganti bagian fisik.
-      </p>
-    </div>
+            <div class="analogy-box">
+                <p class="analogy-title">
+                    Analogi: Mesin Mobil dan Kendaraan Utuh
+                </p>
+                <p>
+                    Bayangkan <strong>kernel Linux</strong> sebagai mesin
+                    penggerak utama mobil. Mesin saja tidak dapat langsung
+                    dikendarai tanpa rangka, kemudi, rem, dan dasbor. Sebuah
+                    <strong>distribusi Linux</strong> ibarat mobil utuh yang
+                    merakit mesin tersebut bersama kelengkapan khusus—misalnya
+                    truk angkut untuk server perusahaan atau mobil kota yang
+                    praktis untuk desktop harian.
+                </p>
+                <p class="analogy-limit">
+                    <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku
+                    pada salinan dan pembaruan komponen. Satu kernel perangkat
+                    lunak dapat disalin bebas oleh banyak komunitas dan
+                    diperbarui lewat repositori tanpa mengganti bagian fisik.
+                </p>
+            </div>
 
-    <p>
-      Meskipun memakai kernel yang sama, antar-distribusi umumnya berbeda dalam lima elemen utama berikut:
-    </p>
+            <p>
+                Meskipun memakai kernel yang sama, antar-distribusi umumnya
+                berbeda dalam lima elemen utama berikut:
+            </p>
 
-    <ul>
-      <li>Manajer paket yang digunakan, misalnya <code>apt</code>, <code>dnf</code>, atau <code>zypper</code>.</li>
-      <li>Format berkas paket, seperti <code>.deb</code> dan <code>.rpm</code>.</li>
-      <li>Lingkungan desktop (<em>desktop environment</em>) bawaan, misalnya GNOME atau KDE.</li>
-      <li>Model rilis, baik rilis tetap (<em>fixed release</em>) maupun rilis bergulir (<em>rolling release</em>).</li>
-      <li>Konfigurasi bawaan dan utilitas administrasi sistem.</li>
-    </ul>
+            <ul>
+                <li>
+                    Manajer paket yang digunakan, misalnya <code>apt</code>,
+                    <code>dnf</code>, atau <code>zypper</code>.
+                </li>
+                <li>
+                    Format berkas paket, seperti <code>.deb</code> dan
+                    <code>.rpm</code>.
+                </li>
+                <li>
+                    Lingkungan desktop (<em>desktop environment</em>) bawaan,
+                    misalnya GNOME atau KDE.
+                </li>
+                <li>
+                    Model rilis, baik rilis tetap (<em>fixed release</em>)
+                    maupun rilis bergulir (<em>rolling release</em>).
+                </li>
+                <li>Konfigurasi bawaan dan utilitas administrasi sistem.</li>
+            </ul>
 
-    <p>
-      Anda dapat memverifikasi fakta bahwa seluruh distribusi memakai kernel Linux melalui perintah <code>uname -s</code>. Untuk mengetahui nama serta versi distribusi yang terpasang, baca isi berkas <code>/etc/os-release</code>.
-    </p>
+            <p>
+                Anda dapat memverifikasi fakta bahwa seluruh distribusi memakai
+                kernel Linux melalui perintah <code>uname -s</code>. Untuk
+                mengetahui nama serta versi distribusi yang terpasang, baca isi
+                berkas <code>/etc/os-release</code>.
+            </p>
 
-    <pre><code class="language-bash">$ uname -s</code></pre>
+            <pre><code class="language-bash">$ uname -s</code></pre>
 
-    <pre><code class="language-output">Linux</code></pre>
+            <pre><code class="language-output">Linux</code></pre>
 
-    <pre><code class="language-bash">$ cat /etc/os-release</code></pre>
+            <pre><code class="language-bash">$ cat /etc/os-release</code></pre>
 
-    <pre><code class="language-output">NAME="Ubuntu"
+            <pre><code class="language-output">NAME="Ubuntu"
 VERSION_ID="26.04"
 (...)</code></pre>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira perintah <code>uname -s</code> menampilkan nama distribusi Linux atau menganggap istilah "kernel" sama dengan "distribusi". Padahal <code>uname -s</code> hanya menampilkan nama kernel (<code>Linux</code>), karena kernel hanyalah komponen inti di dalam distribusi sedangkan identitas distribusi dicatat pada berkas <code>/etc/os-release</code>.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira perintah
+                    <code>uname -s</code> menampilkan nama distribusi Linux atau
+                    menganggap istilah "kernel" sama dengan "distribusi".
+                    Padahal <code>uname -s</code> hanya menampilkan nama kernel
+                    (<code>Linux</code>), karena kernel hanyalah komponen inti
+                    di dalam distribusi sedangkan identitas distribusi dicatat
+                    pada berkas <code>/etc/os-release</code>.
+                </p>
+            </div>
 
-    <p>
-      Pemilihan distribusi selalu bergantung pada prioritas antara kestabilan jangka panjang dan kebaruan perangkat lunak. Tabel berikut mengelompokkan distribusi Linux ke dalam empat kategori utama.
-    </p>
+            <p>
+                Pemilihan distribusi selalu bergantung pada prioritas antara
+                kestabilan jangka panjang dan kebaruan perangkat lunak. Tabel
+                berikut mengelompokkan distribusi Linux ke dalam empat kategori
+                utama.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Kategori Distribusi</th>
-          <th>Karakteristik Utama</th>
-          <th>Contoh Distribusi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Enterprise &amp; Stable</strong></td>
-          <td>Mengutamakan stabilitas dan perilaku terprediksi untuk server perusahaan. Paket teruji ketat dengan pembaruan keamanan jangka panjang, tetapi versi aplikasi lebih konservatif dan dukungan perangkat keras baru lebih lambat.</td>
-          <td>Red Hat Enterprise Linux (RHEL), AlmaLinux, Rocky Linux, SUSE Linux Enterprise Server (SLES), Debian GNU/Linux, Ubuntu LTS</td>
-        </tr>
-        <tr>
-          <td><strong>General-Purpose &amp; Desktop</strong></td>
-          <td>Menyasar pengguna rumahan, pelajar, pengembang, dan usaha kecil. Menyediakan versi perangkat lunak lebih baru, lingkungan desktop mutakhir, dukungan perangkat keras lebih baik, dan alat grafis ramah pemula.</td>
-          <td>Fedora, Ubuntu, Linux Mint, openSUSE Leap</td>
-        </tr>
-        <tr>
-          <td><strong>Rolling Release</strong></td>
-          <td>Menyalurkan pembaruan terus-menerus tanpa rilis mayor berkala. Memberi akses kernel, <em>driver</em>, dan aplikasi terbaru, tetapi berisiko mengalami kendala stabilitas sesekali. Cocok bagi pengguna berpengalaman.</td>
-          <td>Arch Linux, Gentoo, openSUSE Tumbleweed</td>
-        </tr>
-        <tr>
-          <td><strong>Specialized</strong></td>
-          <td>Dirakit khusus untuk tugas tertentu dan dilengkapi perangkat prakonfigurasi sesuai bidangnya.</td>
-          <td>Kali Linux &amp; Parrot Security OS (uji keamanan dan forensik digital), Tails (privasi dan komunikasi anonim), Raspberry Pi OS (perangkat Raspberry Pi), Knoppix &amp; GRML (<em>live</em> dari media lepas)</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kategori Distribusi</th>
+                        <th>Karakteristik Utama</th>
+                        <th>Contoh Distribusi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Enterprise &amp; Stable</strong></td>
+                        <td>
+                            Mengutamakan stabilitas dan perilaku terprediksi
+                            untuk server perusahaan. Paket teruji ketat dengan
+                            pembaruan keamanan jangka panjang, tetapi versi
+                            aplikasi lebih konservatif dan dukungan perangkat
+                            keras baru lebih lambat.
+                        </td>
+                        <td>
+                            Red Hat Enterprise Linux (RHEL), AlmaLinux, Rocky
+                            Linux, SUSE Linux Enterprise Server (SLES), Debian
+                            GNU/Linux, Ubuntu LTS
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>General-Purpose &amp; Desktop</strong></td>
+                        <td>
+                            Menyasar pengguna rumahan, pelajar, pengembang, dan
+                            usaha kecil. Menyediakan versi perangkat lunak lebih
+                            baru, lingkungan desktop mutakhir, dukungan
+                            perangkat keras lebih baik, dan alat grafis ramah
+                            pemula.
+                        </td>
+                        <td>Fedora, Ubuntu, Linux Mint, openSUSE Leap</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rolling Release</strong></td>
+                        <td>
+                            Menyalurkan pembaruan terus-menerus tanpa rilis
+                            mayor berkala. Memberi akses kernel,
+                            <em>driver</em>, dan aplikasi terbaru, tetapi
+                            berisiko mengalami kendala stabilitas sesekali.
+                            Cocok bagi pengguna berpengalaman.
+                        </td>
+                        <td>Arch Linux, Gentoo, openSUSE Tumbleweed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Specialized</strong></td>
+                        <td>
+                            Dirakit khusus untuk tugas tertentu dan dilengkapi
+                            perangkat prakonfigurasi sesuai bidangnya.
+                        </td>
+                        <td>
+                            Kali Linux &amp; Parrot Security OS (uji keamanan
+                            dan forensik digital), Tails (privasi dan komunikasi
+                            anonim), Raspberry Pi OS (perangkat Raspberry Pi),
+                            Knoppix &amp; GRML (<em>live</em> dari media lepas)
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <div class="callout info">
-      <p class="callout-title">Rilis Standar dan Rilis LTS (Long Term Support)</p>
-      <p>
-        Sejumlah distribusi menawarkan rilis reguler sekaligus versi <strong>LTS</strong> (<em>Long Term Support</em>). Versi LTS berfokus pada kestabilan sistem dan menerima pembaruan keamanan dalam rentang waktu lebih panjang.
-      </p>
-    </div>
+            <div class="callout info">
+                <p class="callout-title">
+                    Rilis Standar dan Rilis LTS (Long Term Support)
+                </p>
+                <p>
+                    Sejumlah distribusi menawarkan rilis reguler sekaligus versi
+                    <strong>LTS</strong> (<em>Long Term Support</em>). Versi LTS
+                    berfokus pada kestabilan sistem dan menerima pembaruan
+                    keamanan dalam rentang waktu lebih panjang.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.1.2</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Mengapa perintah <code>uname -s</code> tidak dapat digunakan untuk membedakan server Ubuntu dari server AlmaLinux?
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Seorang pengembang mahir menginginkan versi kernel dan aplikasi terbaru setiap minggu tanpa harus menunggu rilis mayor. Kategori distribusi manakah yang paling sesuai dan sebutkan dua contohnya?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Karena <code>uname -s</code> hanya menampilkan nama kernel (<code>Linux</code>) yang sama pada kedua distribusi. Identitas distribusi diperiksa lewat <code>cat /etc/os-release</code>.</li>
-            <li>Kategori <strong>Rolling Release</strong>; contohnya <strong>Arch Linux</strong>, <strong>Gentoo</strong>, atau <strong>openSUSE Tumbleweed</strong>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.1.2</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Mengapa perintah <code>uname -s</code> tidak dapat
+                        digunakan untuk membedakan server Ubuntu dari server
+                        AlmaLinux?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Seorang pengembang mahir menginginkan versi kernel dan
+                        aplikasi terbaru setiap minggu tanpa harus menunggu
+                        rilis mayor. Kategori distribusi manakah yang paling
+                        sesuai dan sebutkan dua contohnya?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Karena <code>uname -s</code> hanya menampilkan
+                                nama kernel (<code>Linux</code>) yang sama pada
+                                kedua distribusi. Identitas distribusi diperiksa
+                                lewat <code>cat /etc/os-release</code>.
+                            </li>
+                            <li>
+                                Kategori <strong>Rolling Release</strong>;
+                                contohnya <strong>Arch Linux</strong>,
+                                <strong>Gentoo</strong>, atau
+                                <strong>openSUSE Tumbleweed</strong>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah menentukan kategori distribusi yang cocok, langkah berikutnya adalah memilih metode pemasangan atau penyediaan sistem yang sesuai dengan perangkat keras Anda.
-    </p>
+            <p class="transition-note">
+                Setelah menentukan kategori distribusi yang cocok, langkah
+                berikutnya adalah memilih metode pemasangan atau penyediaan
+                sistem yang sesuai dengan perangkat keras Anda.
+            </p>
 
-    <h2 id="d1-3">D.1.3. Cara Memasang dan Menjalankan Linux: ISO, OS Image, Dual Boot, dan WSL</h2>
+            <h2 id="d1-3">
+                D.1.3. Cara Memasang dan Menjalankan Linux: ISO, OS Image, Dual
+                Boot, dan WSL
+            </h2>
 
-    <p>
-      Setiap pengguna menghadapi kondisi perangkat yang berbeda saat ingin mulai memakai Linux. Sebagian memasang Linux langsung pada komputer fisik atau mesin virtual, sementara pengguna lain tetap membutuhkan Windows untuk aplikasi tertentu.
-      <span class="verify-tag">[PERLU VERIFIKASI: sumber asli LPI mencantumkan instalasi pada mesin virtual lokal dalam daftar pengetahuan kunci dan ringkasan, tetapi tidak menyajikan subbagian langkah pemasangan mesin virtual secara terpisah di badan materi]</span>
-    </p>
+            <p>
+                Setiap pengguna menghadapi kondisi perangkat yang berbeda saat
+                ingin mulai memakai Linux. Sebagian memasang Linux langsung pada
+                komputer fisik atau mesin virtual, sementara pengguna lain tetap
+                membutuhkan Windows untuk aplikasi tertentu.
+                <span class="verify-tag"
+                    >[PERLU VERIFIKASI: sumber asli LPI mencantumkan instalasi
+                    pada mesin virtual lokal dalam daftar pengetahuan kunci dan
+                    ringkasan, tetapi tidak menyajikan subbagian langkah
+                    pemasangan mesin virtual secara terpisah di badan
+                    materi]</span
+                >
+            </p>
 
-    <p>
-      Sebagian besar distribusi menyediakan citra pemasangan (<em>installation image</em>) resmi di situs webnya. Empat metode berikut merupakan jalur yang paling umum digunakan untuk menyiapkan Linux.
-    </p>
+            <p>
+                Sebagian besar distribusi menyediakan citra pemasangan (<em
+                    >installation image</em
+                >) resmi di situs webnya. Empat metode berikut merupakan jalur
+                yang paling umum digunakan untuk menyiapkan Linux.
+            </p>
 
-    <h3>Media Instalasi, Berkas ISO, dan Live Environment</h3>
+            <h3>Media Instalasi, Berkas ISO, dan Live Environment</h3>
 
-    <p>
-      Untuk memasang sistem operasi pada komputer kosong, seluruh berkas pemasang dikemas ke dalam satu berkas standar bernama <strong>berkas ISO</strong> (<em>ISO image</em>). Satu berkas ISO berisi salinan lengkap media instalasi seperti DVD atau USB <em>bootable</em>.
-    </p>
+            <p>
+                Untuk memasang sistem operasi pada komputer kosong, seluruh
+                berkas pemasang dikemas ke dalam satu berkas standar bernama
+                <strong>berkas ISO</strong> (<em>ISO image</em>). Satu berkas
+                ISO berisi salinan lengkap media instalasi seperti DVD atau USB
+                <em>bootable</em>.
+            </p>
 
-    <p>
-      Secara umum, sebuah berkas ISO distribusi Linux memuat lima komponen berikut:
-    </p>
+            <p>
+                Secara umum, sebuah berkas ISO distribusi Linux memuat lima
+                komponen berikut:
+            </p>
 
-    <ul>
-      <li>Kernel Linux.</li>
-      <li>Program pemasang (<em>installer</em>).</li>
-      <li>Utilitas sistem dasar.</li>
-      <li>Paket-paket perangkat lunak.</li>
-      <li>Berkas <em>boot</em> untuk memulai sistem.</li>
-    </ul>
-
-    <p>
-      Anda menulis berkas ISO ke diska lepas USB (<em>USB flash drive</em>) memakai utilitas seperti <code>dd</code>, Fedora Media Writer, Rufus, atau Balena Etcher. Setelah media USB selesai dibuat, nyalakan komputer dari perangkat USB tersebut untuk membuka pemasang Linux.
-    </p>
-
-    <p>
-      Banyak media instalasi juga menyertakan <strong>live environment</strong>, yaitu mode yang menjalankan Linux langsung dari USB atau DVD tanpa mengubah isi disk komputer. Mode ini sangat membantu untuk menguji kompatibilitas perangkat keras, melakukan pemulihan sistem (<em>system recovery</em>), atau mengevaluasi distribusi sebelum pemasangan permanen.
-    </p>
-
-    <h3>Operating System Image Siap Pakai</h3>
-
-    <p>
-      Tidak semua platform memerlukan proses pemasangan interaktif langkah demi langkah. Sebuah <strong>operating system image</strong> adalah salinan sistem operasi lengkap yang sudah dikonfigurasi terlebih dahulu untuk platform tertentu.
-    </p>
-
-    <p>
-      Pendekatan ini lazim digunakan pada komputasi <em>cloud</em>, sistem tertanam, dan komputer papan tunggal seperti Raspberry Pi. Sebagai contoh, Raspberry Pi OS diedarkan sebagai berkas citra yang langsung ditulis ke kartu microSD. Berbeda dari pemasang konvensional, sistem berbasis <em>operating system image</em> langsung siap dipakai segera setelah proses <em>boot</em> selesai.
-    </p>
-
-    <h3>Menjalankan Dua Sistem Operasi dengan Dual Boot</h3>
-
-    <p>
-      Skema <strong>dual boot</strong> memungkinkan dua atau lebih sistem operasi terpasang bersama pada satu komputer fisik. Contoh paling lazim adalah memasang Linux berdampingan dengan Microsoft Windows agar pengguna dapat memilih sistem saat komputer dinyalakan.
-    </p>
-
-    <ul>
-      <li>Setiap sistem operasi menempati partisi disk miliknya sendiri.</li>
-      <li>Kedua sistem berbagi perangkat keras fisik yang sama.</li>
-      <li>Hanya satu sistem operasi yang berjalan pada satu waktu.</li>
-    </ul>
-
-    <p>
-      Pemasang Linux modern biasanya mendeteksi sistem operasi lama secara otomatis lalu mengatur <strong>bootloader</strong> seperti <strong>GRUB</strong>. <em>Bootloader</em> adalah program awal yang menampilkan menu pemilihan sistem operasi ketika komputer menyala.
-    </p>
-
-    <div class="callout warning">
-      <p class="callout-title">Langkah Pengamanan Sebelum Dual Boot</p>
-      <p>
-        Selalu cadangkan (<em>backup</em>) seluruh data penting sebelum mengatur <em>dual boot</em>. Pastikan pula tersedia ruang disk kosong yang memadai untuk partisi Linux baru.
-      </p>
-    </div>
-
-    <h3>Windows Subsystem for Linux (WSL)</h3>
-
-    <p>
-      <strong>Windows Subsystem for Linux (WSL)</strong> adalah lapisan kompatibilitas yang menjalankan lingkungan pengguna Linux secara langsung di dalam Microsoft Windows. Dengan WSL, Anda tidak perlu membagi partisi disk atau membuat mesin virtual terpisah.
-    </p>
-
-    <p>
-      WSL mendukung berbagai komponen kerja harian Linux bagi pengembang, pelajar, dan administrator:
-    </p>
-
-    <ul>
-      <li>Utilitas baris perintah (<em>command-line tools</em>) Linux.</li>
-      <li><em>Shell</em> seperti Bash.</li>
-      <li>Manajer paket bawaan distribusi.</li>
-      <li>Perkakas pengembangan perangkat lunak.</li>
-      <li>Beragam alat server dan pemrograman skrip (<em>scripting</em>).</li>
-    </ul>
-
-    <p>
-      Versi WSL modern bahkan mampu menjalankan aplikasi grafis Linux dan memanfaatkan kernel Linux asli yang disediakan Microsoft. Meskipun kaya fitur, WSL tetap tidak identik dengan pemasangan Linux tradisional yang berjalan langsung di atas perangkat keras.
-    </p>
-
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira konfigurasi <em>dual boot</em> menjalankan Windows dan Linux secara bersamaan. Padahal hanya satu sistem operasi yang aktif dalam satu waktu, karena <em>bootloader</em> memilih satu sistem saat <em>boot</em>. Selain itu, WSL tetap tidak identik dengan instalasi langsung di perangkat keras karena berjalan sebagai lapisan kompatibilitas di dalam Windows.
-      </p>
-    </div>
-
-    <figure class="visual-figure">
-      <svg class="zed-svg" viewBox="0 0 720 390" role="img" aria-label="Pohon keputusan pemilihan kategori distribusi Linux dan metode provisioning mulai dari ISO, Dual Boot, WSL, hingga Cloud Instance">
-        <defs>
-          <marker id="d1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-        </defs>
-        <rect x="0" y="0" width="720" height="390" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="360" y="27" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-heading)">POHON KEPUTUSAN: DISTRIBUSI &amp; METODE PROVISIONING LINUX</text>
-
-        <!-- Panel 1: Kategori Distribusi -->
-        <rect x="20" y="44" width="330" height="328" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="185" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">1. PILIH KATEGORI DISTRIBUSI</text>
-
-        <rect x="34" y="80" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
-        <text x="44" y="99" font-size="10" fill="var(--text-muted)">Prioritas stabilitas &amp; dukungan lama?</text>
-        <text x="44" y="116" font-size="11.5" font-weight="600" fill="var(--col-green)">Enterprise / LTS</text>
-        <text x="44" y="131" font-size="9.5" fill="var(--text-primary)">RHEL, AlmaLinux, Rocky, SLES, Debian, Ubuntu LTS</text>
-
-        <rect x="34" y="152" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
-        <text x="44" y="171" font-size="10" fill="var(--text-muted)">Pemakaian harian di desktop/laptop?</text>
-        <text x="44" y="188" font-size="11.5" font-weight="600" fill="var(--accent)">General-Purpose / Desktop</text>
-        <text x="44" y="203" font-size="9.5" fill="var(--text-primary)">Fedora, Ubuntu, Linux Mint, openSUSE Leap</text>
-
-        <rect x="34" y="224" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.2" />
-        <text x="44" y="243" font-size="10" fill="var(--text-muted)">Ingin kernel &amp; paket selalu mutakhir?</text>
-        <text x="44" y="260" font-size="11.5" font-weight="600" fill="var(--col-yellow)">Rolling Release (Pengguna Lanjut)</text>
-        <text x="44" y="275" font-size="9.5" fill="var(--text-primary)">Arch Linux, Gentoo, openSUSE Tumbleweed</text>
-
-        <rect x="34" y="296" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.2" />
-        <text x="44" y="315" font-size="10" fill="var(--text-muted)">Kebutuhan bidang sangat spesifik?</text>
-        <text x="44" y="332" font-size="11.5" font-weight="600" fill="var(--col-purple)">Specialized Distribution</text>
-        <text x="44" y="347" font-size="9.5" fill="var(--text-primary)">Kali/Parrot, Tails, Raspberry Pi OS, Knoppix</text>
-
-        <!-- Penghubung antar panel -->
-        <line x1="350" y1="208" x2="367" y2="208" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#d1-arr)" />
-
-        <!-- Panel 2: Metode Provisioning -->
-        <rect x="370" y="44" width="330" height="328" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="535" y="66" text-anchor="middle" font-size="11" font-weight="600" fill="var(--col-green)">2. PILIH METODE PROVISIONING</text>
-
-        <rect x="384" y="80" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1.2" />
-        <text x="394" y="99" font-size="10" fill="var(--text-muted)">Pasang di PC fisik atau uji perangkat?</text>
-        <text x="394" y="116" font-size="11.5" font-weight="600" fill="var(--accent)">ISO Image &amp; Live Environment</text>
-        <text x="394" y="131" font-size="9.5" fill="var(--text-primary)">Tulis via dd/Rufus/Etcher; uji tanpa ubah disk</text>
-
-        <rect x="384" y="152" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-yellow)" stroke-width="1.2" />
-        <text x="394" y="171" font-size="10" fill="var(--text-muted)">Linux &amp; Windows di satu mesin fisik?</text>
-        <text x="394" y="188" font-size="11.5" font-weight="600" fill="var(--col-yellow)">Dual Boot (Partisi Terpisah)</text>
-        <text x="394" y="203" font-size="9.5" fill="var(--text-primary)">Pilih OS di GRUB; aktif satu OS per waktu</text>
-
-        <rect x="384" y="224" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-purple)" stroke-width="1.2" />
-        <text x="394" y="243" font-size="10" fill="var(--text-muted)">Butuh alat Linux di dalam Windows?</text>
-        <text x="394" y="260" font-size="11.5" font-weight="600" fill="var(--col-purple)">WSL (Windows Subsystem for Linux)</text>
-        <text x="394" y="275" font-size="9.5" fill="var(--text-primary)">Tanpa partisi/VM terpisah; Bash, apt, GUI</text>
-
-        <rect x="384" y="296" width="302" height="60" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1.2" />
-        <text x="394" y="315" font-size="10" fill="var(--text-muted)">Server cloud atau papan tunggal?</text>
-        <text x="394" y="332" font-size="11.5" font-weight="600" fill="var(--col-green)">OS Image &amp; Cloud Instance</text>
-        <text x="394" y="347" font-size="9.5" fill="var(--text-primary)">Siap pakai instan; akses jarak jauh key pair</text>
-      </svg>
-      <figcaption>
-        <strong>Gambar D.1.1.</strong> Alur penentuan kategori distribusi Linux berdasarkan prioritas pemakaian serta pemilihan metode <em>provisioning</em> yang sesuai dengan target perangkat.
-      </figcaption>
-    </figure>
-
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.1.3</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Apa manfaat utama menjalankan Linux melalui <em>live environment</em> sebelum memasangnya ke disk?
-        </li>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Apa perbedaan mendasar antara berkas ISO pemasang tradisional dan <em>operating system image</em> seperti pada Raspberry Pi OS?
-        </li>
-        <li>
-          <span class="bloom-badge c3">C3 Menerapkan</span>
-          Dua langkah persiapan apa yang wajib dilakukan sebelum membuat sistem <em>dual boot</em> Linux bersama Windows?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Menguji kompatibilitas perangkat keras, melakukan pemulihan sistem, atau mengevaluasi distribusi tanpa mengubah sistem operasi yang sudah terpasang.</li>
-            <li>Berkas ISO umumnya menjalankan program pemasang langkah demi langkah, sedangkan <em>operating system image</em> sudah prakonfigurasi sehingga siap dipakai segera setelah ditulis ke media dan dijalankan.</li>
-            <li>Mencadangkan (<em>backup</em>) seluruh data penting dan memastikan ruang disk kosong mencukupi untuk partisi baru.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <p class="transition-note">
-      Pemahaman tentang <em>operating system image</em> siap pakai menjadi jembatan langsung menuju cara Linux dijalankan secara luas pada infrastruktur komputasi awan modern.
-    </p>
-
-    <h2 id="d1-4">D.1.4. Mengapa Cloud Instance Mempercepat Penyediaan Server Linux</h2>
-
-    <p>
-      Menyiapkan server fisik menuntut pembelian perangkat keras, pembuatan media USB, dan instalasi manual yang menyita waktu. Lingkungan <em>cloud</em> memangkas hambatan tersebut sehingga server Linux baru dapat aktif dalam hitungan detik.
-    </p>
-
-    <p>
-      Secara formal, <strong>cloud instance</strong> adalah mesin virtual yang berjalan pada infrastruktur jarak jauh milik penyedia layanan <em>cloud</em>. Perilakunya menyerupai komputer biasa, tetapi administrator mengaksesnya melalui jaringan. Alih-alih menginstal manual, pengguna memilih <em>prebuilt operating system image</em> (seperti Ubuntu, Debian, atau AlmaLinux) lalu menentukan kapasitas CPU, memori, dan penyimpanan.
-    </p>
-
-    <p>
-      Pendekatan berbasis citra prabangun ini menyederhanakan peluncuran server sekaligus menjaga konsistensi konfigurasi di berbagai lingkungan. Penyedia layanan <em>cloud</em> umumnya menyediakan tiga antarmuka untuk membuat dan mengelola <em>instance</em>.
-    </p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Antarmuka Pengelolaan</th>
-          <th>Kelebihan dan Peruntukan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Web Dashboard</strong></td>
-          <td>Antarmuka grafis di peramban untuk membuat, mengonfigurasi, dan memantau <em>instance</em>; cocok bagi pemula dan tugas cepat.</td>
-        </tr>
-        <tr>
-          <td><strong>Command-Line Tools (CLI)</strong></td>
-          <td>Memberikan kendali lebih luas serta mendukung otomasi pengelolaan sumber daya melalui skrip.</td>
-        </tr>
-        <tr>
-          <td><strong>API</strong></td>
-          <td>Menyediakan akses terprogram untuk mengintegrasikan manajemen <em>cloud</em> ke dalam aplikasi dan alur kerja otomatis.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <p>
-      Begitu <em>cloud instance</em> menyala, administrator mengaksesnya dari jarak jauh. Autentikasi umumnya menggunakan <strong>pasangan kunci</strong> (<em>key pairs</em>) alih-alih kata sandi karena menawarkan keamanan lebih tinggi. Sebagian besar <em>cloud instance</em> tidak menyertakan antarmuka grafis, sehingga instalasi paket, pengaturan layanan, dan pengelolaan pengguna dilakukan penuh melalui baris perintah.
-    </p>
-
-    <p>
-      Keunggulan utama <em>cloud instance</em> terletak pada keluwesan operasionalnya. Administrator dapat menyalakan, menghentikan, mengubah ukuran kapasitas (<em>resize</em>), atau menggandakan mesin kapan saja sesuai lonjakan beban kerja. Platform <em>cloud</em> juga menyediakan perangkat pemantauan, pencadangan, dan otomasi sehingga Linux mendominasi beban kerja <em>web server</em>, basis data, platform <em>container</em>, dan <em>development pipeline</em>.
-    </p>
-
-    <div class="worked-example">
-      <div class="we-header">Worked Example: Menentukan Distribusi dan Metode Provisioning (Contoh Ilustratif)</div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 1 — Contoh Lengkap (Disertai Alasan)</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Sebuah tim perlu menggelar tiga server Linux identik untuk menjalankan aplikasi web yang dapat berubah kapasitasnya sewaktu-waktu. Sistem harus stabil dan menerima pembaruan keamanan jangka panjang.
-        </p>
-        <ol>
-          <li><strong>Pilih kategori distribusi:</strong> Gunakan distribusi <em>Enterprise &amp; Stable</em> seperti AlmaLinux, Debian GNU/Linux, atau Ubuntu LTS. <em>Alasan:</em> Kategori ini memprioritaskan stabilitas dan pembaruan keamanan jangka panjang dibandingkan fitur eksperimental.</li>
-          <li><strong>Pilih metode penyediaan:</strong> Gunakan <em>prebuilt operating system image</em> pada <em>cloud instance</em> melalui CLI atau API. <em>Alasan:</em> Citra prabangun memastikan ketiga server identik dan siap dalam hitungan detik, sementara CLI/API memudahkan otomasi serta penyesuaian kapasitas (<em>resize</em>).</li>
-          <li><strong>Tentukan pola akses:</strong> Aktifkan autentikasi berbasis <em>key pairs</em> dan kelola melalui baris perintah tanpa antarmuka grafis. <em>Alasan:</em> Pasangan kunci lebih aman dibanding kata sandi untuk akses jaringan jarak jauh.</li>
-        </ol>
-      </div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Faded)</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Seorang mahasiswa memakai laptop Windows dan ingin segera berlatih Bash serta manajer paket <code>apt</code> tanpa mengubah partisi disk. Setelah lingkungan aktif, ia ingin memastikan nama kernel dan nama distribusi yang terpasang.
-        </p>
-        <ol>
-          <li><strong>Metode penyediaan yang dipilih:</strong> <code>[ ... lengkapi metode ... ]</code>, karena berjalan langsung di dalam Windows tanpa partisi disk atau mesin virtual terpisah.</li>
-          <li><strong>Perintah verifikasi kernel:</strong> <code>uname -s</code> (menampilkan <code>Linux</code>).</li>
-          <li><strong>Perintah verifikasi nama distribusi:</strong> <code>[ ... lengkapi perintah pembacaan berkas ... ]</code>.</li>
-        </ol>
-        <details class="answer-box">
-          <summary>Lihat Kunci &amp; Pembahasan Tahap 2</summary>
-          <div class="answer-content">
-            <ol>
-              <li><strong>Windows Subsystem for Linux (WSL)</strong>, karena menyediakan lingkungan pengguna Linux (Bash, <code>apt</code>, utilitas pengembangan) langsung di atas Windows tanpa mempartisi disk.</li>
-              <li><code>cat /etc/os-release</code>, karena berkas tersebut memuat nama dan versi distribusi Linux yang aktif (misalnya <code>NAME="Ubuntu"</code>).</li>
-            </ol>
-          </div>
-        </details>
-      </div>
-
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
-        <p>
-          <strong>Skenario (contoh ilustratif):</strong> Anda memiliki laptop lama yang masih menyimpan dokumen penting di Windows. Anda ingin mengecek apakah seluruh perangkat keras laptop tersebut bekerja lancar dengan Linux sebelum memutuskan memasangnya permanen di sebelah Windows. Tentukan (a) kategori distribusi yang ramah pemula, (b) metode uji coba tanpa menyentuh disk, dan (c) metode pemasangan berdampingan beserta persiapan wajibnya.
-        </p>
-        <details class="answer-box">
-          <summary>Lihat Kunci &amp; Pembahasan Tahap 3</summary>
-          <div class="answer-content">
-            <ol>
-              <li><strong>Kategori distribusi:</strong> <em>General-Purpose &amp; Desktop</em> (misalnya Ubuntu, Linux Mint, Fedora, atau openSUSE Leap) karena ramah pemula dan mendukung perangkat keras desktop dengan baik.</li>
-              <li><strong>Metode uji coba:</strong> Tulis berkas <strong>ISO image</strong> ke USB memakai Rufus, Balena Etcher, Fedora Media Writer, atau <code>dd</code>. Selanjutnya, jalankan <strong>live environment</strong> dari USB tanpa mengubah sistem di disk.</li>
-              <li><strong>Metode pemasangan berdampingan:</strong> Gunakan <strong>dual boot</strong> dengan <em>bootloader</em> GRUB. Persiapan wajib: cadangkan seluruh data penting terlebih dahulu dan pastikan ruang disk kosong mencukupi.</li>
-            </ol>
-          </div>
-        </details>
-      </div>
-    </div>
-
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan</p>
-      <p>
-        Keterampilan menyediakan dan mengelola <em>cloud instance</em> Linux menjadi kompetensi inti dalam administrasi sistem modern dan praktik DevOps. Kemampuan memadukan <em>prebuilt image</em>, otomasi melalui CLI atau API, serta akses aman berbasis <em>key pairs</em> memungkinkan pengelolaan infrastruktur yang konsisten dan hemat biaya.
-      </p>
-    </div>
-
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman D.1.4</p>
-      <ol>
-        <li>
-          <span class="bloom-badge c2">C2 Memahami</span>
-          Mengapa penyediaan server Linux di <em>cloud</em> lebih memilih <em>prebuilt operating system image</em> dibandingkan instalasi manual?
-        </li>
-        <li>
-          <span class="bloom-badge c4">C4 Menganalisis</span>
-          Kapan administrator sebaiknya memilih <em>Web Dashboard</em> dibandingkan <em>CLI</em> atau <em>API</em> saat mengelola <em>cloud instance</em>?
-        </li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Karena <em>prebuilt image</em> sudah berisi sistem Linux terkonfigurasi sehingga <em>instance</em> langsung siap dalam hitungan detik dan menghasilkan konfigurasi konsisten antarlingkungan.</li>
-            <li><em>Web Dashboard</em> cocok bagi pemula atau tugas cepat yang bersifat satuan. <em>CLI</em> lebih tepat untuk kendali rinci dan otomasi via skrip, sedangkan <em>API</em> dipakai saat mengintegrasikan pengelolaan <em>cloud</em> ke dalam aplikasi dan alur kerja otomatis.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
-
-    <h2 id="d1-rangkuman">Rangkuman Bab</h2>
-    <div class="summary-box">
-      <ul>
-        <li>Windows, macOS, dan Linux berbeda dalam model lisensi, fleksibilitas perangkat keras, manajemen paket, model keamanan, dan teknologi virtualisasi.</li>
-        <li>Linux mendukung banyak arsitektur CPU dan bersifat modular sehingga dapat dijalankan dari perangkat tertanam hingga server <em>cloud</em>.</li>
-        <li>Seluruh distribusi Linux berbagi kernel Linux yang sama (<code>uname -s</code>), tetapi berbeda dalam manajer paket, lingkungan desktop, konfigurasi, dan model rilis (<code>/etc/os-release</code>).</li>
-        <li>Distribusi Linux terbagi ke dalam kategori <em>Enterprise &amp; Stable</em> (termasuk rilis LTS), <em>General-Purpose &amp; Desktop</em>, <em>Rolling Release</em>, dan <em>Specialized</em>.</li>
-        <li>Pemasangan di komputer fisik maupun mesin virtual umumnya memakai berkas ISO, yang kerap dilengkapi <em>live environment</em> untuk uji coba tanpa mengubah disk.</li>
-        <li><em>Operating system image</em> mempercepat penyediaan sistem siap pakai pada perangkat papan tunggal maupun <em>cloud instance</em>.</li>
-        <li><em>Dual boot</em> menempatkan beberapa sistem operasi pada partisi terpisah di satu mesin fisik, sedangkan WSL menjalankan lingkungan pengguna Linux langsung di dalam Windows.</li>
-        <li><em>Cloud instance</em> menawarkan infrastruktur Linux yang fleksibel, mudah diskalakan, dan hemat biaya dengan akses jarak jauh berbasis <em>key pairs</em> melalui baris perintah.</li>
-      </ul>
-    </div>
-
-    <h2 id="d1-latihan">Latihan Praktik (LPI)</h2>
-
-    <h3>Latihan Terpandu (Guided Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Proyek manakah yang menjadi komponen bersama pada seluruh distribusi Linux?
-          <br />Pilihan: <em>CentOS</em> | <em>Red Hat</em> | <em>Ubuntu</em> | <em>Linux kernel</em> | <em>CoreOS</em>
-        </li>
-        <li>
-          Apa nama sistem operasi dasar yang menjadi fondasi macOS milik Apple dan dilaporkan secara internal oleh sistem?
-          <br />Pilihan: <em>OS X</em> | <em>Linux</em> | <em>Darwin</em> | <em>macOS</em>
-        </li>
-        <li>
-          Pernyataan manakah mengenai kernel Linux dan distribusi Linux yang benar? (Dapat lebih dari satu)
-          <ul>
-            <li>Kernel merupakan bagian dari sebuah distribusi.</li>
-            <li>"Kernel" dan "distribusi" adalah sinonim.</li>
-            <li>Sebuah distribusi menyertakan aplikasi dan utilitas agar kernel dapat digunakan.</li>
-            <li>Semua distribusi yang memakai kernel yang sama bersifat identik.</li>
-          </ul>
-        </li>
-        <li>
-          Manakah di antara berikut ini yang merupakan sebuah <em>desktop environment</em> di Linux?
-          <br />Pilihan: <em>Mint</em> | <em>Elementary</em> | <em>Zorin</em> | <em>GNOME</em>
-        </li>
-        <li>Apa kepanjangan singkatan <strong>LTS</strong> ketika merujuk pada distribusi Linux?</li>
-        <li>Model rilis manakah yang umumnya memberikan akses ke versi perangkat lunak terbaru dalam sebuah distribusi?</li>
-      </ol>
-    </div>
-
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
-      <div class="answer-content">
-        <ol>
-          <li><strong>Linux kernel</strong>. Seluruh distribusi Linux memakai kernel Linux sebagai komponen dasar, sedangkan CentOS, Red Hat, Ubuntu, dan CoreOS adalah distribusi atau vendor.</li>
-          <li><strong>Darwin</strong>. Apple membangun macOS di atas Darwin, yaitu sistem operasi mirip Unix turunan BSD dan NeXTSTEP.</li>
-          <li>
-            Dua pernyataan yang benar:
             <ul>
-              <li><strong>Kernel merupakan bagian dari sebuah distribusi.</strong></li>
-              <li><strong>Sebuah distribusi menyertakan aplikasi dan utilitas agar kernel dapat digunakan.</strong></li>
+                <li>Kernel Linux.</li>
+                <li>Program pemasang (<em>installer</em>).</li>
+                <li>Utilitas sistem dasar.</li>
+                <li>Paket-paket perangkat lunak.</li>
+                <li>Berkas <em>boot</em> untuk memulai sistem.</li>
             </ul>
-            Kernel dan distribusi bukan sinonim. Distribusi dengan kernel sama tetap dapat berbeda dalam manajer paket, konfigurasi, dan perangkat lunak bawaannya.
-          </li>
-          <li><strong>GNOME</strong>. Mint, Elementary, dan Zorin merupakan nama distribusi Linux, sedangkan GNOME adalah <em>desktop environment</em>.</li>
-          <li><strong>Long Term Support (LTS)</strong>, artinya distribusi menerima pembaruan—khususnya pembaruan keamanan—dalam jangka waktu lebih panjang.</li>
-          <li><strong>Rolling release</strong>. Model ini menyalurkan pembaruan perangkat lunak secara berkesinambungan tanpa menunggu rilis versi mayor berkala.</li>
-        </ol>
-      </div>
-    </details>
 
-    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>Perintah baris perintah (<em>command-line</em>) apakah yang menampilkan versi kernel yang sedang digunakan?</li>
-        <li>Tinjau layanan dari penyedia <em>cloud</em> ternama (seperti AWS, Google Cloud, dan lainnya), lalu sebutkan beberapa distribusi Linux yang mereka sediakan.</li>
-        <li>Anda berencana menggelar server Linux di lingkungan <em>cloud</em> untuk aplikasi web menggunakan <em>prebuilt Linux image</em>. Jelaskan dua keuntungan memakai Linux di lingkungan <em>cloud</em>.</li>
-      </ol>
-    </div>
+            <p>
+                Anda menulis berkas ISO ke diska lepas USB (<em
+                    >USB flash drive</em
+                >) memakai utilitas seperti <code>dd</code>, Fedora Media
+                Writer, Rufus, atau Balena Etcher. Setelah media USB selesai
+                dibuat, nyalakan komputer dari perangkat USB tersebut untuk
+                membuka pemasang Linux.
+            </p>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Jalankan perintah <code>uname -r</code> untuk menampilkan versi rilis kernel yang aktif:
-            <pre><code class="language-bash">$ uname -r</code></pre>
-            <pre><code class="language-output">6.8.0-111-generic</code></pre>
-          </li>
-          <li>
-            Sebagai contoh, AWS memungkinkan pengguna menggelar berbagai distribusi Linux seperti <strong>Red Hat</strong>, <strong>SUSE</strong>, dan <strong>Ubuntu</strong>.
-          </li>
-          <li>
-            Dua keuntungan utama adalah <strong>skalabilitas</strong> (<em>scalability</em>) karena sumber daya dapat disesuaikan mengikuti kebutuhan, serta <strong>efisiensi biaya</strong> (<em>cost efficiency</em>) karena pengguna hanya membayar sumber daya yang dipakai.
-          </li>
-        </ol>
-      </div>
-    </details>
-  </main>
+            <p>
+                Banyak media instalasi juga menyertakan
+                <strong>live environment</strong>, yaitu mode yang menjalankan
+                Linux langsung dari USB atau DVD tanpa mengubah isi disk
+                komputer. Mode ini sangat membantu untuk menguji kompatibilitas
+                perangkat keras, melakukan pemulihan sistem (<em
+                    >system recovery</em
+                >), atau mengevaluasi distribusi sebelum pemasangan permanen.
+            </p>
 
-  <script src="assets/js/course-data.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
+            <h3>Operating System Image Siap Pakai</h3>
+
+            <p>
+                Tidak semua platform memerlukan proses pemasangan interaktif
+                langkah demi langkah. Sebuah
+                <strong>operating system image</strong> adalah salinan sistem
+                operasi lengkap yang sudah dikonfigurasi terlebih dahulu untuk
+                platform tertentu.
+            </p>
+
+            <p>
+                Pendekatan ini lazim digunakan pada komputasi <em>cloud</em>,
+                sistem tertanam, dan komputer papan tunggal seperti Raspberry
+                Pi. Sebagai contoh, Raspberry Pi OS diedarkan sebagai berkas
+                citra yang langsung ditulis ke kartu microSD. Berbeda dari
+                pemasang konvensional, sistem berbasis
+                <em>operating system image</em> langsung siap dipakai segera
+                setelah proses <em>boot</em> selesai.
+            </p>
+
+            <h3>Menjalankan Dua Sistem Operasi dengan Dual Boot</h3>
+
+            <p>
+                Skema <strong>dual boot</strong> memungkinkan dua atau lebih
+                sistem operasi terpasang bersama pada satu komputer fisik.
+                Contoh paling lazim adalah memasang Linux berdampingan dengan
+                Microsoft Windows agar pengguna dapat memilih sistem saat
+                komputer dinyalakan.
+            </p>
+
+            <ul>
+                <li>
+                    Setiap sistem operasi menempati partisi disk miliknya
+                    sendiri.
+                </li>
+                <li>Kedua sistem berbagi perangkat keras fisik yang sama.</li>
+                <li>
+                    Hanya satu sistem operasi yang berjalan pada satu waktu.
+                </li>
+            </ul>
+
+            <p>
+                Pemasang Linux modern biasanya mendeteksi sistem operasi lama
+                secara otomatis lalu mengatur
+                <strong>bootloader</strong> seperti <strong>GRUB</strong>.
+                <em>Bootloader</em> adalah program awal yang menampilkan menu
+                pemilihan sistem operasi ketika komputer menyala.
+            </p>
+
+            <div class="callout warning">
+                <p class="callout-title">
+                    Langkah Pengamanan Sebelum Dual Boot
+                </p>
+                <p>
+                    Selalu cadangkan (<em>backup</em>) seluruh data penting
+                    sebelum mengatur <em>dual boot</em>. Pastikan pula tersedia
+                    ruang disk kosong yang memadai untuk partisi Linux baru.
+                </p>
+            </div>
+
+            <h3>Windows Subsystem for Linux (WSL)</h3>
+
+            <p>
+                <strong>Windows Subsystem for Linux (WSL)</strong> adalah
+                lapisan kompatibilitas yang menjalankan lingkungan pengguna
+                Linux secara langsung di dalam Microsoft Windows. Dengan WSL,
+                Anda tidak perlu membagi partisi disk atau membuat mesin virtual
+                terpisah.
+            </p>
+
+            <p>
+                WSL mendukung berbagai komponen kerja harian Linux bagi
+                pengembang, pelajar, dan administrator:
+            </p>
+
+            <ul>
+                <li>
+                    Utilitas baris perintah (<em>command-line tools</em>) Linux.
+                </li>
+                <li><em>Shell</em> seperti Bash.</li>
+                <li>Manajer paket bawaan distribusi.</li>
+                <li>Perkakas pengembangan perangkat lunak.</li>
+                <li>
+                    Beragam alat server dan pemrograman skrip
+                    (<em>scripting</em>).
+                </li>
+            </ul>
+
+            <p>
+                Versi WSL modern bahkan mampu menjalankan aplikasi grafis Linux
+                dan memanfaatkan kernel Linux asli yang disediakan Microsoft.
+                Meskipun kaya fitur, WSL tetap tidak identik dengan pemasangan
+                Linux tradisional yang berjalan langsung di atas perangkat
+                keras.
+            </p>
+
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira konfigurasi
+                    <em>dual boot</em> menjalankan Windows dan Linux secara
+                    bersamaan. Padahal hanya satu sistem operasi yang aktif
+                    dalam satu waktu, karena <em>bootloader</em> memilih satu
+                    sistem saat <em>boot</em>. Selain itu, WSL tetap tidak
+                    identik dengan instalasi langsung di perangkat keras karena
+                    berjalan sebagai lapisan kompatibilitas di dalam Windows.
+                </p>
+            </div>
+
+            <figure class="visual-figure">
+                <svg
+                    class="zed-svg"
+                    viewBox="0 0 720 390"
+                    role="img"
+                    aria-label="Pohon keputusan pemilihan kategori distribusi Linux dan metode provisioning mulai dari ISO, Dual Boot, WSL, hingga Cloud Instance"
+                >
+                    <defs>
+                        <marker
+                            id="d1-arr"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--accent)"
+                            />
+                        </marker>
+                    </defs>
+                    <rect
+                        x="0"
+                        y="0"
+                        width="720"
+                        height="390"
+                        rx="6"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="360"
+                        y="27"
+                        text-anchor="middle"
+                        font-size="12"
+                        font-weight="600"
+                        fill="var(--text-heading)"
+                    >
+                        POHON KEPUTUSAN: DISTRIBUSI &amp; METODE PROVISIONING
+                        LINUX
+                    </text>
+
+                    <!-- Panel 1: Kategori Distribusi -->
+                    <rect
+                        x="20"
+                        y="44"
+                        width="330"
+                        height="328"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="185"
+                        y="66"
+                        text-anchor="middle"
+                        font-size="11"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        1. PILIH KATEGORI DISTRIBUSI
+                    </text>
+
+                    <rect
+                        x="34"
+                        y="80"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.2"
+                    />
+                    <text x="44" y="99" font-size="10" fill="var(--text-muted)">
+                        Prioritas stabilitas &amp; dukungan lama?
+                    </text>
+                    <text
+                        x="44"
+                        y="116"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        Enterprise / LTS
+                    </text>
+                    <text
+                        x="44"
+                        y="131"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        RHEL, AlmaLinux, Rocky, SLES, Debian, Ubuntu LTS
+                    </text>
+
+                    <rect
+                        x="34"
+                        y="152"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="171"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Pemakaian harian di desktop/laptop?
+                    </text>
+                    <text
+                        x="44"
+                        y="188"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        General-Purpose / Desktop
+                    </text>
+                    <text
+                        x="44"
+                        y="203"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Fedora, Ubuntu, Linux Mint, openSUSE Leap
+                    </text>
+
+                    <rect
+                        x="34"
+                        y="224"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-yellow)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="243"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Ingin kernel &amp; paket selalu mutakhir?
+                    </text>
+                    <text
+                        x="44"
+                        y="260"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-yellow)"
+                    >
+                        Rolling Release (Pengguna Lanjut)
+                    </text>
+                    <text
+                        x="44"
+                        y="275"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Arch Linux, Gentoo, openSUSE Tumbleweed
+                    </text>
+
+                    <rect
+                        x="34"
+                        y="296"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="44"
+                        y="315"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Kebutuhan bidang sangat spesifik?
+                    </text>
+                    <text
+                        x="44"
+                        y="332"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-purple)"
+                    >
+                        Specialized Distribution
+                    </text>
+                    <text
+                        x="44"
+                        y="347"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Kali/Parrot, Tails, Raspberry Pi OS, Knoppix
+                    </text>
+
+                    <!-- Penghubung antar panel -->
+                    <line
+                        x1="350"
+                        y1="208"
+                        x2="367"
+                        y2="208"
+                        stroke="var(--accent)"
+                        stroke-width="1.8"
+                        marker-end="url(#d1-arr)"
+                    />
+
+                    <!-- Panel 2: Metode Provisioning -->
+                    <rect
+                        x="370"
+                        y="44"
+                        width="330"
+                        height="328"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="535"
+                        y="66"
+                        text-anchor="middle"
+                        font-size="11"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        2. PILIH METODE PROVISIONING
+                    </text>
+
+                    <rect
+                        x="384"
+                        y="80"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="394"
+                        y="99"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Pasang di PC fisik atau uji perangkat?
+                    </text>
+                    <text
+                        x="394"
+                        y="116"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--accent)"
+                    >
+                        ISO Image &amp; Live Environment
+                    </text>
+                    <text
+                        x="394"
+                        y="131"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Tulis via dd/Rufus/Etcher; uji tanpa ubah disk
+                    </text>
+
+                    <rect
+                        x="384"
+                        y="152"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-yellow)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="394"
+                        y="171"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Linux &amp; Windows di satu mesin fisik?
+                    </text>
+                    <text
+                        x="394"
+                        y="188"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-yellow)"
+                    >
+                        Dual Boot (Partisi Terpisah)
+                    </text>
+                    <text
+                        x="394"
+                        y="203"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Pilih OS di GRUB; aktif satu OS per waktu
+                    </text>
+
+                    <rect
+                        x="384"
+                        y="224"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="394"
+                        y="243"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Butuh alat Linux di dalam Windows?
+                    </text>
+                    <text
+                        x="394"
+                        y="260"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-purple)"
+                    >
+                        WSL (Windows Subsystem for Linux)
+                    </text>
+                    <text
+                        x="394"
+                        y="275"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Tanpa partisi/VM terpisah; Bash, apt, GUI
+                    </text>
+
+                    <rect
+                        x="384"
+                        y="296"
+                        width="302"
+                        height="60"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.2"
+                    />
+                    <text
+                        x="394"
+                        y="315"
+                        font-size="10"
+                        fill="var(--text-muted)"
+                    >
+                        Server cloud atau papan tunggal?
+                    </text>
+                    <text
+                        x="394"
+                        y="332"
+                        font-size="11.5"
+                        font-weight="600"
+                        fill="var(--col-green)"
+                    >
+                        OS Image &amp; Cloud Instance
+                    </text>
+                    <text
+                        x="394"
+                        y="347"
+                        font-size="9.5"
+                        fill="var(--text-primary)"
+                    >
+                        Siap pakai instan; akses jarak jauh key pair
+                    </text>
+                </svg>
+                <figcaption>
+                    <strong>Gambar D.1.1.</strong> Alur penentuan kategori
+                    distribusi Linux berdasarkan prioritas pemakaian serta
+                    pemilihan metode <em>provisioning</em> yang sesuai dengan
+                    target perangkat.
+                </figcaption>
+            </figure>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.1.3</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Apa manfaat utama menjalankan Linux melalui
+                        <em>live environment</em> sebelum memasangnya ke disk?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Apa perbedaan mendasar antara berkas ISO pemasang
+                        tradisional dan <em>operating system image</em> seperti
+                        pada Raspberry Pi OS?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Dua langkah persiapan apa yang wajib dilakukan sebelum
+                        membuat sistem <em>dual boot</em> Linux bersama Windows?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Menguji kompatibilitas perangkat keras,
+                                melakukan pemulihan sistem, atau mengevaluasi
+                                distribusi tanpa mengubah sistem operasi yang
+                                sudah terpasang.
+                            </li>
+                            <li>
+                                Berkas ISO umumnya menjalankan program pemasang
+                                langkah demi langkah, sedangkan
+                                <em>operating system image</em> sudah
+                                prakonfigurasi sehingga siap dipakai segera
+                                setelah ditulis ke media dan dijalankan.
+                            </li>
+                            <li>
+                                Mencadangkan (<em>backup</em>) seluruh data
+                                penting dan memastikan ruang disk kosong
+                                mencukupi untuk partisi baru.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Pemahaman tentang <em>operating system image</em> siap pakai
+                menjadi jembatan langsung menuju cara Linux dijalankan secara
+                luas pada infrastruktur komputasi awan modern.
+            </p>
+
+            <h2 id="d1-4">
+                D.1.4. Mengapa Cloud Instance Mempercepat Penyediaan Server
+                Linux
+            </h2>
+
+            <p>
+                Menyiapkan server fisik menuntut pembelian perangkat keras,
+                pembuatan media USB, dan instalasi manual yang menyita waktu.
+                Lingkungan <em>cloud</em> memangkas hambatan tersebut sehingga
+                server Linux baru dapat aktif dalam hitungan detik.
+            </p>
+
+            <p>
+                Secara formal, <strong>cloud instance</strong> adalah mesin
+                virtual yang berjalan pada infrastruktur jarak jauh milik
+                penyedia layanan <em>cloud</em>. Perilakunya menyerupai komputer
+                biasa, tetapi administrator mengaksesnya melalui jaringan.
+                Alih-alih menginstal manual, pengguna memilih
+                <em>prebuilt operating system image</em> (seperti Ubuntu,
+                Debian, atau AlmaLinux) lalu menentukan kapasitas CPU, memori,
+                dan penyimpanan.
+            </p>
+
+            <p>
+                Pendekatan berbasis citra prabangun ini menyederhanakan
+                peluncuran server sekaligus menjaga konsistensi konfigurasi di
+                berbagai lingkungan. Penyedia layanan <em>cloud</em> umumnya
+                menyediakan tiga antarmuka untuk membuat dan mengelola
+                <em>instance</em>.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Antarmuka Pengelolaan</th>
+                        <th>Kelebihan dan Peruntukan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Web Dashboard</strong></td>
+                        <td>
+                            Antarmuka grafis di peramban untuk membuat,
+                            mengonfigurasi, dan memantau <em>instance</em>;
+                            cocok bagi pemula dan tugas cepat.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Command-Line Tools (CLI)</strong></td>
+                        <td>
+                            Memberikan kendali lebih luas serta mendukung
+                            otomasi pengelolaan sumber daya melalui skrip.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>API</strong></td>
+                        <td>
+                            Menyediakan akses terprogram untuk mengintegrasikan
+                            manajemen <em>cloud</em> ke dalam aplikasi dan alur
+                            kerja otomatis.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>
+                Begitu <em>cloud instance</em> menyala, administrator
+                mengaksesnya dari jarak jauh. Autentikasi umumnya menggunakan
+                <strong>pasangan kunci</strong> (<em>key pairs</em>) alih-alih
+                kata sandi karena menawarkan keamanan lebih tinggi. Sebagian
+                besar <em>cloud instance</em> tidak menyertakan antarmuka
+                grafis, sehingga instalasi paket, pengaturan layanan, dan
+                pengelolaan pengguna dilakukan penuh melalui baris perintah.
+            </p>
+
+            <p>
+                Keunggulan utama <em>cloud instance</em> terletak pada keluwesan
+                operasionalnya. Administrator dapat menyalakan, menghentikan,
+                mengubah ukuran kapasitas (<em>resize</em>), atau menggandakan
+                mesin kapan saja sesuai lonjakan beban kerja. Platform
+                <em>cloud</em> juga menyediakan perangkat pemantauan,
+                pencadangan, dan otomasi sehingga Linux mendominasi beban kerja
+                <em>web server</em>, basis data, platform <em>container</em>,
+                dan <em>development pipeline</em>.
+            </p>
+
+            <div class="worked-example">
+                <div class="we-header">
+                    Worked Example: Menentukan Distribusi dan Metode
+                    Provisioning (Contoh Ilustratif)
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 1 — Contoh Lengkap (Disertai Alasan)</span
+                    >
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Sebuah
+                        tim perlu menggelar tiga server Linux identik untuk
+                        menjalankan aplikasi web yang dapat berubah kapasitasnya
+                        sewaktu-waktu. Sistem harus stabil dan menerima
+                        pembaruan keamanan jangka panjang.
+                    </p>
+                    <ol>
+                        <li>
+                            <strong>Pilih kategori distribusi:</strong> Gunakan
+                            distribusi <em>Enterprise &amp; Stable</em> seperti
+                            AlmaLinux, Debian GNU/Linux, atau Ubuntu LTS.
+                            <em>Alasan:</em> Kategori ini memprioritaskan
+                            stabilitas dan pembaruan keamanan jangka panjang
+                            dibandingkan fitur eksperimental.
+                        </li>
+                        <li>
+                            <strong>Pilih metode penyediaan:</strong> Gunakan
+                            <em>prebuilt operating system image</em> pada
+                            <em>cloud instance</em> melalui CLI atau API.
+                            <em>Alasan:</em> Citra prabangun memastikan ketiga
+                            server identik dan siap dalam hitungan detik,
+                            sementara CLI/API memudahkan otomasi serta
+                            penyesuaian kapasitas (<em>resize</em>).
+                        </li>
+                        <li>
+                            <strong>Tentukan pola akses:</strong> Aktifkan
+                            autentikasi berbasis <em>key pairs</em> dan kelola
+                            melalui baris perintah tanpa antarmuka grafis.
+                            <em>Alasan:</em> Pasangan kunci lebih aman dibanding
+                            kata sandi untuk akses jaringan jarak jauh.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 2 — Lengkapi Langkah Kosong (Faded)</span
+                    >
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Seorang
+                        mahasiswa memakai laptop Windows dan ingin segera
+                        berlatih Bash serta manajer paket <code>apt</code> tanpa
+                        mengubah partisi disk. Setelah lingkungan aktif, ia
+                        ingin memastikan nama kernel dan nama distribusi yang
+                        terpasang.
+                    </p>
+                    <ol>
+                        <li>
+                            <strong>Metode penyediaan yang dipilih:</strong>
+                            <code>[ ... lengkapi metode ... ]</code>, karena
+                            berjalan langsung di dalam Windows tanpa partisi
+                            disk atau mesin virtual terpisah.
+                        </li>
+                        <li>
+                            <strong>Perintah verifikasi kernel:</strong>
+                            <code>uname -s</code> (menampilkan
+                            <code>Linux</code>).
+                        </li>
+                        <li>
+                            <strong
+                                >Perintah verifikasi nama distribusi:</strong
+                            >
+                            <code
+                                >[ ... lengkapi perintah pembacaan berkas ...
+                                ]</code
+                            >.
+                        </li>
+                    </ol>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci &amp; Pembahasan Tahap 2</summary>
+                        <div class="answer-content">
+                            <ol>
+                                <li>
+                                    <strong
+                                        >Windows Subsystem for Linux
+                                        (WSL)</strong
+                                    >, karena menyediakan lingkungan pengguna
+                                    Linux (Bash, <code>apt</code>, utilitas
+                                    pengembangan) langsung di atas Windows tanpa
+                                    mempartisi disk.
+                                </li>
+                                <li>
+                                    <code>cat /etc/os-release</code>, karena
+                                    berkas tersebut memuat nama dan versi
+                                    distribusi Linux yang aktif (misalnya
+                                    <code>NAME="Ubuntu"</code>).
+                                </li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="we-stage">
+                    <span class="we-stage-label">Tahap 3 — Soal Mandiri</span>
+                    <p>
+                        <strong>Skenario (contoh ilustratif):</strong> Anda
+                        memiliki laptop lama yang masih menyimpan dokumen
+                        penting di Windows. Anda ingin mengecek apakah seluruh
+                        perangkat keras laptop tersebut bekerja lancar dengan
+                        Linux sebelum memutuskan memasangnya permanen di sebelah
+                        Windows. Tentukan (a) kategori distribusi yang ramah
+                        pemula, (b) metode uji coba tanpa menyentuh disk, dan
+                        (c) metode pemasangan berdampingan beserta persiapan
+                        wajibnya.
+                    </p>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci &amp; Pembahasan Tahap 3</summary>
+                        <div class="answer-content">
+                            <ol>
+                                <li>
+                                    <strong>Kategori distribusi:</strong>
+                                    <em>General-Purpose &amp; Desktop</em>
+                                    (misalnya Ubuntu, Linux Mint, Fedora, atau
+                                    openSUSE Leap) karena ramah pemula dan
+                                    mendukung perangkat keras desktop dengan
+                                    baik.
+                                </li>
+                                <li>
+                                    <strong>Metode uji coba:</strong> Tulis
+                                    berkas <strong>ISO image</strong> ke USB
+                                    memakai Rufus, Balena Etcher, Fedora Media
+                                    Writer, atau <code>dd</code>. Selanjutnya,
+                                    jalankan
+                                    <strong>live environment</strong> dari USB
+                                    tanpa mengubah sistem di disk.
+                                </li>
+                                <li>
+                                    <strong
+                                        >Metode pemasangan berdampingan:</strong
+                                    >
+                                    Gunakan <strong>dual boot</strong> dengan
+                                    <em>bootloader</em> GRUB. Persiapan wajib:
+                                    cadangkan seluruh data penting terlebih
+                                    dahulu dan pastikan ruang disk kosong
+                                    mencukupi.
+                                </li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="enrichment-box">
+                <p class="enrichment-title">Pengayaan</p>
+                <p>
+                    Keterampilan menyediakan dan mengelola
+                    <em>cloud instance</em> Linux menjadi kompetensi inti dalam
+                    administrasi sistem modern dan praktik DevOps. Kemampuan
+                    memadukan <em>prebuilt image</em>, otomasi melalui CLI atau
+                    API, serta akses aman berbasis
+                    <em>key pairs</em> memungkinkan pengelolaan infrastruktur
+                    yang konsisten dan hemat biaya.
+                </p>
+            </div>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman D.1.4</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Mengapa penyediaan server Linux di <em>cloud</em> lebih
+                        memilih
+                        <em>prebuilt operating system image</em> dibandingkan
+                        instalasi manual?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Kapan administrator sebaiknya memilih
+                        <em>Web Dashboard</em> dibandingkan <em>CLI</em> atau
+                        <em>API</em> saat mengelola <em>cloud instance</em>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Karena <em>prebuilt image</em> sudah berisi
+                                sistem Linux terkonfigurasi sehingga
+                                <em>instance</em> langsung siap dalam hitungan
+                                detik dan menghasilkan konfigurasi konsisten
+                                antarlingkungan.
+                            </li>
+                            <li>
+                                <em>Web Dashboard</em> cocok bagi pemula atau
+                                tugas cepat yang bersifat satuan.
+                                <em>CLI</em> lebih tepat untuk kendali rinci dan
+                                otomasi via skrip, sedangkan
+                                <em>API</em> dipakai saat mengintegrasikan
+                                pengelolaan <em>cloud</em> ke dalam aplikasi dan
+                                alur kerja otomatis.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <h2 id="d1-rangkuman">Rangkuman Bab</h2>
+            <div class="summary-box">
+                <ul>
+                    <li>
+                        Windows, macOS, dan Linux berbeda dalam model lisensi,
+                        fleksibilitas perangkat keras, manajemen paket, model
+                        keamanan, dan teknologi virtualisasi.
+                    </li>
+                    <li>
+                        Linux mendukung banyak arsitektur CPU dan bersifat
+                        modular sehingga dapat dijalankan dari perangkat
+                        tertanam hingga server <em>cloud</em>.
+                    </li>
+                    <li>
+                        Seluruh distribusi Linux berbagi kernel Linux yang sama
+                        (<code>uname -s</code>), tetapi berbeda dalam manajer
+                        paket, lingkungan desktop, konfigurasi, dan model rilis
+                        (<code>/etc/os-release</code>).
+                    </li>
+                    <li>
+                        Distribusi Linux terbagi ke dalam kategori
+                        <em>Enterprise &amp; Stable</em> (termasuk rilis LTS),
+                        <em>General-Purpose &amp; Desktop</em>,
+                        <em>Rolling Release</em>, dan <em>Specialized</em>.
+                    </li>
+                    <li>
+                        Pemasangan di komputer fisik maupun mesin virtual
+                        umumnya memakai berkas ISO, yang kerap dilengkapi
+                        <em>live environment</em> untuk uji coba tanpa mengubah
+                        disk.
+                    </li>
+                    <li>
+                        <em>Operating system image</em> mempercepat penyediaan
+                        sistem siap pakai pada perangkat papan tunggal maupun
+                        <em>cloud instance</em>.
+                    </li>
+                    <li>
+                        <em>Dual boot</em> menempatkan beberapa sistem operasi
+                        pada partisi terpisah di satu mesin fisik, sedangkan WSL
+                        menjalankan lingkungan pengguna Linux langsung di dalam
+                        Windows.
+                    </li>
+                    <li>
+                        <em>Cloud instance</em> menawarkan infrastruktur Linux
+                        yang fleksibel, mudah diskalakan, dan hemat biaya dengan
+                        akses jarak jauh berbasis <em>key pairs</em> melalui
+                        baris perintah.
+                    </li>
+                </ul>
+            </div>
+
+            <h2 id="d1-latihan">Latihan Praktik (LPI)</h2>
+
+            <h3>Latihan Terpandu (Guided Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Proyek manakah yang menjadi komponen bersama pada
+                        seluruh distribusi Linux?
+                        <br />Pilihan: <em>CentOS</em> | <em>Red Hat</em> |
+                        <em>Ubuntu</em> | <em>Linux kernel</em> |
+                        <em>CoreOS</em>
+                    </li>
+                    <li>
+                        Apa nama sistem operasi dasar yang menjadi fondasi macOS
+                        milik Apple dan dilaporkan secara internal oleh sistem?
+                        <br />Pilihan: <em>OS X</em> | <em>Linux</em> |
+                        <em>Darwin</em> | <em>macOS</em>
+                    </li>
+                    <li>
+                        Pernyataan manakah mengenai kernel Linux dan distribusi
+                        Linux yang benar? (Dapat lebih dari satu)
+                        <ul>
+                            <li>
+                                Kernel merupakan bagian dari sebuah distribusi.
+                            </li>
+                            <li>"Kernel" dan "distribusi" adalah sinonim.</li>
+                            <li>
+                                Sebuah distribusi menyertakan aplikasi dan
+                                utilitas agar kernel dapat digunakan.
+                            </li>
+                            <li>
+                                Semua distribusi yang memakai kernel yang sama
+                                bersifat identik.
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        Manakah di antara berikut ini yang merupakan sebuah
+                        <em>desktop environment</em> di Linux? <br />Pilihan:
+                        <em>Mint</em> | <em>Elementary</em> | <em>Zorin</em> |
+                        <em>GNOME</em>
+                    </li>
+                    <li>
+                        Apa kepanjangan singkatan <strong>LTS</strong> ketika
+                        merujuk pada distribusi Linux?
+                    </li>
+                    <li>
+                        Model rilis manakah yang umumnya memberikan akses ke
+                        versi perangkat lunak terbaru dalam sebuah distribusi?
+                    </li>
+                </ol>
+            </div>
+
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            <strong>Linux kernel</strong>. Seluruh distribusi
+                            Linux memakai kernel Linux sebagai komponen dasar,
+                            sedangkan CentOS, Red Hat, Ubuntu, dan CoreOS adalah
+                            distribusi atau vendor.
+                        </li>
+                        <li>
+                            <strong>Darwin</strong>. Apple membangun macOS di
+                            atas Darwin, yaitu sistem operasi mirip Unix turunan
+                            BSD dan NeXTSTEP.
+                        </li>
+                        <li>
+                            Dua pernyataan yang benar:
+                            <ul>
+                                <li>
+                                    <strong
+                                        >Kernel merupakan bagian dari sebuah
+                                        distribusi.</strong
+                                    >
+                                </li>
+                                <li>
+                                    <strong
+                                        >Sebuah distribusi menyertakan aplikasi
+                                        dan utilitas agar kernel dapat
+                                        digunakan.</strong
+                                    >
+                                </li>
+                            </ul>
+                            Kernel dan distribusi bukan sinonim. Distribusi
+                            dengan kernel sama tetap dapat berbeda dalam manajer
+                            paket, konfigurasi, dan perangkat lunak bawaannya.
+                        </li>
+                        <li>
+                            <strong>GNOME</strong>. Mint, Elementary, dan Zorin
+                            merupakan nama distribusi Linux, sedangkan GNOME
+                            adalah <em>desktop environment</em>.
+                        </li>
+                        <li>
+                            <strong>Long Term Support (LTS)</strong>, artinya
+                            distribusi menerima pembaruan—khususnya pembaruan
+                            keamanan—dalam jangka waktu lebih panjang.
+                        </li>
+                        <li>
+                            <strong>Rolling release</strong>. Model ini
+                            menyalurkan pembaruan perangkat lunak secara
+                            berkesinambungan tanpa menunggu rilis versi mayor
+                            berkala.
+                        </li>
+                    </ol>
+                </div>
+            </details>
+
+            <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Perintah baris perintah (<em>command-line</em>) apakah
+                        yang menampilkan versi kernel yang sedang digunakan?
+                    </li>
+                    <li>
+                        Tinjau layanan dari penyedia <em>cloud</em> ternama
+                        (seperti AWS, Google Cloud, dan lainnya), lalu sebutkan
+                        beberapa distribusi Linux yang mereka sediakan.
+                    </li>
+                    <li>
+                        Anda berencana menggelar server Linux di lingkungan
+                        <em>cloud</em> untuk aplikasi web menggunakan
+                        <em>prebuilt Linux image</em>. Jelaskan dua keuntungan
+                        memakai Linux di lingkungan <em>cloud</em>.
+                    </li>
+                </ol>
+            </div>
+
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Jalankan perintah <code>uname -r</code> untuk
+                            menampilkan versi rilis kernel yang aktif:
+                            <pre><code class="language-bash">$ uname -r</code></pre>
+                            <pre><code class="language-output">6.8.0-111-generic</code></pre>
+                        </li>
+                        <li>
+                            Sebagai contoh, AWS memungkinkan pengguna menggelar
+                            berbagai distribusi Linux seperti
+                            <strong>Red Hat</strong>, <strong>SUSE</strong>, dan
+                            <strong>Ubuntu</strong>.
+                        </li>
+                        <li>
+                            Dua keuntungan utama adalah
+                            <strong>skalabilitas</strong> (<em>scalability</em>)
+                            karena sumber daya dapat disesuaikan mengikuti
+                            kebutuhan, serta
+                            <strong>efisiensi biaya</strong> (<em
+                                >cost efficiency</em
+                            >) karena pengguna hanya membayar sumber daya yang
+                            dipakai.
+                        </li>
+                    </ol>
+                </div>
+            </details>
+        </main>
+
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>

@@ -1,59 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop) — Fase 01: Linux Essentials</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-<body data-page="c4">
-  <main class="book-content">
-    <div class="chapter-meta">
-      <span class="meta-pill">Topic 013</span>
-      <span class="meta-pill neutral">Objective 013.3 (Lesson 2)</span>
-      <span class="meta-pill neutral">Weight: 4</span>
-    </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop) — Fase
+            01: Linux Essentials
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="c4">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Topic 013</span>
+                <span class="meta-pill neutral"
+                    >Objective 013.3 (Lesson 2)</span
+                >
+                <span class="meta-pill neutral">Weight: 4</span>
+            </div>
 
-    <h1>C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop)</h1>
+            <h1>
+                C.4. Dasar Shell Scripting — Bagian 2 (Exit Code &amp; Loop)
+            </h1>
 
-    <p>
-      Pada Bab C.3, Anda telah menyusun skrip Bash dasar memakai <em>shebang</em>, variabel, argumen posisional, dan percabangan <code>if</code>. Bab ini melengkapinya agar skrip mampu melaporkan keberhasilan lewat kode keluar (<em>exit code</em>), menerima banyak argumen melalui <code>$@</code>, dan mengotomatisasi tugas berulang dengan perulangan <code>for</code> serta ekspresi glob (<em>glob expressions</em>).
-    </p>
+            <p>
+                Pada Bab C.3, Anda telah menyusun skrip Bash dasar memakai
+                <em>shebang</em>, variabel, argumen posisional, dan percabangan
+                <code>if</code>. Bab ini melengkapinya agar skrip mampu
+                melaporkan keberhasilan lewat kode keluar (<em>exit code</em>),
+                menerima banyak argumen melalui <code>$@</code>, dan
+                mengotomatisasi tugas berulang dengan perulangan
+                <code>for</code> serta ekspresi glob (<em>glob expressions</em
+                >).
+            </p>
 
-    <div class="objectives-box">
-      <h3>Tujuan Pembelajaran (LPI Objective 013.3 — Bagian 2)</h3>
-      <ul>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan arti kode keluar <code>0</code> dan selain <code>0</code> serta perilaku variabel bawaan <code>$?</code>.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menetapkan kode keluar secara eksplisit di dalam skrip memakai perintah <code>exit</code>.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Menangani banyak argumen baris perintah secara dinamis menggunakan variabel <code>$@</code>.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membangun perulangan <code>for</code> untuk mengiterasi daftar nilai, <code>"$@"</code>, dan ekspresi glob (<code>*</code>, <code>?</code>, <code>[ ]</code>) disertai uji berkas <code>[ -f "$file" ]</code>.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Menelusuri keluaran dan kode keluar skrip yang menggabungkan perulangan <code>for</code>, <code>grep</code>, dan pemeriksaan <code>$?</code>.</li>
-      </ul>
-    </div>
+            <div class="objectives-box">
+                <h3>Tujuan Pembelajaran (LPI Objective 013.3 — Bagian 2)</h3>
+                <ul>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Menjelaskan arti kode keluar <code>0</code> dan selain
+                        <code>0</code> serta perilaku variabel bawaan
+                        <code>$?</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Menetapkan kode keluar secara eksplisit di dalam skrip
+                        memakai perintah <code>exit</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Menangani banyak argumen baris perintah secara dinamis
+                        menggunakan variabel <code>$@</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Membangun perulangan <code>for</code> untuk mengiterasi
+                        daftar nilai, <code>"$@"</code>, dan ekspresi glob
+                        (<code>*</code>, <code>?</code>, <code>[ ]</code>)
+                        disertai uji berkas <code>[ -f "$file" ]</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Menelusuri keluaran dan kode keluar skrip yang
+                        menggabungkan perulangan <code>for</code>,
+                        <code>grep</code>, dan pemeriksaan <code>$?</code>.
+                    </li>
+                </ul>
+            </div>
 
-    <div class="chapter-map">
-      <p class="chapter-map-title">Peta Alur Bab</p>
-      <ol>
-        <li><strong>C.4.1</strong> — Memeriksa status eksekusi perintah dengan <code>$?</code> dan menetapkannya memakai <code>exit</code>.</li>
-        <li><strong>C.4.2</strong> — Menerima jumlah argumen tidak terbatas melalui variabel bawaan <code>$@</code>.</li>
-        <li><strong>C.4.3</strong> — Mengulang perintah pada daftar nilai dan berkas lewat perulangan <code>for</code> serta uji <code>-f</code>.</li>
-        <li><strong>C.4.4</strong> — Memproses kelompok berkas berdasarkan pola penamaan menggunakan ekspresi glob.</li>
-      </ol>
-    </div>
+            <div class="chapter-map">
+                <p class="chapter-map-title">Peta Alur Bab</p>
+                <ol>
+                    <li>
+                        <strong>C.4.1</strong> — Memeriksa status eksekusi
+                        perintah dengan <code>$?</code> dan menetapkannya
+                        memakai <code>exit</code>.
+                    </li>
+                    <li>
+                        <strong>C.4.2</strong> — Menerima jumlah argumen tidak
+                        terbatas melalui variabel bawaan <code>$@</code>.
+                    </li>
+                    <li>
+                        <strong>C.4.3</strong> — Mengulang perintah pada daftar
+                        nilai dan berkas lewat perulangan <code>for</code> serta
+                        uji <code>-f</code>.
+                    </li>
+                    <li>
+                        <strong>C.4.4</strong> — Memproses kelompok berkas
+                        berdasarkan pola penamaan menggunakan ekspresi glob.
+                    </li>
+                </ol>
+            </div>
 
-    <h2>C.4.1. Mengapa Skrip Perlu Memeriksa dan Mengembalikan Kode Keluar ($? dan exit)?</h2>
+            <h2>
+                C.4.1. Mengapa Skrip Perlu Memeriksa dan Mengembalikan Kode
+                Keluar ($? dan exit)?
+            </h2>
 
-    <p>
-      Bayangkan sebuah skrip yang menyalin berkas penting ke drive jaringan jarak jauh (<em>remote network drive</em>). Proses penyalinan bisa gagal karena jaringan terputus atau kapasitas penyimpanan penuh. Tanpa penanda status, skrip sulit mengetahui apakah langkah penyalinan berhasil atau gagal.
-    </p>
+            <p>
+                Bayangkan sebuah skrip yang menyalin berkas penting ke drive
+                jaringan jarak jauh (<em>remote network drive</em>). Proses
+                penyalinan bisa gagal karena jaringan terputus atau kapasitas
+                penyimpanan penuh. Tanpa penanda status, skrip sulit mengetahui
+                apakah langkah penyalinan berhasil atau gagal.
+            </p>
 
-    <p>
-      Linux menyelesaikan kebutuhan ini melalui <strong>kode keluar</strong> (<em>exit code</em> atau <em>exit status</em>), yaitu angka yang selalu dikembalikan setiap perintah setelah selesai berjalan. Perhatikan dua hasil skrip <code>new_script.sh</code> serta pemeriksaan kode keluar perintah <code>cat</code> melalui variabel bawaan <strong><code>$?</code></strong> berikut.
-    </p>
+            <p>
+                Linux menyelesaikan kebutuhan ini melalui
+                <strong>kode keluar</strong> (<em>exit code</em> atau
+                <em>exit status</em>), yaitu angka yang selalu dikembalikan
+                setiap perintah setelah selesai berjalan. Perhatikan dua hasil
+                skrip <code>new_script.sh</code> serta pemeriksaan kode keluar
+                perintah <code>cat</code> melalui variabel bawaan
+                <strong><code>$?</code></strong> berikut.
+            </p>
 
-    <pre><code class="language-bash">$ cat new_script.sh</code></pre>
+            <pre><code class="language-bash">$ cat new_script.sh</code></pre>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A simple script to greet a single user.
 if [ $# -eq 1 ]
 then
@@ -64,29 +129,39 @@ else
 fi
 echo "Number of arguments: $#."</code></pre>
 
-    <pre><code class="language-bash">$ echo $?</code></pre>
+            <pre><code class="language-bash">$ echo $?</code></pre>
 
-    <pre><code class="language-output">0</code></pre>
+            <pre><code class="language-output">0</code></pre>
 
-    <pre><code class="language-bash">$ cat dummyfile.sh</code></pre>
+            <pre><code class="language-bash">$ cat dummyfile.sh</code></pre>
 
-    <pre><code class="language-output">cat: dummyfile.sh: No such file or directory</code></pre>
+            <pre><code class="language-output">cat: dummyfile.sh: No such file or directory</code></pre>
 
-    <pre><code class="language-bash">$ echo $?</code></pre>
+            <pre><code class="language-bash">$ echo $?</code></pre>
 
-    <pre><code class="language-output">1</code></pre>
+            <pre><code class="language-output">1</code></pre>
 
-    <p>
-      Variabel <code>$?</code> selalu menyimpan kode keluar dari <strong>perintah terakhir yang baru saja berjalan</strong>. Hampir seluruh perintah Linux mengikuti konvensi tetap: nilai <code>0</code> menandakan eksekusi <strong>sukses</strong>, sedangkan angka selain <code>0</code> (seperti <code>1</code> atau <code>2</code>) menandakan <strong>galat</strong>.
-    </p>
+            <p>
+                Variabel <code>$?</code> selalu menyimpan kode keluar dari
+                <strong>perintah terakhir yang baru saja berjalan</strong>.
+                Hampir seluruh perintah Linux mengikuti konvensi tetap: nilai
+                <code>0</code> menandakan eksekusi <strong>sukses</strong>,
+                sedangkan angka selain <code>0</code> (seperti
+                <code>1</code> atau <code>2</code>) menandakan
+                <strong>galat</strong>.
+            </p>
 
-    <h3>Menetapkan Kode Keluar Sendiri dengan Perintah exit</h3>
+            <h3>Menetapkan Kode Keluar Sendiri dengan Perintah exit</h3>
 
-    <p>
-      Skrip buatan Anda juga sebaiknya mengembalikan kode keluar yang jelas: <code>exit 0</code> untuk jalur sukses dan <code>exit 1</code> untuk jalur gagal. Perbarui <code>new_script.sh</code> lalu periksa nilai <code>$?</code> setelah dijalankan.
-    </p>
+            <p>
+                Skrip buatan Anda juga sebaiknya mengembalikan kode keluar yang
+                jelas: <code>exit 0</code> untuk jalur sukses dan
+                <code>exit 1</code> untuk jalur gagal. Perbarui
+                <code>new_script.sh</code> lalu periksa nilai
+                <code>$?</code> setelah dijalankan.
+            </p>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A simple script to greet a single user.
 if [ $# -eq 1 ]
 then
@@ -99,70 +174,126 @@ else
 fi
 echo "Number of arguments: $#."</code></pre>
 
-    <pre><code class="language-bash">$ ./new_script.sh Carol</code></pre>
+            <pre><code class="language-bash">$ ./new_script.sh Carol</code></pre>
 
-    <pre><code class="language-output">Hello Carol!</code></pre>
+            <pre><code class="language-output">Hello Carol!</code></pre>
 
-    <pre><code class="language-bash">$ echo $?</code></pre>
+            <pre><code class="language-bash">$ echo $?</code></pre>
 
-    <pre><code class="language-output">0</code></pre>
+            <pre><code class="language-output">0</code></pre>
 
-    <div class="analogy-box">
-      <p class="analogy-title">Analogi: Lampu Indikator Status pada Mesin Produksi</p>
-      <p>
-        Bayangkan kode keluar seperti lampu status di akhir tiap stasiun kerja pabrik. Lampu hijau bernomor <code>0</code> memberi sinyal proses beres tanpa masalah, sedangkan kode selain nol (<code>1</code>, <code>2</code>, dan seterusnya) menunjukkan jenis gangguan tertentu agar operator atau skrip berikutnya dapat segera bertindak.
-      </p>
-      <p class="analogy-limit">
-        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika perintah baru mulai berjalan. Variabel <code>$?</code> tidak menyimpan riwayat lampu, melainkan langsung tertimpa oleh status perintah terakhir—bahkan setelah Anda menjalankan <code>echo $?</code>.
-      </p>
-    </div>
+            <div class="analogy-box">
+                <p class="analogy-title">
+                    Analogi: Lampu Indikator Status pada Mesin Produksi
+                </p>
+                <p>
+                    Bayangkan kode keluar seperti lampu status di akhir tiap
+                    stasiun kerja pabrik. Lampu hijau bernomor
+                    <code>0</code> memberi sinyal proses beres tanpa masalah,
+                    sedangkan kode selain nol (<code>1</code>, <code>2</code>,
+                    dan seterusnya) menunjukkan jenis gangguan tertentu agar
+                    operator atau skrip berikutnya dapat segera bertindak.
+                </p>
+                <p class="analogy-limit">
+                    <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku
+                    ketika perintah baru mulai berjalan. Variabel
+                    <code>$?</code> tidak menyimpan riwayat lampu, melainkan
+                    langsung tertimpa oleh status perintah terakhir—bahkan
+                    setelah Anda menjalankan <code>echo $?</code>.
+                </p>
+            </div>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Waspadai Miskonsepsi: Kode 1 Berarti Sukses (True)</p>
-      <p>
-        Banyak orang yang terbiasa dengan bahasa pemrograman lain mengira kode keluar <code>1</code> berarti sukses (<em>true</em>) dan <code>0</code> berarti gagal (<em>false</em>). Padahal di Linux berlaku sebaliknya, karena <code>0</code> menandakan nol galat (sukses) sehingga angka selain nol tersedia luas untuk membedakan beragam kode kesalahan.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">
+                    Waspadai Miskonsepsi: Kode 1 Berarti Sukses (True)
+                </p>
+                <p>
+                    Banyak orang yang terbiasa dengan bahasa pemrograman lain
+                    mengira kode keluar <code>1</code> berarti sukses
+                    (<em>true</em>) dan <code>0</code> berarti gagal
+                    (<em>false</em>). Padahal di Linux berlaku sebaliknya,
+                    karena <code>0</code> menandakan nol galat (sukses) sehingga
+                    angka selain nol tersedia luas untuk membedakan beragam kode
+                    kesalahan.
+                </p>
+            </div>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan: Perintah exit Menghentikan Skrip Seketika</p>
-      <p>
-        Pada eksekusi <code>./new_script.sh Carol</code> di atas, baris terakhir <code>echo "Number of arguments: $#."</code> tidak tercetak sama sekali. Perintah <code>exit</code> langsung mengakhiri proses skrip pada titik itu, sehingga seluruh baris di bawahnya dilewati.
-      </p>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan: Perintah exit Menghentikan Skrip Seketika
+                </p>
+                <p>
+                    Pada eksekusi <code>./new_script.sh Carol</code> di atas,
+                    baris terakhir
+                    <code>echo "Number of arguments: $#."</code> tidak tercetak
+                    sama sekali. Perintah <code>exit</code> langsung mengakhiri
+                    proses skrip pada titik itu, sehingga seluruh baris di
+                    bawahnya dilewati.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.1</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Setelah <code>cat tidakada.txt</code> gagal, Anda mengetik <code>echo $?</code> dua kali berturut-turut. Mengapa panggilan pertama mencetak <code>1</code> tetapi panggilan kedua mencetak <code>0</code>?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Pada skrip yang berhenti karena jumlah argumen tidak memenuhi syarat, perintah <code>exit</code> apa yang paling tepat Anda tulis?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Panggilan pertama membaca status <code>cat</code> yang gagal (<code>1</code>); panggilan kedua membaca status <code>echo $?</code> sebelumnya yang berjalan sukses (<code>0</code>).</li>
-            <li>Gunakan kode selain nol, lazimnya <code>exit 1</code>, untuk menandakan skrip berhenti karena galat masukan.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.1</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Setelah
+                        <code>cat tidakada.txt</code> gagal, Anda mengetik
+                        <code>echo $?</code> dua kali berturut-turut. Mengapa
+                        panggilan pertama mencetak <code>1</code> tetapi
+                        panggilan kedua mencetak <code>0</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Pada
+                        skrip yang berhenti karena jumlah argumen tidak memenuhi
+                        syarat, perintah <code>exit</code> apa yang paling tepat
+                        Anda tulis?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Panggilan pertama membaca status
+                                <code>cat</code> yang gagal (<code>1</code>);
+                                panggilan kedua membaca status
+                                <code>echo $?</code> sebelumnya yang berjalan
+                                sukses (<code>0</code>).
+                            </li>
+                            <li>
+                                Gunakan kode selain nol, lazimnya
+                                <code>exit 1</code>, untuk menandakan skrip
+                                berhenti karena galat masukan.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Skrip <code>new_script.sh</code> baru mampu menyapa tepat satu nama. Berikutnya, kita memperluas skrip agar menerima berapa pun jumlah argumen secara dinamis.
-    </p>
+            <p class="transition-note">
+                Skrip <code>new_script.sh</code> baru mampu menyapa tepat satu
+                nama. Berikutnya, kita memperluas skrip agar menerima berapa pun
+                jumlah argumen secara dinamis.
+            </p>
 
-    <h2>C.4.2. Menampung Banyak Argumen Secara Dinamis dengan $@</h2>
+            <h2>C.4.2. Menampung Banyak Argumen Secara Dinamis dengan $@</h2>
 
-    <p>
-      Jika Anda ingin menyapa banyak pengguna sekaligus, menulis <code>$1</code>, <code>$2</code>, hingga <code>$9</code> secara manual tidak praktis karena jumlah argumen bisa berubah-ubah. Untuk mengatasinya, Bash menyediakan variabel bawaan <strong><code>$@</code></strong> yang menampung seluruh argumen baris perintah sekaligus.
-    </p>
+            <p>
+                Jika Anda ingin menyapa banyak pengguna sekaligus, menulis
+                <code>$1</code>, <code>$2</code>, hingga <code>$9</code> secara
+                manual tidak praktis karena jumlah argumen bisa berubah-ubah.
+                Untuk mengatasinya, Bash menyediakan variabel bawaan
+                <strong><code>$@</code></strong> yang menampung seluruh argumen
+                baris perintah sekaligus.
+            </p>
 
-    <p>
-      Pada skrip <code>friendly2.sh</code> berikut, nol argumen memicu galat (<code>exit 1</code>), sedangkan satu argumen atau lebih langsung disapa memakai <code>$@</code>.
-    </p>
+            <p>
+                Pada skrip <code>friendly2.sh</code> berikut, nol argumen memicu
+                galat (<code>exit 1</code>), sedangkan satu argumen atau lebih
+                langsung disapa memakai <code>$@</code>.
+            </p>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A more friendly script to greet users
 if [ $# -eq 0 ]
 then
@@ -173,120 +304,187 @@ else
   exit 0
 fi</code></pre>
 
-    <pre><code class="language-bash">$ ./friendly2.sh Carol Dave Henry</code></pre>
+            <pre><code class="language-bash">$ ./friendly2.sh Carol Dave Henry</code></pre>
 
-    <pre><code class="language-output">Hello Carol Dave Henry!</code></pre>
+            <pre><code class="language-output">Hello Carol Dave Henry!</code></pre>
 
-    <p>
-      Bash memecah (<em>parse</em>) argumen berpemisah spasi ke dalam <code>$@</code>. Sumber LPI mengilustrasikan susunan posisi <code>$@</code> dalam tabel berikut serta menyamakannya dengan <em>array</em> melalui variabel <code>FRIENDS="Carol Dave Henry"</code> <span class="verify-tag">[PERLU VERIFIKASI: sumber LPI memberi indeks posisi $@ mulai dari 0 dan menyebut FRIENDS="Carol Dave Henry" sebagai array; secara teknis di Bash, parameter posisional dimulai dari $1 ($0 adalah nama skrip), sedangkan FRIENDS="..." adalah satu variabel string berpemisah spasi, bukan array Bash yang memakai tanda kurung (...)]</span>.
-    </p>
+            <p>
+                Bash memecah (<em>parse</em>) argumen berpemisah spasi ke dalam
+                <code>$@</code>. Sumber LPI mengilustrasikan susunan posisi
+                <code>$@</code> dalam tabel berikut serta menyamakannya dengan
+                <em>array</em> melalui variabel
+                <code>FRIENDS="Carol Dave Henry"</code>
+                <span class="verify-tag"
+                    >[PERLU VERIFIKASI: sumber LPI memberi indeks posisi $@
+                    mulai dari 0 dan menyebut FRIENDS="Carol Dave Henry" sebagai
+                    array; secara teknis di Bash, parameter posisional dimulai
+                    dari $1 ($0 adalah nama skrip), sedangkan FRIENDS="..."
+                    adalah satu variabel string berpemisah spasi, bukan array
+                    Bash yang memakai tanda kurung (...)]</span
+                >.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Position</th>
-          <th>0</th>
-          <th>1</th>
-          <th>2</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Contents</strong></td>
-          <td><code>Carol</code></td>
-          <td><code>Dave</code></td>
-          <td><code>Henry</code></td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>0</th>
+                        <th>1</th>
+                        <th>2</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Contents</strong></td>
+                        <td><code>Carol</code></td>
+                        <td><code>Dave</code></td>
+                        <td><code>Henry</code></td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <pre><code class="language-bash">FRIENDS="Carol Dave Henry"</code></pre>
+            <pre><code class="language-bash">FRIENDS="Carol Dave Henry"</code></pre>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.2</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa <code>$@</code> lebih fleksibel daripada memanggil <code>$1 $2 $3</code> secara manual?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Apa keluaran dan kode keluar (<code>$?</code>) jika Anda menjalankan <code>./friendly2.sh</code> tanpa argumen sama sekali?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Karena <code>$@</code> otomatis memuat seluruh argumen yang diberikan pengguna tanpa perlu tahu jumlah pastinya sejak awal.</li>
-            <li>Mencetak <code>Please enter at least one user to greet.</code> dan mengembalikan kode keluar <code>1</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.2</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Mengapa
+                        <code>$@</code> lebih fleksibel daripada memanggil
+                        <code>$1 $2 $3</code> secara manual?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Apa
+                        keluaran dan kode keluar (<code>$?</code>) jika Anda
+                        menjalankan <code>./friendly2.sh</code> tanpa argumen
+                        sama sekali?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Karena <code>$@</code> otomatis memuat seluruh
+                                argumen yang diberikan pengguna tanpa perlu tahu
+                                jumlah pastinya sejak awal.
+                            </li>
+                            <li>
+                                Mencetak
+                                <code
+                                    >Please enter at least one user to
+                                    greet.</code
+                                >
+                                dan mengembalikan kode keluar <code>1</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Menampung seluruh argumen dalam <code>$@</code> saja belum cukup bila Anda ingin memproses setiap item satu per satu. Subbagian berikutnya memperkenalkan perulangan <code>for</code>.
-    </p>
+            <p class="transition-note">
+                Menampung seluruh argumen dalam <code>$@</code> saja belum cukup
+                bila Anda ingin memproses setiap item satu per satu. Subbagian
+                berikutnya memperkenalkan perulangan <code>for</code>.
+            </p>
 
-    <h2>C.4.3. Mengotomatisasi Tugas Berulang dengan Perulangan for dan Uji Berkas -f</h2>
+            <h2>
+                C.4.3. Mengotomatisasi Tugas Berulang dengan Perulangan for dan
+                Uji Berkas -f
+            </h2>
 
-    <p>
-      Saat harus menyapa tiap nama pada baris terpisah atau menyalin banyak berkas ke folder cadangan, menulis perintah satu per satu sangat melelahkan. Dalam Bash, <strong>perulangan <code>for</code></strong> (<em>for loop</em>) mengulang blok perintah untuk setiap elemen dalam sebuah daftar secara berurutan.
-    </p>
+            <p>
+                Saat harus menyapa tiap nama pada baris terpisah atau menyalin
+                banyak berkas ke folder cadangan, menulis perintah satu per satu
+                sangat melelahkan. Dalam Bash,
+                <strong>perulangan <code>for</code></strong> (<em>for loop</em>)
+                mengulang blok perintah untuk setiap elemen dalam sebuah daftar
+                secara berurutan.
+            </p>
 
-    <p>
-      Pada setiap putaran (<em>iterasi</em>), satu nilai dari daftar masuk ke variabel perulangan, lalu perintah di antara <code>do</code> dan <code>done</code> dijalankan. Bentuk umumnya adalah sebagai berikut:
-    </p>
+            <p>
+                Pada setiap putaran (<em>iterasi</em>), satu nilai dari daftar
+                masuk ke variabel perulangan, lalu perintah di antara
+                <code>do</code> dan <code>done</code> dijalankan. Bentuk umumnya
+                adalah sebagai berikut:
+            </p>
 
-    <pre><code class="language-bash">for &lt;variable&gt; in &lt;list&gt;; do
+            <pre><code class="language-bash">for &lt;variable&gt; in &lt;list&gt;; do
   &lt;commands&gt;
 done</code></pre>
 
-    <ul>
-      <li><strong><code>variable</code>:</strong> Menampung nilai elemen aktif pada setiap iterasi.</li>
-      <li><strong><code>list</code>:</strong> Urutan nilai yang dipisahkan oleh spasi.</li>
-      <li><strong><code>commands</code>:</strong> Satu atau lebih perintah yang dieksekusi untuk setiap elemen.</li>
-    </ul>
+            <ul>
+                <li>
+                    <strong><code>variable</code>:</strong> Menampung nilai
+                    elemen aktif pada setiap iterasi.
+                </li>
+                <li>
+                    <strong><code>list</code>:</strong> Urutan nilai yang
+                    dipisahkan oleh spasi.
+                </li>
+                <li>
+                    <strong><code>commands</code>:</strong> Satu atau lebih
+                    perintah yang dieksekusi untuk setiap elemen.
+                </li>
+            </ul>
 
-    <p>
-      Skrip <code>array.sh</code> berikut memproses daftar tiga nama secara manual lalu mencetak sapaan masing-masing.
-    </p>
+            <p>
+                Skrip <code>array.sh</code> berikut memproses daftar tiga nama
+                secara manual lalu mencetak sapaan masing-masing.
+            </p>
 
-    <pre><code class="language-bash">$ cat array.sh</code></pre>
+            <pre><code class="language-bash">$ cat array.sh</code></pre>
 
-    <pre><code class="language-bash">for name in Alice Bob Carol; do
+            <pre><code class="language-bash">for name in Alice Bob Carol; do
   echo "Hello $name"
 done</code></pre>
 
-    <pre><code class="language-bash">$ ./array.sh</code></pre>
+            <pre><code class="language-bash">$ ./array.sh</code></pre>
 
-    <pre><code class="language-output">Hello Alice
+            <pre><code class="language-output">Hello Alice
 Hello Bob
 Hello Carol</code></pre>
 
-    <h3>Membangun Skrip Cadangan (backup.sh) dengan "$@" dan Uji Berkas -f</h3>
+            <h3>
+                Membangun Skrip Cadangan (backup.sh) dengan "$@" dan Uji Berkas
+                -f
+            </h3>
 
-    <p>
-      Di lingkungan sistem Linux, perulangan <code>for</code> lazim dipakai untuk memproses nama pengguna, layanan, direktori, atau kumpulan berkas. Siapkan direktori <code>backup</code> beserta tiga berkas uji, lalu buat versi awal <code>backup.sh</code>.
-    </p>
+            <p>
+                Di lingkungan sistem Linux, perulangan <code>for</code> lazim
+                dipakai untuk memproses nama pengguna, layanan, direktori, atau
+                kumpulan berkas. Siapkan direktori <code>backup</code> beserta
+                tiga berkas uji, lalu buat versi awal <code>backup.sh</code>.
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
+            <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
 $ mkdir backup
 $ touch report.txt notes.txt data.txt</code></pre>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A simple backup script
 for file in report.txt notes.txt data.txt; do
   echo "Copying $file"
   cp "$file" backup/
 done</code></pre>
 
-    <pre><code class="language-bash">$ ./backup.sh</code></pre>
+            <pre><code class="language-bash">$ ./backup.sh</code></pre>
 
-    <pre><code class="language-output">Copying report.txt
+            <pre><code class="language-output">Copying report.txt
 Copying notes.txt
 Copying data.txt</code></pre>
 
-    <p>
-      Agar <code>backup.sh</code> lebih luwes dan aman, kita menerapkan dua perbaikan. Skrip kini menerima daftar berkas lewat <code>"$@"</code> dan memeriksa keberadaannya memakai operator uji <strong><code>-f</code></strong> (memastikan jalur ada sebagai berkas reguler). Tanda kutip ganda pada <code>"$file"</code> melindungi nama berkas berspasi atau berkarakter khusus.
-    </p>
+            <p>
+                Agar <code>backup.sh</code> lebih luwes dan aman, kita
+                menerapkan dua perbaikan. Skrip kini menerima daftar berkas
+                lewat <code>"$@"</code> dan memeriksa keberadaannya memakai
+                operator uji <strong><code>-f</code></strong> (memastikan jalur
+                ada sebagai berkas reguler). Tanda kutip ganda pada
+                <code>"$file"</code> melindungi nama berkas berspasi atau
+                berkarakter khusus.
+            </p>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 for file in "$@"; do
   if [ -f "$file" ]
   then
@@ -297,120 +495,529 @@ for file in "$@"; do
   fi
 done</code></pre>
 
-    <pre><code class="language-bash">$ ./backup.sh report.txt notes.txt missing.txt</code></pre>
+            <pre><code class="language-bash">$ ./backup.sh report.txt notes.txt missing.txt</code></pre>
 
-    <pre><code class="language-output">Copying report.txt
+            <pre><code class="language-output">Copying report.txt
 Copying notes.txt
 Skipping missing.txt: file not found</code></pre>
 
-    <figure class="visual-figure">
-      <svg class="zed-svg" viewBox="0 0 720 364" role="img" aria-label="Diagram alur eksekusi perulangan for pada backup.sh dilengkapi uji berkas -f dan pengecekan kode keluar $?">
-        <defs>
-          <marker id="c4-arr-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-          <marker id="c4-arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
-          </marker>
-          <marker id="c4-arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-red)" />
-          </marker>
-          <marker id="c4-arr-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-purple)" />
-          </marker>
-        </defs>
+            <figure class="visual-figure">
+                <svg
+                    class="zed-svg"
+                    viewBox="0 0 720 364"
+                    role="img"
+                    aria-label="Diagram alur eksekusi perulangan for pada backup.sh dilengkapi uji berkas -f dan pengecekan kode keluar $?"
+                >
+                    <defs>
+                        <marker
+                            id="c4-arr-accent"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--accent)"
+                            />
+                        </marker>
+                        <marker
+                            id="c4-arr-green"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--col-green)"
+                            />
+                        </marker>
+                        <marker
+                            id="c4-arr-red"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--col-red)"
+                            />
+                        </marker>
+                        <marker
+                            id="c4-arr-purple"
+                            viewBox="0 0 10 10"
+                            refX="9"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--col-purple)"
+                            />
+                        </marker>
+                    </defs>
 
-        <rect x="1" y="1" width="718" height="362" rx="6" fill="var(--bg-editor)" stroke="var(--border-strong)" />
-        <text x="20" y="26" fill="var(--text-heading)" font-size="12" font-weight="600">ALUR EKSEKUSI FOR LOOP (backup.sh) DAN KODE KELUAR ($?)</text>
+                    <rect
+                        x="1"
+                        y="1"
+                        width="718"
+                        height="362"
+                        rx="6"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                    />
+                    <text
+                        x="20"
+                        y="26"
+                        fill="var(--text-heading)"
+                        font-size="12"
+                        font-weight="600"
+                    >
+                        ALUR EKSEKUSI FOR LOOP (backup.sh) DAN KODE KELUAR ($?)
+                    </text>
 
-        <!-- Step 1: Input list -->
-        <rect x="42" y="48" width="154" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5" />
-        <text x="54" y="68" fill="var(--accent)" font-size="11" font-weight="600">Daftar Masukan</text>
-        <text x="54" y="86" fill="var(--text-primary)" font-size="10">"$@" atau *.txt</text>
-        <text x="54" y="102" fill="var(--text-muted)" font-size="10">report, notes, ...</text>
+                    <!-- Step 1: Input list -->
+                    <rect
+                        x="42"
+                        y="48"
+                        width="154"
+                        height="64"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="54"
+                        y="68"
+                        fill="var(--accent)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        Daftar Masukan
+                    </text>
+                    <text
+                        x="54"
+                        y="86"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        "$@" atau *.txt
+                    </text>
+                    <text
+                        x="54"
+                        y="102"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        report, notes, ...
+                    </text>
 
-        <!-- Arrow 1 -> 2 -->
-        <line x1="196" y1="72" x2="230" y2="72" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#c4-arr-accent)" />
+                    <!-- Arrow 1 -> 2 -->
+                    <line
+                        x1="196"
+                        y1="72"
+                        x2="230"
+                        y2="72"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-accent)"
+                    />
 
-        <!-- Step 2: Loop condition -->
-        <rect x="236" y="48" width="188" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--col-purple)" stroke-width="1.5" />
-        <text x="248" y="68" fill="var(--col-purple)" font-size="11" font-weight="600">for file in "$@"</text>
-        <text x="248" y="86" fill="var(--text-primary)" font-size="10">Masih ada item?</text>
-        <text x="248" y="102" fill="var(--text-muted)" font-size="10">Ambil 1 nama ke file</text>
+                    <!-- Step 2: Loop condition -->
+                    <rect
+                        x="236"
+                        y="48"
+                        width="188"
+                        height="64"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="248"
+                        y="68"
+                        fill="var(--col-purple)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        for file in "$@"
+                    </text>
+                    <text
+                        x="248"
+                        y="86"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Masih ada item?
+                    </text>
+                    <text
+                        x="248"
+                        y="102"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        Ambil 1 nama ke file
+                    </text>
 
-        <!-- Arrow 2 -> End (Habis) -->
-        <line x1="424" y1="80" x2="488" y2="80" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#c4-arr-green)" />
-        <text x="436" y="72" fill="var(--col-green)" font-size="10" font-weight="600">Habis</text>
+                    <!-- Arrow 2 -> End (Habis) -->
+                    <line
+                        x1="424"
+                        y1="80"
+                        x2="488"
+                        y2="80"
+                        stroke="var(--col-green)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-green)"
+                    />
+                    <text
+                        x="436"
+                        y="72"
+                        fill="var(--col-green)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        Habis
+                    </text>
 
-        <!-- End Box -->
-        <rect x="494" y="48" width="206" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.5" />
-        <text x="506" y="68" fill="var(--col-green)" font-size="11" font-weight="600">Selesai (done)</text>
-        <text x="506" y="86" fill="var(--text-primary)" font-size="10">Keluar dari perulangan</text>
-        <text x="506" y="102" fill="var(--text-muted)" font-size="10">exit 0 (skrip sukses)</text>
+                    <!-- End Box -->
+                    <rect
+                        x="494"
+                        y="48"
+                        width="206"
+                        height="64"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="506"
+                        y="68"
+                        fill="var(--col-green)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        Selesai (done)
+                    </text>
+                    <text
+                        x="506"
+                        y="86"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Keluar dari perulangan
+                    </text>
+                    <text
+                        x="506"
+                        y="102"
+                        fill="var(--text-muted)"
+                        font-size="10"
+                    >
+                        exit 0 (skrip sukses)
+                    </text>
 
-        <!-- Arrow 2 -> Test (Ada item) -->
-        <line x1="330" y1="112" x2="330" y2="150" stroke="var(--col-purple)" stroke-width="1.5" marker-end="url(#c4-arr-purple)" />
-        <text x="340" y="136" fill="var(--col-purple)" font-size="10" font-weight="600">Ada item</text>
+                    <!-- Arrow 2 -> Test (Ada item) -->
+                    <line
+                        x1="330"
+                        y1="112"
+                        x2="330"
+                        y2="150"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-purple)"
+                    />
+                    <text
+                        x="340"
+                        y="136"
+                        fill="var(--col-purple)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        Ada item
+                    </text>
 
-        <!-- Step 3: File test -->
-        <rect x="236" y="156" width="188" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--col-yellow)" stroke-width="1.5" />
-        <text x="248" y="178" fill="var(--col-yellow)" font-size="11" font-weight="600">Uji: [ -f "$file" ]</text>
-        <text x="248" y="198" fill="var(--text-primary)" font-size="10">Berkas reguler ada?</text>
+                    <!-- Step 3: File test -->
+                    <rect
+                        x="236"
+                        y="156"
+                        width="188"
+                        height="62"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-yellow)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="248"
+                        y="178"
+                        fill="var(--col-yellow)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        Uji: [ -f "$file" ]
+                    </text>
+                    <text
+                        x="248"
+                        y="198"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Berkas reguler ada?
+                    </text>
 
-        <!-- Branch Left (Tidak) -->
-        <path d="M 236 187 L 123 187 L 123 250" fill="none" stroke="var(--col-red)" stroke-width="1.5" marker-end="url(#c4-arr-red)" />
-        <text x="158" y="179" fill="var(--col-red)" font-size="10" font-weight="600">Tidak</text>
+                    <!-- Branch Left (Tidak) -->
+                    <path
+                        d="M 236 187 L 123 187 L 123 250"
+                        fill="none"
+                        stroke="var(--col-red)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-red)"
+                    />
+                    <text
+                        x="158"
+                        y="179"
+                        fill="var(--col-red)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        Tidak
+                    </text>
 
-        <rect x="42" y="256" width="162" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--col-red)" stroke-width="1.5" />
-        <text x="54" y="278" fill="var(--col-red)" font-size="11" font-weight="600">Lewati Berkas</text>
-        <text x="54" y="298" fill="var(--text-primary)" font-size="10">echo "Skipping..."</text>
+                    <rect
+                        x="42"
+                        y="256"
+                        width="162"
+                        height="62"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-red)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="54"
+                        y="278"
+                        fill="var(--col-red)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        Lewati Berkas
+                    </text>
+                    <text
+                        x="54"
+                        y="298"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        echo "Skipping..."
+                    </text>
 
-        <!-- Branch Down (Ya) -->
-        <line x1="330" y1="218" x2="330" y2="250" stroke="var(--col-green)" stroke-width="1.5" marker-end="url(#c4-arr-green)" />
-        <text x="340" y="240" fill="var(--col-green)" font-size="10" font-weight="600">Ya</text>
+                    <!-- Branch Down (Ya) -->
+                    <line
+                        x1="330"
+                        y1="218"
+                        x2="330"
+                        y2="250"
+                        stroke="var(--col-green)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-green)"
+                    />
+                    <text
+                        x="340"
+                        y="240"
+                        fill="var(--col-green)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        Ya
+                    </text>
 
-        <rect x="236" y="256" width="188" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.5" />
-        <text x="248" y="278" fill="var(--col-green)" font-size="11" font-weight="600">cp "$file" backup/</text>
-        <text x="248" y="298" fill="var(--text-primary)" font-size="10">Salin berkas &amp; set $?</text>
+                    <rect
+                        x="236"
+                        y="256"
+                        width="188"
+                        height="62"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="248"
+                        y="278"
+                        fill="var(--col-green)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        cp "$file" backup/
+                    </text>
+                    <text
+                        x="248"
+                        y="298"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Salin berkas &amp; set $?
+                    </text>
 
-        <!-- Arrow to Exit Status Box -->
-        <line x1="424" y1="287" x2="488" y2="287" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#c4-arr-accent)" />
-        <text x="448" y="279" fill="var(--accent)" font-size="10.5" font-weight="600">$?</text>
+                    <!-- Arrow to Exit Status Box -->
+                    <line
+                        x1="424"
+                        y1="287"
+                        x2="488"
+                        y2="287"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-accent)"
+                    />
+                    <text
+                        x="448"
+                        y="279"
+                        fill="var(--accent)"
+                        font-size="10.5"
+                        font-weight="600"
+                    >
+                        $?
+                    </text>
 
-        <rect x="494" y="256" width="206" height="62" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.5" />
-        <text x="506" y="278" fill="var(--accent)" font-size="11" font-weight="600">Cek Kode Keluar ($?)</text>
-        <text x="506" y="298" fill="var(--text-primary)" font-size="10">0 = sukses | !=0 = galat</text>
+                    <rect
+                        x="494"
+                        y="256"
+                        width="206"
+                        height="62"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--accent)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="506"
+                        y="278"
+                        fill="var(--accent)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        Cek Kode Keluar ($?)
+                    </text>
+                    <text
+                        x="506"
+                        y="298"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        0 = sukses | !=0 = galat
+                    </text>
 
-        <!-- Return Loop Path -->
-        <path d="M 330 318 L 330 344 L 18 344 L 18 134 L 216 134 L 216 96 L 230 96" fill="none" stroke="var(--col-purple)" stroke-width="1.5" marker-end="url(#c4-arr-purple)" />
-        <line x1="123" y1="318" x2="123" y2="344" stroke="var(--col-purple)" stroke-width="1.5" />
-        <text x="150" y="338" fill="var(--col-purple)" font-size="10" font-weight="600">Ulangi untuk item berikutnya</text>
-      </svg>
-      <figcaption><strong>Gambar C.4.1.</strong> Alur eksekusi perulangan <code>for</code> pada <code>backup.sh</code> yang menguji keberadaan berkas memakai <code>[ -f "$file" ]</code> dan menghasilkan kode keluar <code>$?</code> pada tiap aksi.</figcaption>
-    </figure>
+                    <!-- Return Loop Path -->
+                    <path
+                        d="M 330 318 L 330 344 L 18 344 L 18 134 L 216 134 L 216 96 L 230 96"
+                        fill="none"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.5"
+                        marker-end="url(#c4-arr-purple)"
+                    />
+                    <line
+                        x1="123"
+                        y1="318"
+                        x2="123"
+                        y2="344"
+                        stroke="var(--col-purple)"
+                        stroke-width="1.5"
+                    />
+                    <text
+                        x="150"
+                        y="338"
+                        fill="var(--col-purple)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        Ulangi untuk item berikutnya
+                    </text>
+                </svg>
+                <figcaption>
+                    <strong>Gambar C.4.1.</strong> Alur eksekusi perulangan
+                    <code>for</code> pada <code>backup.sh</code> yang menguji
+                    keberadaan berkas memakai <code>[ -f "$file" ]</code> dan
+                    menghasilkan kode keluar <code>$?</code> pada tiap aksi.
+                </figcaption>
+            </figure>
 
-    <div class="worked-example">
-      <div class="we-header">Worked Example Bertahap: Perulangan for dengan Uji Berkas dan $?</div>
+            <div class="worked-example">
+                <div class="we-header">
+                    Worked Example Bertahap: Perulangan for dengan Uji Berkas
+                    dan $?
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 1 — Contoh Lengkap &amp; Alasan Langkah</span>
-        <p>
-          <strong>Kasus:</strong> Telusuri apa yang terjadi saat <code>./backup.sh report.txt notes.txt missing.txt</code> dijalankan.
-        </p>
-        <ol>
-          <li><strong>Iterasi 1 (<code>file="report.txt"</code>):</strong> Kondisi <code>[ -f "report.txt" ]</code> bernilai benar, lalu <code>cp</code> menyalin berkas ke <code>backup/</code>.</li>
-          <li><strong>Iterasi 2 (<code>file="notes.txt"</code>):</strong> Kondisi <code>[ -f "notes.txt" ]</code> bernilai benar, lalu berkas kedua disalin ke <code>backup/</code>.</li>
-          <li><strong>Iterasi 3 (<code>file="missing.txt"</code>):</strong> Karena berkas tidak ada, blok <code>else</code> berjalan dan mencetak <code>Skipping missing.txt: file not found</code> tanpa memicu galat <code>cp</code>.</li>
-          <li><strong>Selesai:</strong> Semua elemen <code>"$@"</code> telah diproses sehingga perulangan berakhir di <code>done</code>.</li>
-        </ol>
-      </div>
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 1 — Contoh Lengkap &amp; Alasan Langkah</span
+                    >
+                    <p>
+                        <strong>Kasus:</strong> Telusuri apa yang terjadi saat
+                        <code
+                            >./backup.sh report.txt notes.txt missing.txt</code
+                        >
+                        dijalankan.
+                    </p>
+                    <ol>
+                        <li>
+                            <strong
+                                >Iterasi 1
+                                (<code>file="report.txt"</code>):</strong
+                            >
+                            Kondisi <code>[ -f "report.txt" ]</code> bernilai
+                            benar, lalu <code>cp</code> menyalin berkas ke
+                            <code>backup/</code>.
+                        </li>
+                        <li>
+                            <strong
+                                >Iterasi 2
+                                (<code>file="notes.txt"</code>):</strong
+                            >
+                            Kondisi <code>[ -f "notes.txt" ]</code> bernilai
+                            benar, lalu berkas kedua disalin ke
+                            <code>backup/</code>.
+                        </li>
+                        <li>
+                            <strong
+                                >Iterasi 3
+                                (<code>file="missing.txt"</code>):</strong
+                            >
+                            Karena berkas tidak ada, blok
+                            <code>else</code> berjalan dan mencetak
+                            <code>Skipping missing.txt: file not found</code>
+                            tanpa memicu galat <code>cp</code>.
+                        </li>
+                        <li>
+                            <strong>Selesai:</strong> Semua elemen
+                            <code>"$@"</code> telah diproses sehingga perulangan
+                            berakhir di <code>done</code>.
+                        </li>
+                    </ol>
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 2 — Lengkapi Langkah Kosong (Contoh Ilustratif)</span>
-        <p>
-          Lengkapi bagian <code>____</code> agar skrip memeriksa setiap argumen dan mencetak status apakah berkas tersebut ada atau tidak.
-        </p>
-        <pre><code class="language-bash">#!/bin/bash
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 2 — Lengkapi Langkah Kosong (Contoh
+                        Ilustratif)</span
+                    >
+                    <p>
+                        Lengkapi bagian <code>____</code> agar skrip memeriksa
+                        setiap argumen dan mencetak status apakah berkas
+                        tersebut ada atau tidak.
+                    </p>
+                    <pre><code class="language-bash">#!/bin/bash
 for item in "____"; ____
   if [ ____ "$item" ]; then
     echo "$item: ADA"
@@ -418,10 +1025,10 @@ for item in "____"; ____
     echo "$item: TIDAK ADA"
   fi
 ____</code></pre>
-        <details class="answer-box">
-          <summary>Lihat Kunci Tahap 2</summary>
-          <div class="answer-content">
-            <pre><code class="language-bash">#!/bin/bash
+                    <details class="answer-box">
+                        <summary>Lihat Kunci Tahap 2</summary>
+                        <div class="answer-content">
+                            <pre><code class="language-bash">#!/bin/bash
 for item in "$@"; do
   if [ -f "$item" ]; then
     echo "$item: ADA"
@@ -429,22 +1036,32 @@ for item in "$@"; do
     echo "$item: TIDAK ADA"
   fi
 done</code></pre>
-            <p>
-              <code>"$@"</code> memuat semua argumen secara terpisah, <code>do</code> memulai isi loop, <code>-f</code> mengecek berkas reguler, dan <code>done</code> mengakhiri loop.
-            </p>
-          </div>
-        </details>
-      </div>
+                            <p>
+                                <code>"$@"</code> memuat semua argumen secara
+                                terpisah, <code>do</code> memulai isi loop,
+                                <code>-f</code> mengecek berkas reguler, dan
+                                <code>done</code> mengakhiri loop.
+                            </p>
+                        </div>
+                    </details>
+                </div>
 
-      <div class="we-stage">
-        <span class="we-stage-label">Tahap 3 — Soal Mandiri (Contoh Ilustratif)</span>
-        <p>
-          Modifikasi pola <code>backup.sh</code> di atas agar setelah menjalankan <code>cp "$file" backup/</code>, skrip memeriksa <code>$?</code>. Jika <code>$?</code> tidak sama dengan <code>0</code>, cetak <code>"Gagal menyalin $file"</code> lalu berhenti dengan <code>exit 1</code>.
-        </p>
-        <details class="answer-box">
-          <summary>Lihat Kunci Tahap 3</summary>
-          <div class="answer-content">
-            <pre><code class="language-bash">#!/bin/bash
+                <div class="we-stage">
+                    <span class="we-stage-label"
+                        >Tahap 3 — Soal Mandiri (Contoh Ilustratif)</span
+                    >
+                    <p>
+                        Modifikasi pola <code>backup.sh</code> di atas agar
+                        setelah menjalankan <code>cp "$file" backup/</code>,
+                        skrip memeriksa <code>$?</code>. Jika
+                        <code>$?</code> tidak sama dengan <code>0</code>, cetak
+                        <code>"Gagal menyalin $file"</code> lalu berhenti dengan
+                        <code>exit 1</code>.
+                    </p>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci Tahap 3</summary>
+                        <div class="answer-content">
+                            <pre><code class="language-bash">#!/bin/bash
 for file in "$@"; do
   if [ -f "$file" ]; then
     cp "$file" backup/
@@ -457,152 +1074,291 @@ for file in "$@"; do
   fi
 done
 exit 0</code></pre>
-            <p>
-              Pemeriksaan <code>[ $? -ne 0 ]</code> harus diletakkan tepat setelah <code>cp</code> sebelum perintah lain menimpa nilai <code>$?</code>.
+                            <p>
+                                Pemeriksaan <code>[ $? -ne 0 ]</code> harus
+                                diletakkan tepat setelah <code>cp</code> sebelum
+                                perintah lain menimpa nilai <code>$?</code>.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.3</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Apa
+                        peran kata kunci <code>do</code> dan
+                        <code>done</code> pada struktur perulangan
+                        <code>for</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Apa yang
+                        diuji oleh ekspresi <code>[ -f "$file" ]</code> di dalam
+                        <code>backup.sh</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Mengapa kita harus menulis
+                        <code>cp "$file" backup/</code> dengan tanda kutip ganda
+                        pada <code>$file</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <code>do</code> menandai awal blok perintah yang
+                                diulang, sedangkan <code>done</code> menandai
+                                akhir blok perulangan <code>for</code>.
+                            </li>
+                            <li>
+                                Menguji apakah <code>$file</code> benar-benar
+                                ada dan merupakan berkas reguler (bukan
+                                direktori atau berkas tak ada).
+                            </li>
+                            <li>
+                                Untuk melindungi nama berkas yang mengandung
+                                spasi atau karakter khusus agar tidak terpecah
+                                menjadi beberapa argumen terpisah.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+            <p class="transition-note">
+                Menyebutkan puluhan nama berkas sebagai argumen satu per satu
+                tetap menyita waktu. Bagian terakhir memadukan perulangan
+                <code>for</code> dengan ekspresi glob untuk memilih banyak
+                berkas lewat satu pola singkat.
             </p>
-          </div>
-        </details>
-      </div>
-    </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.3</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Apa peran kata kunci <code>do</code> dan <code>done</code> pada struktur perulangan <code>for</code>?</li>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Apa yang diuji oleh ekspresi <code>[ -f "$file" ]</code> di dalam <code>backup.sh</code>?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengapa kita harus menulis <code>cp "$file" backup/</code> dengan tanda kutip ganda pada <code>$file</code>?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><code>do</code> menandai awal blok perintah yang diulang, sedangkan <code>done</code> menandai akhir blok perulangan <code>for</code>.</li>
-            <li>Menguji apakah <code>$file</code> benar-benar ada dan merupakan berkas reguler (bukan direktori atau berkas tak ada).</li>
-            <li>Untuk melindungi nama berkas yang mengandung spasi atau karakter khusus agar tidak terpecah menjadi beberapa argumen terpisah.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <h2>
+                C.4.4. Memproses Kumpulan Berkas Secara Otomatis dengan Ekspresi
+                Glob
+            </h2>
 
-    <p class="transition-note">
-      Menyebutkan puluhan nama berkas sebagai argumen satu per satu tetap menyita waktu. Bagian terakhir memadukan perulangan <code>for</code> dengan ekspresi glob untuk memilih banyak berkas lewat satu pola singkat.
-    </p>
+            <p>
+                Alih-alih mengetik semua nama berkas satu per satu, Anda dapat
+                mengarahkan perulangan <code>for</code> pada
+                <strong>ekspresi glob</strong> (<em>glob expressions</em> atau
+                <em>wildcards</em>) yang mencocokkan pola nama berkas. Tabel
+                berikut merangkum tiga <em>wildcard</em> utamanya.
+            </p>
 
-    <h2>C.4.4. Memproses Kumpulan Berkas Secara Otomatis dengan Ekspresi Glob</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Wildcard</th>
+                        <th>Pola Pencocokan</th>
+                        <th>Contoh Pola</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>*</code></td>
+                        <td>Cocok dengan nol atau lebih karakter sembarang.</td>
+                        <td>
+                            <code>*.txt</code> cocok dengan semua berkas
+                            berakhiran <code>.txt</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>?</code></td>
+                        <td>Cocok dengan tepat satu karakter sembarang.</td>
+                        <td>
+                            <code>file?.txt</code> cocok dengan
+                            <code>file1.txt</code> atau <code>fileA.txt</code>.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>[ ]</code></td>
+                        <td>
+                            Cocok dengan satu karakter dari himpunan atau
+                            rentang.
+                        </td>
+                        <td>
+                            <code>[cd]*.odt</code> cocok dengan berkas
+                            <code>.odt</code> berawalan <code>c</code> atau
+                            <code>d</code>.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <p>
-      Alih-alih mengetik semua nama berkas satu per satu, Anda dapat mengarahkan perulangan <code>for</code> pada <strong>ekspresi glob</strong> (<em>glob expressions</em> atau <em>wildcards</em>) yang mencocokkan pola nama berkas. Tabel berikut merangkum tiga <em>wildcard</em> utamanya.
-    </p>
+            <p>
+                Siapkan berkas contoh di bawah ini lalu jalankan skrip
+                <code>listing.sh</code> dan <code>range.sh</code> untuk
+                mengamati cara kerja pola <code>*.txt</code> serta rentang
+                <code>[cd]*.odt</code>.
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Wildcard</th>
-          <th>Pola Pencocokan</th>
-          <th>Contoh Pola</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>*</code></td>
-          <td>Cocok dengan nol atau lebih karakter sembarang.</td>
-          <td><code>*.txt</code> cocok dengan semua berkas berakhiran <code>.txt</code>.</td>
-        </tr>
-        <tr>
-          <td><code>?</code></td>
-          <td>Cocok dengan tepat satu karakter sembarang.</td>
-          <td><code>file?.txt</code> cocok dengan <code>file1.txt</code> atau <code>fileA.txt</code>.</td>
-        </tr>
-        <tr>
-          <td><code>[ ]</code></td>
-          <td>Cocok dengan satu karakter dari himpunan atau rentang.</td>
-          <td><code>[cd]*.odt</code> cocok dengan berkas <code>.odt</code> berawalan <code>c</code> atau <code>d</code>.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <p>
-      Siapkan berkas contoh di bawah ini lalu jalankan skrip <code>listing.sh</code> dan <code>range.sh</code> untuk mengamati cara kerja pola <code>*.txt</code> serta rentang <code>[cd]*.odt</code>.
-    </p>
-
-    <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
+            <pre><code class="language-bash">$ cd ~/linux_essentials-013.3
 $ touch file1.txt file2.txt report.doc</code></pre>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A simple listing script
 for file in *.txt; do
   ls -l "$file"
 done</code></pre>
 
-    <pre><code class="language-bash">$ ./listing.sh</code></pre>
+            <pre><code class="language-bash">$ ./listing.sh</code></pre>
 
-    <pre><code class="language-output">-rw-r--r-- 1 carol carol 0 May  2 18:00 file1.txt
+            <pre><code class="language-output">-rw-r--r-- 1 carol carol 0 May  2 18:00 file1.txt
 -rw-r--r-- 1 carol carol 0 May  2 18:00 file2.txt</code></pre>
 
-    <pre><code class="language-bash">$ touch carol.odt dave.odt emma.odt</code></pre>
+            <pre><code class="language-bash">$ touch carol.odt dave.odt emma.odt</code></pre>
 
-    <pre><code class="language-bash">#!/bin/bash
+            <pre><code class="language-bash">#!/bin/bash
 # A simple script with character range
 for file in [cd]*.odt; do
   echo "$file"
 done</code></pre>
 
-    <pre><code class="language-bash">$ ./range.sh</code></pre>
+            <pre><code class="language-bash">$ ./range.sh</code></pre>
 
-    <pre><code class="language-output">carol.odt
+            <pre><code class="language-output">carol.odt
 dave.odt</code></pre>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Waspadai Miskonsepsi: Perintah di Dalam Skrip Mengekspansi *.txt Sendiri</p>
-      <p>
-        Banyak orang mengira perintah seperti <code>ls</code> atau perulangan <code>for</code> menerima teks mentah <code>*.txt</code> lalu mencari berkasnya sendiri. Padahal shell mengekspansi ekspresi glob menjadi daftar nama berkas yang cocok terlebih dahulu sebelum perulangan dijalankan, karena ekspansi pola nama berkas dilakukan oleh shell sebelum perintah dieksekusi.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">
+                    Waspadai Miskonsepsi: Perintah di Dalam Skrip Mengekspansi
+                    *.txt Sendiri
+                </p>
+                <p>
+                    Banyak orang mengira perintah seperti <code>ls</code> atau
+                    perulangan <code>for</code> menerima teks mentah
+                    <code>*.txt</code> lalu mencari berkasnya sendiri. Padahal
+                    shell mengekspansi ekspresi glob menjadi daftar nama berkas
+                    yang cocok terlebih dahulu sebelum perulangan dijalankan,
+                    karena ekspansi pola nama berkas dilakukan oleh shell
+                    sebelum perintah dieksekusi.
+                </p>
+            </div>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan: Memvalidasi Masukan dengan grep -E dan Kode Keluar $?</p>
-      <p>
-        Anda dapat memadukan <code>grep -E</code> (dari Bab C.2) dengan pengecekan <code>$?</code> untuk memvalidasi format argumen di dalam skrip. Misalnya, jalankan <code>grep -E "^[0-9]+$"</code> sambil membuang keluarannya ke <code>/dev/null</code> untuk memeriksa argumen angka. Jika <code>$?</code> bernilai <code>0</code>, argumen lolos validasi pola <span class="verify-tag">[PERLU VERIFIKASI: bagian Summary sumber LPI Lesson 2 mencantumkan penggunaan grep -E untuk memeriksa masukan pengguna, padahal penerapannya baru muncul pada Latihan Eksplorasi 1 (script3.sh) dan tidak dibahas pada uraian utama Lesson 2]</span>.
-      </p>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan: Memvalidasi Masukan dengan grep -E dan Kode
+                    Keluar $?
+                </p>
+                <p>
+                    Anda dapat memadukan <code>grep -E</code> (dari Bab C.2)
+                    dengan pengecekan <code>$?</code> untuk memvalidasi format
+                    argumen di dalam skrip. Misalnya, jalankan
+                    <code>grep -E "^[0-9]+$"</code> sambil membuang keluarannya
+                    ke <code>/dev/null</code> untuk memeriksa argumen angka.
+                    Jika <code>$?</code> bernilai <code>0</code>, argumen lolos
+                    validasi pola
+                    <span class="verify-tag"
+                        >[PERLU VERIFIKASI: bagian Summary sumber LPI Lesson 2
+                        mencantumkan penggunaan grep -E untuk memeriksa masukan
+                        pengguna, padahal penerapannya baru muncul pada Latihan
+                        Eksplorasi 1 (script3.sh) dan tidak dibahas pada uraian
+                        utama Lesson 2]</span
+                    >.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.4</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Jelaskan perbedaan berkas yang cocok dengan pola <code>file?.txt</code> dibandingkan <code>file*.txt</code>.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Jika direktori memuat <code>carol.odt</code>, <code>dave.odt</code>, dan <code>emma.odt</code>, berkas mana saja yang dicetak oleh <code>for f in [de]*.odt; do echo "$f"; done</code>?</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Pada skrip <code>listing.sh</code>, mengapa <code>report.doc</code> tidak ikut muncul di keluaran <code>ls -l</code>?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><code>file?.txt</code> hanya cocok dengan tepat satu karakter di posisi <code>?</code> (misal <code>file1.txt</code>), sedangkan <code>file*.txt</code> cocok dengan nol atau lebih karakter (termasuk <code>file.txt</code> dan <code>file123.txt</code>).</li>
-            <li><code>dave.odt</code> dan <code>emma.odt</code>.</li>
-            <li>Karena shell hanya mengekspansi pola <code>*.txt</code> ke berkas berakhiran <code>.txt</code> (<code>file1.txt</code> dan <code>file2.txt</code>) sehingga <code>report.doc</code> tidak masuk ke daftar iterasi.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">Cek Pemahaman — Subbagian C.4.4</p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Jelaskan
+                        perbedaan berkas yang cocok dengan pola
+                        <code>file?.txt</code> dibandingkan
+                        <code>file*.txt</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Jika
+                        direktori memuat <code>carol.odt</code>,
+                        <code>dave.odt</code>, dan <code>emma.odt</code>, berkas
+                        mana saja yang dicetak oleh
+                        <code>for f in [de]*.odt; do echo "$f"; done</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span> Pada
+                        skrip <code>listing.sh</code>, mengapa
+                        <code>report.doc</code> tidak ikut muncul di keluaran
+                        <code>ls -l</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <code>file?.txt</code> hanya cocok dengan tepat
+                                satu karakter di posisi <code>?</code> (misal
+                                <code>file1.txt</code>), sedangkan
+                                <code>file*.txt</code> cocok dengan nol atau
+                                lebih karakter (termasuk
+                                <code>file.txt</code> dan
+                                <code>file123.txt</code>).
+                            </li>
+                            <li>
+                                <code>dave.odt</code> dan <code>emma.odt</code>.
+                            </li>
+                            <li>
+                                Karena shell hanya mengekspansi pola
+                                <code>*.txt</code> ke berkas berakhiran
+                                <code>.txt</code> (<code>file1.txt</code> dan
+                                <code>file2.txt</code>) sehingga
+                                <code>report.doc</code> tidak masuk ke daftar
+                                iterasi.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <h2>Rangkuman Bab</h2>
-    <div class="summary-box">
-      <ul>
-        <li><strong>Kode keluar (<em>exit code</em>):</strong> Nilai <code>0</code> berarti sukses dan selain <code>0</code> berarti galat; periksa status perintah terakhir dengan <code>$?</code> dan tetapkan status skrip memakai <code>exit</code>.</li>
-        <li><strong>Argumen jamak <code>$@</code>:</strong> Menampung seluruh argumen yang dikirimkan ke skrip agar mudah diproses secara dinamis.</li>
-        <li><strong>Perulangan <code>for</code> dan uji berkas <code>-f</code>:</strong> Mengulang blok perintah pada tiap item daftar atau <code>"$@"</code> serta memastikan keberadaan berkas reguler dengan <code>[ -f "$file" ]</code> dan tanda kutip ganda.</li>
-        <li><strong>Ekspresi glob &amp; validasi masukan:</strong> <em>Wildcard</em> <code>*</code>, <code>?</code>, dan <code>[ ]</code> diekspansi oleh shell sebelum perulangan berjalan; <code>grep -E</code> bersama <code>$?</code> dapat dipakai untuk memvalidasi masukan pengguna.</li>
-      </ul>
-    </div>
+            <h2>Rangkuman Bab</h2>
+            <div class="summary-box">
+                <ul>
+                    <li>
+                        <strong>Kode keluar (<em>exit code</em>):</strong> Nilai
+                        <code>0</code> berarti sukses dan selain
+                        <code>0</code> berarti galat; periksa status perintah
+                        terakhir dengan <code>$?</code> dan tetapkan status
+                        skrip memakai <code>exit</code>.
+                    </li>
+                    <li>
+                        <strong>Argumen jamak <code>$@</code>:</strong>
+                        Menampung seluruh argumen yang dikirimkan ke skrip agar
+                        mudah diproses secara dinamis.
+                    </li>
+                    <li>
+                        <strong
+                            >Perulangan <code>for</code> dan uji berkas
+                            <code>-f</code>:</strong
+                        >
+                        Mengulang blok perintah pada tiap item daftar atau
+                        <code>"$@"</code> serta memastikan keberadaan berkas
+                        reguler dengan <code>[ -f "$file" ]</code> dan tanda
+                        kutip ganda.
+                    </li>
+                    <li>
+                        <strong>Ekspresi glob &amp; validasi masukan:</strong>
+                        <em>Wildcard</em> <code>*</code>, <code>?</code>, dan
+                        <code>[ ]</code> diekspansi oleh shell sebelum
+                        perulangan berjalan; <code>grep -E</code> bersama
+                        <code>$?</code> dapat dipakai untuk memvalidasi masukan
+                        pengguna.
+                    </li>
+                </ul>
+            </div>
 
-    <h2>Latihan Praktik</h2>
+            <h2>Latihan Praktik</h2>
 
-    <h3>Latihan Terpandu (Guided Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Baca skrip <code>script1.sh</code> berikut dengan saksama:
-          <pre><code class="language-bash">#!/bin/bash
+            <h3>Latihan Terpandu (Guided Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Baca skrip <code>script1.sh</code> berikut dengan
+                        saksama:
+                        <pre><code class="language-bash">#!/bin/bash
 if [ $# -lt 1 ]
 then
   echo "This script requires at least 1 argument."
@@ -616,72 +1372,122 @@ then
 fi
 echo "here's your cake!"
 exit 0</code></pre>
-          <p>Apa keluaran dari setiap perintah berikut jika dijalankan berurutan?</p>
-          <ul>
-            <li><code>./script1.sh</code></li>
-            <li><code>echo $?</code></li>
-            <li><code>./script1.sh cake</code></li>
-            <li><code>echo $?</code></li>
-            <li><code>./script1.sh CAKE</code></li>
-            <li><code>echo $?</code></li>
-          </ul>
-        </li>
-        <li>
-          Perhatikan kondisi awal direktori <code>mydir/</code> dan isi skrip <code>script2.sh</code> berikut <span class="verify-tag">[PERLU VERIFIKASI: teks sumber LPI menulis perintah "cat scricpt2.sh" dengan salah ketik huruf "c", sementara pemanggilan di bawahnya menulis "./script2.sh mydir"]</span>:
-          <pre><code class="language-bash">$ ls mydir/</code></pre>
-          <pre><code class="language-output">report.doc  text.txt</code></pre>
-          <pre><code class="language-bash">$ cat scricpt2.sh</code></pre>
-          <pre><code class="language-bash">#!/bin/bash
+                        <p>
+                            Apa keluaran dari setiap perintah berikut jika
+                            dijalankan berurutan?
+                        </p>
+                        <ul>
+                            <li><code>./script1.sh</code></li>
+                            <li><code>echo $?</code></li>
+                            <li><code>./script1.sh cake</code></li>
+                            <li><code>echo $?</code></li>
+                            <li><code>./script1.sh CAKE</code></li>
+                            <li><code>echo $?</code></li>
+                        </ul>
+                    </li>
+                    <li>
+                        Perhatikan kondisi awal direktori
+                        <code>mydir/</code> dan isi skrip
+                        <code>script2.sh</code> berikut
+                        <span class="verify-tag"
+                            >[PERLU VERIFIKASI: teks sumber LPI menulis perintah
+                            "cat scricpt2.sh" dengan salah ketik huruf "c",
+                            sementara pemanggilan di bawahnya menulis
+                            "./script2.sh mydir"]</span
+                        >:
+                        <pre><code class="language-bash">$ ls mydir/</code></pre>
+                        <pre><code class="language-output">report.doc  text.txt</code></pre>
+                        <pre><code class="language-bash">$ cat scricpt2.sh</code></pre>
+                        <pre><code class="language-bash">#!/bin/bash
 for filename in $1/*.txt
 do
   cp $filename $filename.bak
 done</code></pre>
-          <p>Apa hasil dari perintah berikut?</p>
-          <pre><code class="language-bash">$ ./script2.sh mydir</code></pre>
-        </li>
-      </ol>
-    </div>
+                        <p>Apa hasil dari perintah berikut?</p>
+                        <pre><code class="language-bash">$ ./script2.sh mydir</code></pre>
+                    </li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            <p>Keluaran berurutan untuk setiap perintah pada <code>script1.sh</code> <span class="verify-tag">[PERLU VERIFIKASI: script1.sh memakai grep tanpa opsi -E dan pola "^[A-Z]*$" yang memakai quantifier * sehingga secara teknis juga cocok dengan string kosong ""]</span>:</p>
-            <ul>
-              <li><code>./script1.sh</code> &rarr; <code>This script requires at least 1 argument.</code></li>
-              <li><code>echo $?</code> &rarr; <code>1</code></li>
-              <li><code>./script1.sh cake</code> &rarr; <code>no cake for you!</code></li>
-              <li><code>echo $?</code> &rarr; <code>2</code></li>
-              <li><code>./script1.sh CAKE</code> &rarr; <code>here's your cake!</code></li>
-              <li><code>echo $?</code> &rarr; <code>0</code></li>
-            </ul>
-          </li>
-          <li>
-            <p>
-              Hasilnya adalah salinan berkas <code>text.txt</code> bernama <code>text.txt.bak</code> di dalam direktori <code>mydir</code>:
-            </p>
-            <pre><code class="language-bash">$ ls mydir/</code></pre>
-            <pre><code class="language-output">report.doc  text.txt  text.txt.bak</code></pre>
-          </li>
-        </ol>
-      </div>
-    </details>
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            <p>
+                                Keluaran berurutan untuk setiap perintah pada
+                                <code>script1.sh</code>
+                                <span class="verify-tag"
+                                    >[PERLU VERIFIKASI: script1.sh memakai grep
+                                    tanpa opsi -E dan pola "^[A-Z]*$" yang
+                                    memakai quantifier * sehingga secara teknis
+                                    juga cocok dengan string kosong ""]</span
+                                >:
+                            </p>
+                            <ul>
+                                <li>
+                                    <code>./script1.sh</code> &rarr;
+                                    <code
+                                        >This script requires at least 1
+                                        argument.</code
+                                    >
+                                </li>
+                                <li>
+                                    <code>echo $?</code> &rarr; <code>1</code>
+                                </li>
+                                <li>
+                                    <code>./script1.sh cake</code> &rarr;
+                                    <code>no cake for you!</code>
+                                </li>
+                                <li>
+                                    <code>echo $?</code> &rarr; <code>2</code>
+                                </li>
+                                <li>
+                                    <code>./script1.sh CAKE</code> &rarr;
+                                    <code>here's your cake!</code>
+                                </li>
+                                <li>
+                                    <code>echo $?</code> &rarr; <code>0</code>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <p>
+                                Hasilnya adalah salinan berkas
+                                <code>text.txt</code> bernama
+                                <code>text.txt.bak</code> di dalam direktori
+                                <code>mydir</code>:
+                            </p>
+                            <pre><code class="language-bash">$ ls mydir/</code></pre>
+                            <pre><code class="language-output">report.doc  text.txt  text.txt.bak</code></pre>
+                        </li>
+                    </ol>
+                </div>
+            </details>
 
-    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
-    <div class="exercise-box">
-      <ol>
-        <li>Buat skrip bernama <code>script3.sh</code> yang menerima berapa pun jumlah argumen dari pengguna, lalu mencetak hanya argumen yang berupa angka lebih besar dari <code>10</code>.</li>
-      </ol>
-    </div>
+            <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Buat skrip bernama <code>script3.sh</code> yang menerima
+                        berapa pun jumlah argumen dari pengguna, lalu mencetak
+                        hanya argumen yang berupa angka lebih besar dari
+                        <code>10</code>.
+                    </li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            <p>Implementasi <code>script3.sh</code>:</p>
-            <pre><code class="language-bash">#!/bin/bash
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            <p>Implementasi <code>script3.sh</code>:</p>
+                            <pre><code class="language-bash">#!/bin/bash
 for i in $@
 do
   echo $i | grep -E "^[0-9]+$" &gt; /dev/null
@@ -694,24 +1500,39 @@ do
   fi
 done
 echo ""</code></pre>
-            <p>Penjelasan tiap bagian:</p>
-            <ul>
-              <li><code>$@</code> — menampung semua argumen yang dikirimkan ke skrip.</li>
-              <li><code>grep -E "^[0-9]+$"</code> — memeriksa apakah nilai hanya berisi digit angka.</li>
-              <li><code>$? -eq 0</code> — memastikan perintah <code>grep</code> sebelumnya berhasil.</li>
-              <li><code>[ $i -gt 10 ]</code> — mengecek apakah angkanya lebih besar dari <code>10</code>.</li>
-              <li><code>echo -n</code> — mencetak nilai pada baris sama berpemisah spasi.</li>
-            </ul>
-            <p>Contoh eksekusi:</p>
-            <pre><code class="language-bash">$ ./script3.sh 5 hello 12 25 abc</code></pre>
-            <pre><code class="language-output">12 25</code></pre>
-          </li>
-        </ol>
-      </div>
-    </details>
-  </main>
+                            <p>Penjelasan tiap bagian:</p>
+                            <ul>
+                                <li>
+                                    <code>$@</code> — menampung semua argumen
+                                    yang dikirimkan ke skrip.
+                                </li>
+                                <li>
+                                    <code>grep -E "^[0-9]+$"</code> — memeriksa
+                                    apakah nilai hanya berisi digit angka.
+                                </li>
+                                <li>
+                                    <code>$? -eq 0</code> — memastikan perintah
+                                    <code>grep</code> sebelumnya berhasil.
+                                </li>
+                                <li>
+                                    <code>[ $i -gt 10 ]</code> — mengecek apakah
+                                    angkanya lebih besar dari <code>10</code>.
+                                </li>
+                                <li>
+                                    <code>echo -n</code> — mencetak nilai pada
+                                    baris sama berpemisah spasi.
+                                </li>
+                            </ul>
+                            <p>Contoh eksekusi:</p>
+                            <pre><code class="language-bash">$ ./script3.sh 5 hello 12 25 abc</code></pre>
+                            <pre><code class="language-output">12 25</code></pre>
+                        </li>
+                    </ol>
+                </div>
+            </details>
+        </main>
 
-  <script src="assets/js/course-data.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>

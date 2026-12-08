@@ -1,112 +1,221 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>B.4. Manajemen File, Direktori &amp; Globbing — Fase 01: Linux Essentials</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
-<body data-page="b4">
-  <main class="book-content">
-    <div class="chapter-meta">
-      <span class="meta-pill">Topic 012</span>
-      <span class="meta-pill neutral">Objective 012.4</span>
-      <span class="meta-pill neutral">Weight: 2</span>
-    </div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            B.4. Manajemen File, Direktori &amp; Globbing — Fase 01: Linux
+            Essentials
+        </title>
+        <link rel="stylesheet" href="assets/css/style.css" />
+    </head>
+    <body data-page="b4">
+        <main class="book-content">
+            <div class="chapter-meta">
+                <span class="meta-pill">Topic 012</span>
+                <span class="meta-pill neutral">Objective 012.4</span>
+                <span class="meta-pill neutral">Weight: 2</span>
+            </div>
 
-    <h1>B.4. Manajemen File, Direktori &amp; Globbing</h1>
+            <h1>B.4. Manajemen File, Direktori &amp; Globbing</h1>
 
-    <p>
-      Setelah menguasai navigasi direktori, tahap selanjutnya ialah membuat, memindahkan, menyalin, dan menghapus data dari terminal. Di Linux, <em>command line</em> menawarkan kecepatan dan fleksibilitas yang melampaui manajer berkas grafis. Bab ini mengajarkan sifat <em>case sensitivity</em>, perintah <code>mkdir</code>, <code>touch</code>, <code>mv</code>, <code>cp</code>, <code>rm</code>, <code>rmdir</code>, serta pencocokan pola nama berkas (<em>globbing</em>).
-    </p>
+            <p>
+                Setelah menguasai navigasi direktori, tahap selanjutnya ialah
+                membuat, memindahkan, menyalin, dan menghapus data dari
+                terminal. Di Linux, <em>command line</em> menawarkan kecepatan
+                dan fleksibilitas yang melampaui manajer berkas grafis. Bab ini
+                mengajarkan sifat <em>case sensitivity</em>, perintah
+                <code>mkdir</code>, <code>touch</code>, <code>mv</code>,
+                <code>cp</code>, <code>rm</code>, <code>rmdir</code>, serta
+                pencocokan pola nama berkas (<em>globbing</em>).
+            </p>
 
-    <div class="objectives-box">
-      <h3>Tujuan Pembelajaran (LPI Objective 012.4)</h3>
-      <ul>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Menjelaskan pengertian file dan direktori serta dampak sifat <em>case sensitive</em> pada penamaan di sistem Linux.</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Membuat direktori tunggal maupun bertingkat (<code>mkdir</code>, <code>mkdir -p</code>) serta berkas baru memakai <code>touch</code> dan pengalihan output (<code>&gt;</code>).</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengganti nama, memindahkan, menyalin, dan menghapus file atau direktori secara aman dengan <code>mv</code>, <code>cp</code>, <code>rm</code>, <code>rmdir</code>, dan opsi <code>-r</code>, <code>-i</code>, serta <code>-v</code>.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Memprediksi hasil ekspansi <em>globbing</em> (<code>*</code>, <code>?</code>, <code>[]</code>, negasi, dan <em>character classes</em> POSIX) yang dijalankan <em>shell</em> sebelum perintah dieksekusi.</li>
-      </ul>
-    </div>
+            <div class="objectives-box">
+                <h3>Tujuan Pembelajaran (LPI Objective 012.4)</h3>
+                <ul>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span>
+                        Menjelaskan pengertian file dan direktori serta dampak
+                        sifat <em>case sensitive</em> pada penamaan di sistem
+                        Linux.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Membuat direktori tunggal maupun bertingkat
+                        (<code>mkdir</code>, <code>mkdir -p</code>) serta berkas
+                        baru memakai <code>touch</code> dan pengalihan output
+                        (<code>&gt;</code>).
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Mengganti nama, memindahkan, menyalin, dan menghapus
+                        file atau direktori secara aman dengan <code>mv</code>,
+                        <code>cp</code>, <code>rm</code>, <code>rmdir</code>,
+                        dan opsi <code>-r</code>, <code>-i</code>, serta
+                        <code>-v</code>.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Memprediksi hasil ekspansi
+                        <em>globbing</em> (<code>*</code>, <code>?</code>,
+                        <code>[]</code>, negasi, dan
+                        <em>character classes</em> POSIX) yang dijalankan
+                        <em>shell</em> sebelum perintah dieksekusi.
+                    </li>
+                </ul>
+            </div>
 
-    <div class="chapter-map">
-      <p class="chapter-map-title">Peta Alur Bab</p>
-      <ol>
-        <li>Memahami konsep file, direktori, dan aturan <em>case sensitivity</em> (B.4.1).</li>
-        <li>Membuat direktori bertingkat dengan <code>mkdir -p</code> serta file dengan <code>touch</code> dan <code>&gt;</code> (B.4.2).</li>
-        <li>Mengganti nama dan memindahkan berkas secara aman memakai <code>mv</code> (B.4.3).</li>
-        <li>Memilih antara <code>rmdir</code> dan <code>rm -r</code> untuk menghapus data (B.4.4).</li>
-        <li>Menyalin file tunggal, banyak file, dan direktori menggunakan <code>cp</code> (B.4.5).</li>
-        <li>Menguasai cara kerja ekspansi pola <em>globbing</em> oleh <em>shell</em> (B.4.6).</li>
-      </ol>
-    </div>
+            <div class="chapter-map">
+                <p class="chapter-map-title">Peta Alur Bab</p>
+                <ol>
+                    <li>
+                        Memahami konsep file, direktori, dan aturan
+                        <em>case sensitivity</em> (B.4.1).
+                    </li>
+                    <li>
+                        Membuat direktori bertingkat dengan
+                        <code>mkdir -p</code> serta file dengan
+                        <code>touch</code> dan <code>&gt;</code> (B.4.2).
+                    </li>
+                    <li>
+                        Mengganti nama dan memindahkan berkas secara aman
+                        memakai <code>mv</code> (B.4.3).
+                    </li>
+                    <li>
+                        Memilih antara <code>rmdir</code> dan
+                        <code>rm -r</code> untuk menghapus data (B.4.4).
+                    </li>
+                    <li>
+                        Menyalin file tunggal, banyak file, dan direktori
+                        menggunakan <code>cp</code> (B.4.5).
+                    </li>
+                    <li>
+                        Menguasai cara kerja ekspansi pola
+                        <em>globbing</em> oleh <em>shell</em> (B.4.6).
+                    </li>
+                </ol>
+            </div>
 
-    <h2>B.4.1. Mengapa Sifat Case Sensitive Menentukan Keberhasilan Akses File dan Direktori</h2>
+            <h2>
+                B.4.1. Mengapa Sifat Case Sensitive Menentukan Keberhasilan
+                Akses File dan Direktori
+            </h2>
 
-    <p>
-      Bayangkan Anda berpindah ke direktori <em>root</em> (<code>/</code>) lalu mengetik <code>cd ETC</code>, padahal direktori yang ada bernama <code>etc</code>. Terminal segera menolak perintah tersebut dengan pesan <code>No such file or directory</code>. Perilaku ini terjadi karena Linux bersifat <strong><em>case sensitive</em></strong> (membedakan huruf besar dan huruf kecil), berbeda dengan Microsoft Windows.
-    </p>
+            <p>
+                Bayangkan Anda berpindah ke direktori
+                <em>root</em> (<code>/</code>) lalu mengetik
+                <code>cd ETC</code>, padahal direktori yang ada bernama
+                <code>etc</code>. Terminal segera menolak perintah tersebut
+                dengan pesan <code>No such file or directory</code>. Perilaku
+                ini terjadi karena Linux bersifat
+                <strong><em>case sensitive</em></strong> (membedakan huruf besar
+                dan huruf kecil), berbeda dengan Microsoft Windows.
+            </p>
 
-    <pre><code class="language-bash">$ cd /
+            <pre><code class="language-bash">$ cd /
 $ ls
 $ cd ETC
 $ pwd
 $ cd etc
 $ pwd</code></pre>
 
-    <pre><code class="language-output">bin   dev  home  lib64  mnt  proc  run   srv  tmp  var
+            <pre><code class="language-output">bin   dev  home  lib64  mnt  proc  run   srv  tmp  var
 boot  etc  lib   media  opt  root  sbin  sys  usr
 bash: cd: ETC: No such file or directory
 /
 /etc</code></pre>
 
-    <p>
-      Perpindahan ke <code>ETC</code> gagal sehingga <code>pwd</code> tetap berada di <code>/</code>. Begitu memakai huruf kecil <code>etc</code> yang memang ada, perpindahan ke <code>/etc</code> langsung berhasil. Dengan sifat ini, <code>/etc/</code> dan <code>/ETC/</code> dianggap dua direktori yang sepenuhnya berbeda.
-    </p>
+            <p>
+                Perpindahan ke <code>ETC</code> gagal sehingga
+                <code>pwd</code> tetap berada di <code>/</code>. Begitu memakai
+                huruf kecil <code>etc</code> yang memang ada, perpindahan ke
+                <code>/etc</code> langsung berhasil. Dengan sifat ini,
+                <code>/etc/</code> dan <code>/ETC/</code> dianggap dua direktori
+                yang sepenuhnya berbeda.
+            </p>
 
-    <p>
-      Secara formal, <strong>file</strong> adalah kumpulan data yang memiliki nama beserta sejumlah atribut, seperti waktu terakhir diakses atau dimodifikasi. <strong>Direktori</strong> adalah jenis file khusus yang berfungsi mengorganisasi file lain.
-    </p>
+            <p>
+                Secara formal, <strong>file</strong> adalah kumpulan data yang
+                memiliki nama beserta sejumlah atribut, seperti waktu terakhir
+                diakses atau dimodifikasi. <strong>Direktori</strong> adalah
+                jenis file khusus yang berfungsi mengorganisasi file lain.
+            </p>
 
-    <div class="analogy-box">
-      <p class="analogy-title">Analogi: Map Berkas di Lemari Arsip</p>
-      <p>
-        Sesuai analogi sumber LPI, direktori mirip map berkas di lemari arsip fisik yang menata berbagai lembaran dokumen (file). Namun, direktori digital memiliki keluwesan lebih tinggi karena Anda dapat menaruh satu direktori di dalam direktori lain dengan mudah.
-      </p>
-      <p class="analogy-limit">
-        <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku ketika membahas penamaan peka kapitalisasi dan struktur bertingkat dalam, karena dua map bernama <code>etc</code> dan <code>ETC</code> di Linux dianggap terpisah secara tegas oleh sistem.
-      </p>
-    </div>
+            <div class="analogy-box">
+                <p class="analogy-title">Analogi: Map Berkas di Lemari Arsip</p>
+                <p>
+                    Sesuai analogi sumber LPI, direktori mirip map berkas di
+                    lemari arsip fisik yang menata berbagai lembaran dokumen
+                    (file). Namun, direktori digital memiliki keluwesan lebih
+                    tinggi karena Anda dapat menaruh satu direktori di dalam
+                    direktori lain dengan mudah.
+                </p>
+                <p class="analogy-limit">
+                    <strong>Batas Analogi:</strong> Analogi ini berhenti berlaku
+                    ketika membahas penamaan peka kapitalisasi dan struktur
+                    bertingkat dalam, karena dua map bernama
+                    <code>etc</code> dan <code>ETC</code> di Linux dianggap
+                    terpisah secara tegas oleh sistem.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c1">C1 Mengingat</span> Selain nama dan isi data, informasi apa lagi yang melekat pada sebuah file di Linux?</li>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Di Linux, dapatkah dua file bernama <code>Laporan.txt</code> dan <code>laporan.txt</code> berada bersamaan di dalam satu direktori? Jelaskan alasannya.</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Atribut file, seperti waktu terakhir file diakses dan waktu terakhir dimodifikasi.</li>
-            <li>Dapat, karena filesystem Linux bersifat <em>case sensitive</em> sehingga huruf kapital dan huruf kecil dianggap nama yang berbeda.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c1">C1 Mengingat</span> Selain
+                        nama dan isi data, informasi apa lagi yang melekat pada
+                        sebuah file di Linux?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Di
+                        Linux, dapatkah dua file bernama
+                        <code>Laporan.txt</code> dan
+                        <code>laporan.txt</code> berada bersamaan di dalam satu
+                        direktori? Jelaskan alasannya.
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Atribut file, seperti waktu terakhir file
+                                diakses dan waktu terakhir dimodifikasi.
+                            </li>
+                            <li>
+                                Dapat, karena filesystem Linux bersifat
+                                <em>case sensitive</em> sehingga huruf kapital
+                                dan huruf kecil dianggap nama yang berbeda.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah memahami aturan penamaan dasar, mari kita mulai mempraktikkan pembuatan direktori dan file latihan di direktori kerja Anda.
-    </p>
+            <p class="transition-note">
+                Setelah memahami aturan penamaan dasar, mari kita mulai
+                mempraktikkan pembuatan direktori dan file latihan di direktori
+                kerja Anda.
+            </p>
 
-    <h2>B.4.2. Bagaimana Membuat Direktori Bertingkat dengan mkdir -p dan File dengan touch atau &gt;</h2>
+            <h2>
+                B.4.2. Bagaimana Membuat Direktori Bertingkat dengan mkdir -p
+                dan File dengan touch atau &gt;
+            </h2>
 
-    <p>
-      Untuk seluruh praktik pada bab ini, kita memakai skenario akun pengguna <code>emma</code>. Langkah pertama adalah membuat direktori kerja <code>linux_essentials-012.4</code> di dalam <em>home directory</em> memakai perintah <strong><code>mkdir</code></strong> (<em>make directory</em>) lalu masuk ke dalamnya:
-    </p>
+            <p>
+                Untuk seluruh praktik pada bab ini, kita memakai skenario akun
+                pengguna <code>emma</code>. Langkah pertama adalah membuat
+                direktori kerja <code>linux_essentials-012.4</code> di dalam
+                <em>home directory</em> memakai perintah
+                <strong><code>mkdir</code></strong> (<em>make directory</em>)
+                lalu masuk ke dalamnya:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~
+            <pre><code class="language-bash">$ cd ~
 $ pwd
 $ ls
 $ mkdir linux_essentials-012.4
@@ -114,38 +223,49 @@ $ ls
 $ cd linux_essentials-012.4
 $ pwd</code></pre>
 
-    <pre><code class="language-output">/home/emma
+            <pre><code class="language-output">/home/emma
 Desktop  Documents  Downloads
 Desktop  Documents  Downloads  linux_essentials-012.4
 /home/emma/linux_essentials-012.4</code></pre>
 
-    <p>
-      Dari lokasi mana pun di filesystem, Anda dapat pulang langsung ke folder latihan ini memakai <code>cd ~/linux_essentials-012.4</code>.
-    </p>
+            <p>
+                Dari lokasi mana pun di filesystem, Anda dapat pulang langsung
+                ke folder latihan ini memakai
+                <code>cd ~/linux_essentials-012.4</code>.
+            </p>
 
-    <h3>Membuat Banyak Direktori dan Opsi <code>-p</code></h3>
+            <h3>Membuat Banyak Direktori dan Opsi <code>-p</code></h3>
 
-    <p>
-      Perintah <code>mkdir</code> dapat menerima banyak nama direktori sekaligus yang dipisahkan spasi. Namun, lihat pesan galat yang muncul ketika kita meminta pembuatan subdirektori yang direktori induknya belum ada:
-    </p>
+            <p>
+                Perintah <code>mkdir</code> dapat menerima banyak nama direktori
+                sekaligus yang dipisahkan spasi. Namun, lihat pesan galat yang
+                muncul ketika kita meminta pembuatan subdirektori yang direktori
+                induknya belum ada:
+            </p>
 
-    <pre><code class="language-bash">$ mkdir creating moving copying/files copying/directories deleting/directories deleting/files globs
+            <pre><code class="language-bash">$ mkdir creating moving copying/files copying/directories deleting/directories deleting/files globs
 $ ls</code></pre>
 
-    <pre><code class="language-output">mkdir: cannot create directory 'copying/files': No such file or directory
+            <pre><code class="language-output">mkdir: cannot create directory 'copying/files': No such file or directory
 mkdir: cannot create directory 'copying/directories': No such file or directory
 mkdir: cannot create directory 'deleting/directories': No such file or directory
 mkdir: cannot create directory 'deleting/files': No such file or directory
 creating  globs  moving</code></pre>
 
-    <p>
-      Hanya <code>creating</code>, <code>globs</code>, dan <code>moving</code> yang berhasil dibuat. Secara bawaan, <code>mkdir</code> menolak membuat subdirektori apabila induknya (<code>copying</code> dan <code>deleting</code>) belum tersedia. Tambahkan opsi <strong><code>-p</code></strong> (atau <code>--parents</code>) agar <code>mkdir</code> otomatis membuat direktori induk yang belum ada tanpa memunculkan galat:
-    </p>
+            <p>
+                Hanya <code>creating</code>, <code>globs</code>, dan
+                <code>moving</code> yang berhasil dibuat. Secara bawaan,
+                <code>mkdir</code> menolak membuat subdirektori apabila induknya
+                (<code>copying</code> dan <code>deleting</code>) belum tersedia.
+                Tambahkan opsi <strong><code>-p</code></strong> (atau
+                <code>--parents</code>) agar <code>mkdir</code> otomatis membuat
+                direktori induk yang belum ada tanpa memunculkan galat:
+            </p>
 
-    <pre><code class="language-bash">$ mkdir -p creating moving copying/files copying/directories deleting/directories deleting/files globs
+            <pre><code class="language-bash">$ mkdir -p creating moving copying/files copying/directories deleting/directories deleting/files globs
 $ find</code></pre>
 
-    <pre><code class="language-output">.
+            <pre><code class="language-output">.
 ./creating
 ./moving
 ./globs
@@ -156,129 +276,203 @@ $ find</code></pre>
 ./deleting/directories
 ./deleting/files</code></pre>
 
-    <p>
-      Perhatikan pula bahwa perintah <code>find</code> tanpa argumen apa pun langsung menampilkan seluruh file, direktori, dan subdirektori di dalam direktori aktif.
-    </p>
+            <p>
+                Perhatikan pula bahwa perintah <code>find</code> tanpa argumen
+                apa pun langsung menampilkan seluruh file, direktori, dan
+                subdirektori di dalam direktori aktif.
+            </p>
 
-    <h3>Membuat File dengan <code>touch</code> dan Pengalihan Output <code>&gt;</code></h3>
+            <h3>
+                Membuat File dengan <code>touch</code> dan Pengalihan Output
+                <code>&gt;</code>
+            </h3>
 
-    <p>
-      Perintah <strong><code>touch</code></strong> membuat file kosong baru. Jika dijalankan pada file yang sudah ada, isinya tidak berubah, melainkan stempel waktu modifikasi (<em>modification timestamp</em>) file tersebut yang diperbarui. Mari kita buat sejumlah file latihan di dalam direktori <code>globs</code>:
-    </p>
+            <p>
+                Perintah <strong><code>touch</code></strong> membuat file kosong
+                baru. Jika dijalankan pada file yang sudah ada, isinya tidak
+                berubah, melainkan stempel waktu modifikasi (<em
+                    >modification timestamp</em
+                >) file tersebut yang diperbarui. Mari kita buat sejumlah file
+                latihan di dalam direktori <code>globs</code>:
+            </p>
 
-    <pre><code class="language-bash">$ touch globs/question1 globs/question2012 globs/question23 globs/question13 globs/question14
+            <pre><code class="language-bash">$ touch globs/question1 globs/question2012 globs/question23 globs/question13 globs/question14
 $ touch globs/star10 globs/star1100 globs/star2002 globs/star2013
 $ cd globs
 $ ls
 $ cat question14</code></pre>
 
-    <pre><code class="language-output">question1   question14    question23  star1100  star2013
+            <pre><code class="language-output">question1   question14    question23  star1100  star2013
 question13  question2012  star10      star2002</code></pre>
 
-    <p>
-      Perintah <code>cat question14</code> tidak mencetak teks apa pun karena file buatan <code>touch</code> kosong. Untuk membuat berkas teks berisi data secara cepat, arahkan keluaran <code>echo</code> ke sebuah berkas memakai operator pengalihan (<em>redirection</em>) <strong><code>&gt;</code></strong>:
-    </p>
+            <p>
+                Perintah <code>cat question14</code> tidak mencetak teks apa pun
+                karena file buatan <code>touch</code> kosong. Untuk membuat
+                berkas teks berisi data secara cepat, arahkan keluaran
+                <code>echo</code> ke sebuah berkas memakai operator pengalihan
+                (<em>redirection</em>) <strong><code>&gt;</code></strong
+                >:
+            </p>
 
-    <pre><code class="language-bash">$ echo hello &gt; question15
+            <pre><code class="language-bash">$ echo hello &gt; question15
 $ cat question15</code></pre>
 
-    <pre><code class="language-output">hello</code></pre>
+            <pre><code class="language-output">hello</code></pre>
 
-    <p>
-      Operator <code>&gt;</code> menyuruh <em>shell</em> menulis keluaran perintah ke file tujuan, bukan ke layar terminal. Operator ini dapat dipakai pada perintah apa pun, tidak terbatas pada <code>echo</code>.
-    </p>
+            <p>
+                Operator <code>&gt;</code> menyuruh <em>shell</em> menulis
+                keluaran perintah ke file tujuan, bukan ke layar terminal.
+                Operator ini dapat dipakai pada perintah apa pun, tidak terbatas
+                pada <code>echo</code>.
+            </p>
 
-    <div class="callout warning">
-      <p class="callout-title">Peringatan: Risiko Penimpaan Data oleh Operator <code>&gt;</code></p>
-      <p>
-        Berhati-hatilah saat memakai <code>&gt;</code>. Jika berkas tujuan sudah ada sebelumnya, seluruh isi lama berkas tersebut langsung ditimpa (<em>overwritten</em>) tanpa peringatan.
-      </p>
-    </div>
+            <div class="callout warning">
+                <p class="callout-title">
+                    Peringatan: Risiko Penimpaan Data oleh Operator
+                    <code>&gt;</code>
+                </p>
+                <p>
+                    Berhati-hatilah saat memakai <code>&gt;</code>. Jika berkas
+                    tujuan sudah ada sebelumnya, seluruh isi lama berkas
+                    tersebut langsung ditimpa (<em>overwritten</em>) tanpa
+                    peringatan.
+                </p>
+            </div>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan: Urutan Tampilan Filesystem dan Tips <code>ls -tr</code></p>
-      <p>
-        Urutan tampilnya entri pada perintah seperti <code>find</code> bergantung pada cara filesystem menyimpan dan mengembalikan data, sehingga dapat berbeda antar sistem. Apabila Anda membutuhkan urutan waktu yang pasti saat memakai <code>ls</code>, gabungkan opsi <code>-t</code> (urut waktu) dan <code>-r</code> (balik urutan) agar berkas terbaru muncul di baris terbawah.
-      </p>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan: Urutan Tampilan Filesystem dan Tips
+                    <code>ls -tr</code>
+                </p>
+                <p>
+                    Urutan tampilnya entri pada perintah seperti
+                    <code>find</code> bergantung pada cara filesystem menyimpan
+                    dan mengembalikan data, sehingga dapat berbeda antar sistem.
+                    Apabila Anda membutuhkan urutan waktu yang pasti saat
+                    memakai <code>ls</code>, gabungkan opsi
+                    <code>-t</code> (urut waktu) dan <code>-r</code> (balik
+                    urutan) agar berkas terbaru muncul di baris terbawah.
+                </p>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan hasil menjalankan <code>touch</code> pada file yang belum ada dengan file yang sudah ada?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda ingin membuat struktur direktori <code>proyek/2026/laporan</code> sekaligus padahal direktori <code>proyek</code> belum ada. Tuliskan satu perintah <code>mkdir</code> yang tepat.</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Pada file yang belum ada, <code>touch</code> membuat file kosong baru. Pada file yang sudah ada, isinya tetap utuh dan hanya waktu modifikasinya yang diperbarui.</li>
-            <li><code>mkdir -p proyek/2026/laporan</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Apa
+                        perbedaan hasil menjalankan <code>touch</code> pada file
+                        yang belum ada dengan file yang sudah ada?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Anda
+                        ingin membuat struktur direktori
+                        <code>proyek/2026/laporan</code> sekaligus padahal
+                        direktori <code>proyek</code> belum ada. Tuliskan satu
+                        perintah <code>mkdir</code> yang tepat.
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Pada file yang belum ada,
+                                <code>touch</code> membuat file kosong baru.
+                                Pada file yang sudah ada, isinya tetap utuh dan
+                                hanya waktu modifikasinya yang diperbarui.
+                            </li>
+                            <li><code>mkdir -p proyek/2026/laporan</code>.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah berkas dan direktori latihan siap, mari kita pelajari cara mengganti nama serta memindahkannya secara aman memakai <code>mv</code>.
-    </p>
+            <p class="transition-note">
+                Setelah berkas dan direktori latihan siap, mari kita pelajari
+                cara mengganti nama serta memindahkannya secara aman memakai
+                <code>mv</code>.
+            </p>
 
-    <h2>B.4.3. Bagaimana Perintah mv Mengganti Nama dan Memindahkan tanpa Menimpa Data Secara Tidak Sengaja</h2>
+            <h2>
+                B.4.3. Bagaimana Perintah mv Mengganti Nama dan Memindahkan
+                tanpa Menimpa Data Secara Tidak Sengaja
+            </h2>
 
-    <p>
-      Di Linux, tidak ada perintah terpisah untuk mengganti nama berkas. Satu perintah—<strong><code>mv</code></strong> (<em>move</em>)—menangani pemindahan sekaligus penggantian nama (<em>rename</em>) bagi file maupun direktori. Mari kita siapkan beberapa berkas uji di direktori <code>moving</code>:
-    </p>
+            <p>
+                Di Linux, tidak ada perintah terpisah untuk mengganti nama
+                berkas. Satu perintah—<strong><code>mv</code></strong>
+                (<em>move</em>)—menangani pemindahan sekaligus penggantian nama
+                (<em>rename</em>) bagi file maupun direktori. Mari kita siapkan
+                beberapa berkas uji di direktori <code>moving</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
 $ touch file1 file22
 $ echo file3 &gt; file3
 $ echo file4 &gt; file4
 $ ls</code></pre>
 
-    <pre><code class="language-output">file1  file22  file3  file4</code></pre>
+            <pre><code class="language-output">file1  file22  file3  file4</code></pre>
 
-    <h3>Mengganti Nama File dan Pencegah Penimpaan (<code>-i</code>)</h3>
+            <h3>
+                Mengganti Nama File dan Pencegah Penimpaan (<code>-i</code>)
+            </h3>
 
-    <p>
-      Misalkan <code>file22</code> salah ketik dan seharusnya bernama <code>file2</code>. Pada penggantian nama, argumen pertama adalah nama asal, sedangkan argumen kedua adalah nama baru:
-    </p>
+            <p>
+                Misalkan <code>file22</code> salah ketik dan seharusnya bernama
+                <code>file2</code>. Pada penggantian nama, argumen pertama
+                adalah nama asal, sedangkan argumen kedua adalah nama baru:
+            </p>
 
-    <pre><code class="language-bash">$ mv file22 file2
+            <pre><code class="language-bash">$ mv file22 file2
 $ ls</code></pre>
 
-    <pre><code class="language-output">file1  file2  file3  file4</code></pre>
+            <pre><code class="language-output">file1  file2  file3  file4</code></pre>
 
-    <p>
-      Namun, apabila nama tujuan sudah dipakai file lain, <code>mv</code> langsung menimpanya tanpa bertanya. Perhatikan buktinya ketika kita memindahkan <code>file4</code> ke <code>file3</code>:
-    </p>
+            <p>
+                Namun, apabila nama tujuan sudah dipakai file lain,
+                <code>mv</code> langsung menimpanya tanpa bertanya. Perhatikan
+                buktinya ketika kita memindahkan <code>file4</code> ke
+                <code>file3</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cat file3
+            <pre><code class="language-bash">$ cat file3
 $ cat file4
 $ mv file4 file3
 $ cat file3
 $ ls</code></pre>
 
-    <pre><code class="language-output">file3
+            <pre><code class="language-output">file3
 file4
 file4
 file1  file2  file3</code></pre>
 
-    <p>
-      Berkas <code>file4</code> hilang dan isi <code>file3</code> terganti oleh isi <code>file4</code>. Untuk mencegah penimpaan tak disengaja, tambahkan opsi <strong><code>-i</code></strong> (<em>interactive</em>) agar <code>mv</code> meminta konfirmasi lebih dulu:
-    </p>
+            <p>
+                Berkas <code>file4</code> hilang dan isi
+                <code>file3</code> terganti oleh isi <code>file4</code>. Untuk
+                mencegah penimpaan tak disengaja, tambahkan opsi
+                <strong><code>-i</code></strong> (<em>interactive</em>) agar
+                <code>mv</code> meminta konfirmasi lebih dulu:
+            </p>
 
-    <pre><code class="language-bash">$ touch file4 file5
+            <pre><code class="language-bash">$ touch file4 file5
 $ mv -i file4 file3</code></pre>
 
-    <pre><code class="language-output">mv: overwrite 'file3'? y</code></pre>
+            <pre><code class="language-output">mv: overwrite 'file3'? y</code></pre>
 
-    <h3>Memindahkan File dan Mengganti Nama Direktori</h3>
+            <h3>Memindahkan File dan Mengganti Nama Direktori</h3>
 
-    <p>
-      Ketika argumen terakhir pada <code>mv</code> adalah sebuah direktori yang sudah ada, seluruh argumen sebelumnya dipindahkan ke dalam direktori tersebut. Anda dapat memindahkan satu file maupun banyak file sekaligus, serta mengganti nama direktori sambil mempertahankan isinya:
-    </p>
+            <p>
+                Ketika argumen terakhir pada <code>mv</code> adalah sebuah
+                direktori yang sudah ada, seluruh argumen sebelumnya dipindahkan
+                ke dalam direktori tersebut. Anda dapat memindahkan satu file
+                maupun banyak file sekaligus, serta mengganti nama direktori
+                sambil mempertahankan isinya:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
 $ mkdir dir1 dir2
 $ mv file1 dir1
 $ ls
@@ -287,109 +481,164 @@ $ mv file2 file3 dir2
 $ ls
 $ ls dir2</code></pre>
 
-    <pre><code class="language-output">dir1  dir2  file2  file3  file5
+            <pre><code class="language-output">dir1  dir2  file2  file3  file5
 file1
 dir1  dir2  file5
 file2  file3</code></pre>
 
-    <pre><code class="language-bash">$ mv dir1 dir3
+            <pre><code class="language-bash">$ mv dir1 dir3
 $ ls
 $ ls dir3</code></pre>
 
-    <pre><code class="language-output">dir2  dir3  file5
+            <pre><code class="language-output">dir2  dir3  file5
 file1</code></pre>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Tuliskan satu perintah <code>mv</code> untuk memindahkan <code>file2</code> dan <code>file3</code> ke direktori <code>dir2</code> sekaligus meminta konfirmasi bila ada nama berkas yang bentrok.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Pada perintah <code>mv dir1 dir3</code>, bagaimana <code>mv</code> membedakan apakah harus mengganti nama <code>dir1</code> menjadi <code>dir3</code> atau memindahkan <code>dir1</code> ke dalam <code>dir3</code>?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><code>mv -i file2 file3 dir2</code>.</li>
-            <li>Jika <code>dir3</code> belum ada, <code>mv</code> mengganti nama <code>dir1</code> menjadi <code>dir3</code>. Jika <code>dir3</code> sudah ada sebagai direktori, <code>mv</code> memindahkan <code>dir1</code> ke dalam <code>dir3</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Tuliskan satu perintah <code>mv</code> untuk memindahkan
+                        <code>file2</code> dan <code>file3</code> ke direktori
+                        <code>dir2</code> sekaligus meminta konfirmasi bila ada
+                        nama berkas yang bentrok.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span> Pada
+                        perintah <code>mv dir1 dir3</code>, bagaimana
+                        <code>mv</code> membedakan apakah harus mengganti nama
+                        <code>dir1</code> menjadi <code>dir3</code> atau
+                        memindahkan <code>dir1</code> ke dalam
+                        <code>dir3</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li><code>mv -i file2 file3 dir2</code>.</li>
+                            <li>
+                                Jika <code>dir3</code> belum ada,
+                                <code>mv</code> mengganti nama
+                                <code>dir1</code> menjadi <code>dir3</code>.
+                                Jika <code>dir3</code> sudah ada sebagai
+                                direktori, <code>mv</code> memindahkan
+                                <code>dir1</code> ke dalam <code>dir3</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Setelah memahami cara memindahkan dan menata ulang file, langkah berikutnya ialah menghapus file dan direktori yang tidak lagi diperlukan secara terkendali.
-    </p>
+            <p class="transition-note">
+                Setelah memahami cara memindahkan dan menata ulang file, langkah
+                berikutnya ialah menghapus file dan direktori yang tidak lagi
+                diperlukan secara terkendali.
+            </p>
 
-    <h2>B.4.4. Kapan Menggunakan rmdir dan Kapan Menggunakan rm -r untuk Menghapus Data</h2>
+            <h2>
+                B.4.4. Kapan Menggunakan rmdir dan Kapan Menggunakan rm -r untuk
+                Menghapus Data
+            </h2>
 
-    <p>
-      Menghapus data di terminal Linux menuntut ketelitian karena sistem membedakan penghapusan berkas biasa, direktori kosong, dan direktori berisi data. Linux menyediakan perintah <strong><code>rm</code></strong> (<em>remove</em>) untuk menghapus file dan direktori, serta <strong><code>rmdir</code></strong> khusus untuk menghapus direktori kosong. Perhatikan reaksi kedua perintah ini terhadap berkas biasa <code>file5</code>:
-    </p>
+            <p>
+                Menghapus data di terminal Linux menuntut ketelitian karena
+                sistem membedakan penghapusan berkas biasa, direktori kosong,
+                dan direktori berisi data. Linux menyediakan perintah
+                <strong><code>rm</code></strong> (<em>remove</em>) untuk
+                menghapus file dan direktori, serta
+                <strong><code>rmdir</code></strong> khusus untuk menghapus
+                direktori kosong. Perhatikan reaksi kedua perintah ini terhadap
+                berkas biasa <code>file5</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/moving
 $ rmdir file5
 $ rm file5
 $ ls</code></pre>
 
-    <pre><code class="language-output">rmdir: failed to remove 'file5': Not a directory
+            <pre><code class="language-output">rmdir: failed to remove 'file5': Not a directory
 dir2  dir3</code></pre>
 
-    <p>
-      Perintah <code>rmdir</code> menolak menghapus <code>file5</code> karena bukan direktori. Sekarang perhatikan apa yang terjadi saat <code>rmdir</code> diarahkan ke direktori <code>deleting</code> yang masih memiliki subdirektori:
-    </p>
+            <p>
+                Perintah <code>rmdir</code> menolak menghapus
+                <code>file5</code> karena bukan direktori. Sekarang perhatikan
+                apa yang terjadi saat <code>rmdir</code> diarahkan ke direktori
+                <code>deleting</code> yang masih memiliki subdirektori:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/
 $ rmdir deleting
 $ ls -l deleting</code></pre>
 
-    <pre><code class="language-output">rmdir: failed to remove 'deleting': Directory not empty
+            <pre><code class="language-output">rmdir: failed to remove 'deleting': Directory not empty
 total 0
 drwxrwxr-x. 2 emma emma 6 Mar 26 14:58 directories
 drwxrwxr-x. 2 emma emma 6 Mar 26 14:58 files</code></pre>
 
-    <p>
-      Penghapusan gagal karena <code>deleting</code> tidak kosong. Sebaliknya, subdirektori <code>deleting/files</code> hanya berisi <code>.</code> dan <code>..</code> (kosong) sehingga berhasil dihapus memakai <code>rmdir</code>:
-    </p>
+            <p>
+                Penghapusan gagal karena <code>deleting</code> tidak kosong.
+                Sebaliknya, subdirektori <code>deleting/files</code> hanya
+                berisi <code>.</code> dan <code>..</code> (kosong) sehingga
+                berhasil dihapus memakai <code>rmdir</code>:
+            </p>
 
-    <pre><code class="language-bash">$ ls -a deleting/files
+            <pre><code class="language-bash">$ ls -a deleting/files
 $ rmdir deleting/files
 $ ls deleting</code></pre>
 
-    <pre><code class="language-output">.  ..
+            <pre><code class="language-output">.  ..
 directories</code></pre>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira perintah <code>rmdir</code> dapat langsung menghapus direktori beserta seluruh file di dalamnya. Padahal <code>rmdir</code> hanya dapat menghapus direktori yang benar-benar kosong, karena penghapusan direktori berisi file atau subdirektori mewajibkan perintah <code>rm -r</code>.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira perintah <code>rmdir</code> dapat
+                    langsung menghapus direktori beserta seluruh file di
+                    dalamnya. Padahal <code>rmdir</code> hanya dapat menghapus
+                    direktori yang benar-benar kosong, karena penghapusan
+                    direktori berisi file atau subdirektori mewajibkan perintah
+                    <code>rm -r</code>.
+                </p>
+            </div>
 
-    <p>
-      Secara bawaan, <code>rm</code> hanya menghapus file biasa dan menolak direktori. Tambahkan opsi rekursif <strong><code>-r</code></strong> agar <code>rm</code> menghapus direktori beserta seluruh subdirektori dan berkas di dalamnya:
-    </p>
+            <p>
+                Secara bawaan, <code>rm</code> hanya menghapus file biasa dan
+                menolak direktori. Tambahkan opsi rekursif
+                <strong><code>-r</code></strong> agar <code>rm</code> menghapus
+                direktori beserta seluruh subdirektori dan berkas di dalamnya:
+            </p>
 
-    <pre><code class="language-bash">$ rm deleting
+            <pre><code class="language-bash">$ rm deleting
 $ rm -r deleting
 $ ls</code></pre>
 
-    <pre><code class="language-output">rm: cannot remove 'deleting': Is a directory
+            <pre><code class="language-output">rm: cannot remove 'deleting': Is a directory
 copying  creating  globs  moving</code></pre>
 
-    <div class="callout warning">
-      <p class="callout-title">Peringatan: Risiko Tinggi pada <code>rm -r</code></p>
-      <p>
-        Perintah <code>rm -r</code> sangat berbahaya jika salah sasaran karena langsung menghapus direktori beserta seluruh subdirektori dan berkas di dalamnya. Gunakan kombinasi <code>rm -ri</code> agar sistem meminta konfirmasi sebelum memproses tiap direktori dan berkas.
-      </p>
-    </div>
+            <div class="callout warning">
+                <p class="callout-title">
+                    Peringatan: Risiko Tinggi pada <code>rm -r</code>
+                </p>
+                <p>
+                    Perintah <code>rm -r</code> sangat berbahaya jika salah
+                    sasaran karena langsung menghapus direktori beserta seluruh
+                    subdirektori dan berkas di dalamnya. Gunakan kombinasi
+                    <code>rm -ri</code> agar sistem meminta konfirmasi sebelum
+                    memproses tiap direktori dan berkas.
+                </p>
+            </div>
 
-    <p>
-      Berikut contoh penghapusan direktori <code>moving</code> secara interaktif menggunakan <code>rm -ri</code>:
-    </p>
+            <p>
+                Berikut contoh penghapusan direktori <code>moving</code> secara
+                interaktif menggunakan <code>rm -ri</code>:
+            </p>
 
-    <pre><code class="language-bash">$ rm -ri moving</code></pre>
+            <pre><code class="language-bash">$ rm -ri moving</code></pre>
 
-    <pre><code class="language-output">rm: descend into directory 'moving'? y
+            <pre><code class="language-output">rm: descend into directory 'moving'? y
 rm: descend into directory 'moving/dir2'? y
 rm: remove regular empty file 'moving/dir2/file2'? y
 rm: remove regular empty file 'moving/dir2/file3'? y
@@ -399,82 +648,129 @@ rm: remove regular empty file 'moving/dir3/file1'? y
 rm: remove directory 'moving/dir3'? y
 rm: remove directory 'moving'? y</code></pre>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Mengapa menjalankan <code>rm deleting</code> tanpa opsi tambahan menghasilkan pesan galat <code>Is a directory</code>?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda ingin menghapus direktori <code>arsip_lama</code> yang masih berisi beberapa file, tetapi ingin memeriksa setiap file satu per satu sebelum terhapus. Perintah apa yang paling aman dipakai?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Secara bawaan <code>rm</code> hanya menghapus file biasa; menghapus direktori memerlukan opsi rekursif <code>-r</code>.</li>
-            <li>Jalankan <code>rm -ri arsip_lama</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Mengapa
+                        menjalankan <code>rm deleting</code> tanpa opsi tambahan
+                        menghasilkan pesan galat <code>Is a directory</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Anda
+                        ingin menghapus direktori <code>arsip_lama</code> yang
+                        masih berisi beberapa file, tetapi ingin memeriksa
+                        setiap file satu per satu sebelum terhapus. Perintah apa
+                        yang paling aman dipakai?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Secara bawaan <code>rm</code> hanya menghapus
+                                file biasa; menghapus direktori memerlukan opsi
+                                rekursif <code>-r</code>.
+                            </li>
+                            <li>Jalankan <code>rm -ri arsip_lama</code>.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Berbeda dengan <code>mv</code> yang memindahkan objek asal dan <code>rm</code> yang menghapusnya, adakalanya Anda perlu menduplikasi berkas atau direktori utuh. Mari kita bedah perilaku perintah <code>cp</code>.
-    </p>
+            <p class="transition-note">
+                Berbeda dengan <code>mv</code> yang memindahkan objek asal dan
+                <code>rm</code> yang menghapusnya, adakalanya Anda perlu
+                menduplikasi berkas atau direktori utuh. Mari kita bedah
+                perilaku perintah <code>cp</code>.
+            </p>
 
-    <h2>B.4.5. Bagaimana Perilaku cp Berubah saat Menyalin File Tunggal, Banyak File, dan Direktori</h2>
+            <h2>
+                B.4.5. Bagaimana Perilaku cp Berubah saat Menyalin File Tunggal,
+                Banyak File, dan Direktori
+            </h2>
 
-    <p>
-      Perintah <strong><code>cp</code></strong> (<em>copy</em>) menyalin file maupun direktori. Seperti <code>mv</code>, apabila argumen terakhir merupakan direktori yang sudah ada, Anda dapat menyalin satu maupun beberapa berkas sekaligus ke dalam direktori tujuan tersebut:
-    </p>
+            <p>
+                Perintah <strong><code>cp</code></strong> (<em>copy</em>)
+                menyalin file maupun direktori. Seperti <code>mv</code>, apabila
+                argumen terakhir merupakan direktori yang sudah ada, Anda dapat
+                menyalin satu maupun beberapa berkas sekaligus ke dalam
+                direktori tujuan tersebut:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
 $ cp /etc/nsswitch.conf files
 $ cp /etc/issue /etc/hostname files</code></pre>
 
-    <p>
-      Jika kedua argumen berupa file yang sudah ada, <code>cp</code> menimpa isi berkas kedua dengan salinan isi berkas pertama. Lihat buktinya ketika kita menyalin <code>hostname</code> ke <code>issue</code>:
-    </p>
+            <p>
+                Jika kedua argumen berupa file yang sudah ada,
+                <code>cp</code> menimpa isi berkas kedua dengan salinan isi
+                berkas pertama. Lihat buktinya ketika kita menyalin
+                <code>hostname</code> ke <code>issue</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/files
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/files
 $ ls
 $ cat hostname
 $ cat issue
 $ cp hostname issue
 $ cat issue</code></pre>
 
-    <pre><code class="language-output">hostname  issue  nsswitch.conf
+            <pre><code class="language-output">hostname  issue  nsswitch.conf
 mycomputer
 Debian GNU/Linux 9 \n \l
 mycomputer</code></pre>
 
-    <h3>Menyalin Direktori dengan Opsi <code>-r</code></h3>
+            <h3>Menyalin Direktori dengan Opsi <code>-r</code></h3>
 
-    <p>
-      Secara bawaan, <code>cp</code> hanya memproses file satuan dan melewatkan direktori. Untuk menyalin direktori beserta seluruh isinya, tambahkan opsi rekursif <code>-r</code>. Berikut contohnya disertai opsi <code>-v</code> (<em>verbose</em>) untuk mencetak tiap langkah penyalinan:
-    </p>
+            <p>
+                Secara bawaan, <code>cp</code> hanya memproses file satuan dan
+                melewatkan direktori. Untuk menyalin direktori beserta seluruh
+                isinya, tambahkan opsi rekursif <code>-r</code>. Berikut
+                contohnya disertai opsi <code>-v</code> (<em>verbose</em>) untuk
+                mencetak tiap langkah penyalinan:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying
 $ cp files directories
 $ cp -rv files directories</code></pre>
 
-    <pre><code class="language-output">cp: omitting directory 'files'
+            <pre><code class="language-output">cp: omitting directory 'files'
 'files' -&gt; 'directories/files'
 'files/nsswitch.conf' -&gt; 'directories/files/nsswitch.conf'
 'files/issue' -&gt; 'directories/files/issue'
 'files/hostname' -&gt; 'directories/files/hostname'</code></pre>
 
-    <p>
-      Perhatikan dua perilaku penting pada <code>cp -r</code> berdasarkan keberadaan direktori tujuan:
-    </p>
+            <p>
+                Perhatikan dua perilaku penting pada
+                <code>cp -r</code> berdasarkan keberadaan direktori tujuan:
+            </p>
 
-    <ul>
-      <li>Jika direktori tujuan <strong>sudah ada</strong> (<code>directories</code>), <code>cp -r files directories</code> menyalin seluruh direktori <code>files</code> ke <em>dalam</em> <code>directories</code> (menjadi <code>directories/files</code>).</li>
-      <li>Jika direktori tujuan <strong>belum ada</strong> (<code>files2</code>), <code>cp -r files files2</code> membuat direktori baru <code>files2</code> lalu langsung mengisinya dengan isi <code>files</code>.</li>
-    </ul>
+            <ul>
+                <li>
+                    Jika direktori tujuan
+                    <strong>sudah ada</strong> (<code>directories</code>),
+                    <code>cp -r files directories</code> menyalin seluruh
+                    direktori <code>files</code> ke <em>dalam</em>
+                    <code>directories</code> (menjadi
+                    <code>directories/files</code>).
+                </li>
+                <li>
+                    Jika direktori tujuan
+                    <strong>belum ada</strong> (<code>files2</code>),
+                    <code>cp -r files files2</code> membuat direktori baru
+                    <code>files2</code> lalu langsung mengisinya dengan isi
+                    <code>files</code>.
+                </li>
+            </ul>
 
-    <pre><code class="language-bash">$ cp -r files files2
+            <pre><code class="language-bash">$ cp -r files files2
 $ find</code></pre>
 
-    <pre><code class="language-output">.
+            <pre><code class="language-output">.
 ./files
 ./files/nsswitch.conf
 ./files/issue
@@ -489,85 +785,143 @@ $ find</code></pre>
 ./files2/issue
 ./files2/hostname</code></pre>
 
-    <h3>Opsi Pengaman dan Pelaporan: <code>-i</code> dan <code>-v</code></h3>
+            <h3>
+                Opsi Pengaman dan Pelaporan: <code>-i</code> dan <code>-v</code>
+            </h3>
 
-    <p>
-      Dua opsi pelengkap membuat proses penyalinan lebih aman dan mudah dipantau: <strong><code>-i</code></strong> (<em>interactive</em>) meminta konfirmasi sebelum menimpa berkas yang sudah ada, sedangkan <strong><code>-v</code></strong> (<em>verbose</em>) menampilkan setiap berkas yang sedang disalin. Keduanya dapat digabungkan menjadi <code>-iv</code>:
-    </p>
+            <p>
+                Dua opsi pelengkap membuat proses penyalinan lebih aman dan
+                mudah dipantau:
+                <strong><code>-i</code></strong> (<em>interactive</em>) meminta
+                konfirmasi sebelum menimpa berkas yang sudah ada, sedangkan
+                <strong><code>-v</code></strong> (<em>verbose</em>) menampilkan
+                setiap berkas yang sedang disalin. Keduanya dapat digabungkan
+                menjadi <code>-iv</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/copying/
 $ touch file1 file2
 $ cp -i file1 file2
 $ mkdir backup
 $ cp -v file1 backup/
 $ cp -iv file1 backup/file1</code></pre>
 
-    <pre><code class="language-output">cp: overwrite 'file2'?
+            <pre><code class="language-output">cp: overwrite 'file2'?
 'file1' -&gt; 'backup/file1'</code></pre>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Apa fungsi gabungan opsi <code>-iv</code> pada perintah <code>cp -iv file1 backup/file1</code>?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Anda ingin menyalin direktori <code>files</code> beserta isinya ke direktori <code>backup</code> sambil melihat nama setiap berkas yang disalin. Tuliskan perintahnya.</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Mengapa perintah <code>cp -r files directories</code> menghasilkan <code>directories/files/hostname</code>, sedangkan <code>cp -r files files2</code> menghasilkan <code>files2/hostname</code>?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li>Meminta konfirmasi sebelum menimpa berkas tujuan (<code>-i</code>) sekaligus menampilkan daftar aksi penyalinan di layar (<code>-v</code>).</li>
-            <li><code>cp -rv files backup</code>.</li>
-            <li>Direktori <code>directories</code> sudah ada sehingga <code>files</code> disalin ke dalamnya; sedangkan <code>files2</code> belum ada sehingga dibuat baru dan langsung diisi isi <code>files</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Apa
+                        fungsi gabungan opsi <code>-iv</code> pada perintah
+                        <code>cp -iv file1 backup/file1</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span> Anda
+                        ingin menyalin direktori <code>files</code> beserta
+                        isinya ke direktori <code>backup</code> sambil melihat
+                        nama setiap berkas yang disalin. Tuliskan perintahnya.
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span>
+                        Mengapa perintah
+                        <code>cp -r files directories</code> menghasilkan
+                        <code>directories/files/hostname</code>, sedangkan
+                        <code>cp -r files files2</code> menghasilkan
+                        <code>files2/hostname</code>?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                Meminta konfirmasi sebelum menimpa berkas tujuan
+                                (<code>-i</code>) sekaligus menampilkan daftar
+                                aksi penyalinan di layar (<code>-v</code>).
+                            </li>
+                            <li><code>cp -rv files backup</code>.</li>
+                            <li>
+                                Direktori <code>directories</code> sudah ada
+                                sehingga <code>files</code> disalin ke dalamnya;
+                                sedangkan <code>files2</code> belum ada sehingga
+                                dibuat baru dan langsung diisi isi
+                                <code>files</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <p class="transition-note">
-      Menyalin atau menghapus berkas satu per satu akan melelahkan bila jumlah berkasnya puluhan. Bagian terakhir ini membahas bagaimana <em>globbing</em> memilih banyak berkas hanya dengan satu pola singkat.
-    </p>
+            <p class="transition-note">
+                Menyalin atau menghapus berkas satu per satu akan melelahkan
+                bila jumlah berkasnya puluhan. Bagian terakhir ini membahas
+                bagaimana <em>globbing</em> memilih banyak berkas hanya dengan
+                satu pola singkat.
+            </p>
 
-    <h2>B.4.6. Bagaimana Shell Mengekspansi Pola Globbing Sebelum Menjalankan Perintah</h2>
+            <h2>
+                B.4.6. Bagaimana Shell Mengekspansi Pola Globbing Sebelum
+                Menjalankan Perintah
+            </h2>
 
-    <p>
-      Bayangkan direktori <code>globs</code> berisi sepuluh berkas dan Anda ingin menyalin keenam berkas berawalan <code>question</code> ke folder <code>backup/</code>. Mengetik keenam nama berkas satu per satu rentan salah ketik. <strong><em>Globbing</em></strong> (pencocokan pola nama file) memungkinkan <em>shell</em> memilih sekelompok berkas sekaligus berdasarkan pola namanya.
-    </p>
+            <p>
+                Bayangkan direktori <code>globs</code> berisi sepuluh berkas dan
+                Anda ingin menyalin keenam berkas berawalan
+                <code>question</code> ke folder <code>backup/</code>. Mengetik
+                keenam nama berkas satu per satu rentan salah ketik.
+                <strong><em>Globbing</em></strong> (pencocokan pola nama file)
+                memungkinkan <em>shell</em> memilih sekelompok berkas sekaligus
+                berdasarkan pola namanya.
+            </p>
 
-    <p>
-      Standar <code>POSIX.1-2017</code> menetapkan tiga karakter pencocokan pola utama pada <em>globbing</em>:
-    </p>
+            <p>
+                Standar <code>POSIX.1-2017</code> menetapkan tiga karakter
+                pencocokan pola utama pada <em>globbing</em>:
+            </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Simbol</th>
-          <th>Aturan Pencocokan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>*</code></td>
-          <td>Cocok dengan berapa pun jumlah karakter apa saja, termasuk nol karakter.</td>
-        </tr>
-        <tr>
-          <td><code>?</code></td>
-          <td>Cocok dengan tepat satu karakter apa saja.</td>
-        </tr>
-        <tr>
-          <td><code>[]</code></td>
-          <td>Cocok dengan tepat satu karakter dari himpunan, rentang, atau kelas karakter yang dicantumkan.</td>
-        </tr>
-      </tbody>
-    </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Simbol</th>
+                        <th>Aturan Pencocokan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>*</code></td>
+                        <td>
+                            Cocok dengan berapa pun jumlah karakter apa saja,
+                            termasuk nol karakter.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><code>?</code></td>
+                        <td>Cocok dengan tepat satu karakter apa saja.</td>
+                    </tr>
+                    <tr>
+                        <td><code>[]</code></td>
+                        <td>
+                            Cocok dengan tepat satu karakter dari himpunan,
+                            rentang, atau kelas karakter yang dicantumkan.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-    <h3>Wildcard Bintang (<code>*</code>) dan Bukti Ekspansi oleh Shell</h3>
+            <h3>
+                Wildcard Bintang (<code>*</code>) dan Bukti Ekspansi oleh Shell
+            </h3>
 
-    <p>
-      Amati hasil berbagai pola <code>*</code> di dalam direktori <code>globs</code> berikut:
-    </p>
+            <p>
+                Amati hasil berbagai pola <code>*</code> di dalam direktori
+                <code>globs</code> berikut:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
 $ ls
 $ ls star1*
 $ ls star*
@@ -575,7 +929,7 @@ $ ls star2*
 $ ls star2*2
 $ ls star2013*</code></pre>
 
-    <pre><code class="language-output">question1   question14  question2012  star10    star2002
+            <pre><code class="language-output">question1   question14  question2012  star10    star2002
 question13  question15  question23    star1100  star2013
 
 star10  star1100
@@ -584,126 +938,521 @@ star2002  star2013
 star2002
 star2013</code></pre>
 
-    <p>
-      Poin paling mendasar dari <em>globbing</em> ialah <strong><em>shell</em> yang melakukan ekspansi pola, bukan program <code>ls</code></strong>. Saat Anda menjalankan <code>ls star*</code>, <em>shell</em> mencari semua berkas di direktori aktif yang cocok (termasuk jika ada file bernama <code>star</code> saja), lalu mengganti pola menjadi argumen eksplisit sebelum menjalankan <code>ls</code>:
-    </p>
+            <p>
+                Poin paling mendasar dari <em>globbing</em> ialah
+                <strong
+                    ><em>shell</em> yang melakukan ekspansi pola, bukan program
+                    <code>ls</code></strong
+                >. Saat Anda menjalankan <code>ls star*</code>,
+                <em>shell</em> mencari semua berkas di direktori aktif yang
+                cocok (termasuk jika ada file bernama <code>star</code> saja),
+                lalu mengganti pola menjadi argumen eksplisit sebelum
+                menjalankan <code>ls</code>:
+            </p>
 
-    <pre><code class="language-bash">$ ls star10 star1100 star2002 star2013</code></pre>
+            <pre><code class="language-bash">$ ls star10 star1100 star2002 star2013</code></pre>
 
-    <p>
-      Untuk membuktikannya, netralkan karakter <code>*</code> dengan <em>escape character</em> <code>\</code>. Tanpa ekspansi <em>shell</em>, program <code>ls</code> mencari berkas bernama literal <code>star*</code> dan melaporkan galat:
-    </p>
+            <p>
+                Untuk membuktikannya, netralkan karakter <code>*</code> dengan
+                <em>escape character</em> <code>\</code>. Tanpa ekspansi
+                <em>shell</em>, program <code>ls</code> mencari berkas bernama
+                literal <code>star*</code> dan melaporkan galat:
+            </p>
 
-    <pre><code class="language-bash">$ ls star\*</code></pre>
+            <pre><code class="language-bash">$ ls star\*</code></pre>
 
-    <pre><code class="language-output">ls: cannot access star*: No such file or directory</code></pre>
+            <pre><code class="language-output">ls: cannot access star*: No such file or directory</code></pre>
 
-    <figure class="visual-figure">
-      <svg class="zed-svg" viewBox="0 0 720 330" role="img" aria-label="Diagram alur ekspansi globbing oleh shell Bash sebelum perintah cp atau ls dijalankan, serta perbandingan dengan karakter escape backslash">
-        <defs>
-          <marker id="b4-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-          </marker>
-          <marker id="b4-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-green)" />
-          </marker>
-          <marker id="b4-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--col-red)" />
-          </marker>
-        </defs>
+            <figure class="visual-figure">
+                <svg
+                    class="zed-svg"
+                    viewBox="0 0 720 330"
+                    role="img"
+                    aria-label="Diagram alur ekspansi globbing oleh shell Bash sebelum perintah cp atau ls dijalankan, serta perbandingan dengan karakter escape backslash"
+                >
+                    <defs>
+                        <marker
+                            id="b4-arr-accent"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--accent)"
+                            />
+                        </marker>
+                        <marker
+                            id="b4-arr-green"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--col-green)"
+                            />
+                        </marker>
+                        <marker
+                            id="b4-arr-red"
+                            viewBox="0 0 10 10"
+                            refX="8"
+                            refY="5"
+                            markerWidth="6"
+                            markerHeight="6"
+                            orient="auto-start-reverse"
+                        >
+                            <path
+                                d="M 0 1 L 10 5 L 0 9 z"
+                                fill="var(--col-red)"
+                            />
+                        </marker>
+                    </defs>
 
-        <!-- Track 1: Normal Globbing -->
-        <rect x="12" y="12" width="696" height="194" rx="4" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="26" y="33" fill="var(--col-green)" font-size="11" font-weight="600">JALUR 1: EKSPANSI GLOBBING AKTIF OLEH SHELL</text>
+                    <!-- Track 1: Normal Globbing -->
+                    <rect
+                        x="12"
+                        y="12"
+                        width="696"
+                        height="194"
+                        rx="4"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="26"
+                        y="33"
+                        fill="var(--col-green)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        JALUR 1: EKSPANSI GLOBBING AKTIF OLEH SHELL
+                    </text>
 
-        <!-- Step 1 -->
-        <rect x="24" y="48" width="170" height="142" rx="4" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="109" y="68" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="600">1. Input Pengguna</text>
-        <rect x="30" y="84" width="158" height="32" rx="3" fill="var(--bg-editor)" stroke="var(--accent)" stroke-width="1" />
-        <text x="109" y="104" text-anchor="middle" fill="var(--accent)" font-size="10">$ cp question* backup/</text>
-        <text x="109" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Pola glob: question*</text>
-        <text x="109" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">diketik satu kali saja</text>
+                    <!-- Step 1 -->
+                    <rect
+                        x="24"
+                        y="48"
+                        width="170"
+                        height="142"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="109"
+                        y="68"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        1. Input Pengguna
+                    </text>
+                    <rect
+                        x="30"
+                        y="84"
+                        width="158"
+                        height="32"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--accent)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="109"
+                        y="104"
+                        text-anchor="middle"
+                        fill="var(--accent)"
+                        font-size="10"
+                    >
+                        $ cp question* backup/
+                    </text>
+                    <text
+                        x="109"
+                        y="140"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Pola glob: question*
+                    </text>
+                    <text
+                        x="109"
+                        y="156"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        diketik satu kali saja
+                    </text>
 
-        <line x1="194" y1="118" x2="224" y2="118" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#b4-arr-accent)" />
+                    <line
+                        x1="194"
+                        y1="118"
+                        x2="224"
+                        y2="118"
+                        stroke="var(--accent)"
+                        stroke-width="1.4"
+                        marker-end="url(#b4-arr-accent)"
+                    />
 
-        <!-- Step 2 -->
-        <rect x="228" y="48" width="234" height="142" rx="4" fill="var(--bg-surface)" stroke="var(--accent)" stroke-width="1.4" />
-        <text x="345" y="68" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">2. Shell (Bash) Memindai Direktori</text>
-        <text x="345" y="86" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Mencocokkan question* di folder aktif:</text>
-        <rect x="236" y="96" width="218" height="58" rx="3" fill="var(--bg-editor)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="345" y="114" text-anchor="middle" fill="var(--col-yellow)" font-size="9.5">question1  question13  question14</text>
-        <text x="345" y="130" text-anchor="middle" fill="var(--col-yellow)" font-size="9.5">question15 question2012 question23</text>
-        <text x="345" y="146" text-anchor="middle" fill="var(--text-muted)" font-size="9">(star10..star2013 diabaikan)</text>
-        <text x="345" y="176" text-anchor="middle" fill="var(--text-primary)" font-size="9.5">Mengganti pola sebelum cp berjalan</text>
+                    <!-- Step 2 -->
+                    <rect
+                        x="228"
+                        y="48"
+                        width="234"
+                        height="142"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--accent)"
+                        stroke-width="1.4"
+                    />
+                    <text
+                        x="345"
+                        y="68"
+                        text-anchor="middle"
+                        fill="var(--accent)"
+                        font-size="10.5"
+                        font-weight="600"
+                    >
+                        2. Shell (Bash) Memindai Direktori
+                    </text>
+                    <text
+                        x="345"
+                        y="86"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Mencocokkan question* di folder aktif:
+                    </text>
+                    <rect
+                        x="236"
+                        y="96"
+                        width="218"
+                        height="58"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="345"
+                        y="114"
+                        text-anchor="middle"
+                        fill="var(--col-yellow)"
+                        font-size="9.5"
+                    >
+                        question1 question13 question14
+                    </text>
+                    <text
+                        x="345"
+                        y="130"
+                        text-anchor="middle"
+                        fill="var(--col-yellow)"
+                        font-size="9.5"
+                    >
+                        question15 question2012 question23
+                    </text>
+                    <text
+                        x="345"
+                        y="146"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9"
+                    >
+                        (star10..star2013 diabaikan)
+                    </text>
+                    <text
+                        x="345"
+                        y="176"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="9.5"
+                    >
+                        Mengganti pola sebelum cp berjalan
+                    </text>
 
-        <line x1="462" y1="118" x2="492" y2="118" stroke="var(--col-green)" stroke-width="1.4" marker-end="url(#b4-arr-green)" />
+                    <line
+                        x1="462"
+                        y1="118"
+                        x2="492"
+                        y2="118"
+                        stroke="var(--col-green)"
+                        stroke-width="1.4"
+                        marker-end="url(#b4-arr-green)"
+                    />
 
-        <!-- Step 3 -->
-        <rect x="496" y="48" width="198" height="142" rx="4" fill="var(--bg-surface)" stroke="var(--col-green)" stroke-width="1.4" />
-        <text x="595" y="68" text-anchor="middle" fill="var(--col-green)" font-size="11" font-weight="600">3. Program cp Berjalan</text>
-        <text x="595" y="88" text-anchor="middle" fill="var(--text-primary)" font-size="10">Menerima 7 argumen eksplisit:</text>
-        <text x="595" y="108" text-anchor="middle" fill="var(--text-heading)" font-size="10">6 nama file + backup/</text>
-        <rect x="508" y="122" width="174" height="52" rx="3" fill="var(--bg-editor)" stroke="var(--col-green)" stroke-width="1" stroke-dasharray="3 3" />
-        <text x="595" y="142" text-anchor="middle" fill="var(--col-green)" font-size="10" font-weight="600">cp tidak pernah melihat</text>
-        <text x="595" y="159" text-anchor="middle" fill="var(--col-green)" font-size="10" font-weight="600">karakter wildcard *</text>
+                    <!-- Step 3 -->
+                    <rect
+                        x="496"
+                        y="48"
+                        width="198"
+                        height="142"
+                        rx="4"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-green)"
+                        stroke-width="1.4"
+                    />
+                    <text
+                        x="595"
+                        y="68"
+                        text-anchor="middle"
+                        fill="var(--col-green)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        3. Program cp Berjalan
+                    </text>
+                    <text
+                        x="595"
+                        y="88"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10"
+                    >
+                        Menerima 7 argumen eksplisit:
+                    </text>
+                    <text
+                        x="595"
+                        y="108"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="10"
+                    >
+                        6 nama file + backup/
+                    </text>
+                    <rect
+                        x="508"
+                        y="122"
+                        width="174"
+                        height="52"
+                        rx="3"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-green)"
+                        stroke-width="1"
+                        stroke-dasharray="3 3"
+                    />
+                    <text
+                        x="595"
+                        y="142"
+                        text-anchor="middle"
+                        fill="var(--col-green)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        cp tidak pernah melihat
+                    </text>
+                    <text
+                        x="595"
+                        y="159"
+                        text-anchor="middle"
+                        fill="var(--col-green)"
+                        font-size="10"
+                        font-weight="600"
+                    >
+                        karakter wildcard *
+                    </text>
 
-        <!-- Track 2: Escaped contrast -->
-        <rect x="12" y="220" width="696" height="98" rx="4" fill="var(--bg-editor)" stroke="var(--col-red)" stroke-width="1" />
-        <text x="26" y="241" fill="var(--col-red)" font-size="11" font-weight="600">JALUR 2: BUKTI DENGAN ESCAPE CHARACTER (\)</text>
+                    <!-- Track 2: Escaped contrast -->
+                    <rect
+                        x="12"
+                        y="220"
+                        width="696"
+                        height="98"
+                        rx="4"
+                        fill="var(--bg-editor)"
+                        stroke="var(--col-red)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="26"
+                        y="241"
+                        fill="var(--col-red)"
+                        font-size="11"
+                        font-weight="600"
+                    >
+                        JALUR 2: BUKTI DENGAN ESCAPE CHARACTER (\)
+                    </text>
 
-        <rect x="24" y="254" width="150" height="48" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="99" y="274" text-anchor="middle" fill="var(--text-heading)" font-size="11">$ ls star\*</text>
-        <text x="99" y="291" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Backslash menetralkan *</text>
+                    <rect
+                        x="24"
+                        y="254"
+                        width="150"
+                        height="48"
+                        rx="3"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="99"
+                        y="274"
+                        text-anchor="middle"
+                        fill="var(--text-heading)"
+                        font-size="11"
+                    >
+                        $ ls star\*
+                    </text>
+                    <text
+                        x="99"
+                        y="291"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Backslash menetralkan *
+                    </text>
 
-        <line x1="174" y1="278" x2="206" y2="278" stroke="var(--col-red)" stroke-width="1.3" marker-end="url(#b4-arr-red)" />
+                    <line
+                        x1="174"
+                        y1="278"
+                        x2="206"
+                        y2="278"
+                        stroke="var(--col-red)"
+                        stroke-width="1.3"
+                        marker-end="url(#b4-arr-red)"
+                    />
 
-        <rect x="210" y="254" width="214" height="48" rx="3" fill="var(--bg-surface)" stroke="var(--border-strong)" stroke-width="1" />
-        <text x="317" y="274" text-anchor="middle" fill="var(--text-primary)" font-size="10.5">Shell tidak mengekspansi pola</text>
-        <text x="317" y="291" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">Meneruskan string literal "star*"</text>
+                    <rect
+                        x="210"
+                        y="254"
+                        width="214"
+                        height="48"
+                        rx="3"
+                        fill="var(--bg-surface)"
+                        stroke="var(--border-strong)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="317"
+                        y="274"
+                        text-anchor="middle"
+                        fill="var(--text-primary)"
+                        font-size="10.5"
+                    >
+                        Shell tidak mengekspansi pola
+                    </text>
+                    <text
+                        x="317"
+                        y="291"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        Meneruskan string literal "star*"
+                    </text>
 
-        <line x1="424" y1="278" x2="456" y2="278" stroke="var(--col-red)" stroke-width="1.3" marker-end="url(#b4-arr-red)" />
+                    <line
+                        x1="424"
+                        y1="278"
+                        x2="456"
+                        y2="278"
+                        stroke="var(--col-red)"
+                        stroke-width="1.3"
+                        marker-end="url(#b4-arr-red)"
+                    />
 
-        <rect x="460" y="254" width="234" height="48" rx="3" fill="var(--bg-surface)" stroke="var(--col-red)" stroke-width="1" />
-        <text x="577" y="274" text-anchor="middle" fill="var(--col-red)" font-size="10.5" font-weight="600">ls: cannot access star*</text>
-        <text x="577" y="291" text-anchor="middle" fill="var(--text-muted)" font-size="9.5">No such file or directory</text>
-      </svg>
-      <figcaption><strong>Gambar B.4.1.</strong> Mekanisme ekspansi <em>globbing</em> oleh <em>shell</em> sebelum program tujuan dieksekusi, dibandingkan dengan perilaku ketika <code>*</code> dinetralkan memakai <code>\</code>.</figcaption>
-    </figure>
+                    <rect
+                        x="460"
+                        y="254"
+                        width="234"
+                        height="48"
+                        rx="3"
+                        fill="var(--bg-surface)"
+                        stroke="var(--col-red)"
+                        stroke-width="1"
+                    />
+                    <text
+                        x="577"
+                        y="274"
+                        text-anchor="middle"
+                        fill="var(--col-red)"
+                        font-size="10.5"
+                        font-weight="600"
+                    >
+                        ls: cannot access star*
+                    </text>
+                    <text
+                        x="577"
+                        y="291"
+                        text-anchor="middle"
+                        fill="var(--text-muted)"
+                        font-size="9.5"
+                    >
+                        No such file or directory
+                    </text>
+                </svg>
+                <figcaption>
+                    <strong>Gambar B.4.1.</strong> Mekanisme ekspansi
+                    <em>globbing</em> oleh <em>shell</em> sebelum program tujuan
+                    dieksekusi, dibandingkan dengan perilaku ketika
+                    <code>*</code> dinetralkan memakai <code>\</code>.
+                </figcaption>
+            </figure>
 
-    <div class="misconception-box">
-      <p class="misconception-title">Antisipasi Miskonsepsi</p>
-      <p>
-        Banyak orang mengira program seperti <code>ls</code>, <code>cp</code>, atau <code>rm</code> yang menafsirkan simbol <code>*</code> dan <code>?</code>. Padahal ekspansi <em>globbing</em> sepenuhnya dijalankan oleh <em>shell</em> sebelum perintah dieksekusi, karena perintah tujuan hanya menerima daftar nama file hasil pencocokan sebagai argumen.
-      </p>
-    </div>
+            <div class="misconception-box">
+                <p class="misconception-title">Antisipasi Miskonsepsi</p>
+                <p>
+                    Banyak orang mengira program seperti <code>ls</code>,
+                    <code>cp</code>, atau <code>rm</code> yang menafsirkan
+                    simbol <code>*</code> dan <code>?</code>. Padahal ekspansi
+                    <em>globbing</em> sepenuhnya dijalankan oleh
+                    <em>shell</em> sebelum perintah dieksekusi, karena perintah
+                    tujuan hanya menerima daftar nama file hasil pencocokan
+                    sebagai argumen.
+                </p>
+            </div>
 
-    <h3>Wildcard Tanda Tanya (<code>?</code>)</h3>
+            <h3>Wildcard Tanda Tanya (<code>?</code>)</h3>
 
-    <p>
-      Berbeda dengan <code>*</code> yang dapat mewakili nol karakter, tanda tanya (<code>?</code>) selalu mewajibkan <strong>tepat satu karakter</strong> apa pun:
-    </p>
+            <p>
+                Berbeda dengan <code>*</code> yang dapat mewakili nol karakter,
+                tanda tanya (<code>?</code>) selalu mewajibkan
+                <strong>tepat satu karakter</strong> apa pun:
+            </p>
 
-    <pre><code class="language-bash">$ ls question?
+            <pre><code class="language-bash">$ ls question?
 $ ls question1?
 $ ls question?3
 $ ls question13?</code></pre>
 
-    <pre><code class="language-output">question1
+            <pre><code class="language-output">question1
 question13  question14  question15
 question13  question23
 ls: cannot access question13?: No such file or directory</code></pre>
 
-    <p>
-      Pola <code>question13?</code> tidak cocok dengan <code>question13</code> karena <code>?</code> menuntut satu karakter lagi sesudah angka <code>3</code>.
-    </p>
+            <p>
+                Pola <code>question13?</code> tidak cocok dengan
+                <code>question13</code> karena <code>?</code> menuntut satu
+                karakter lagi sesudah angka <code>3</code>.
+            </p>
 
-    <h3>Kurung Siku (<code>[]</code>), Rentang, Negasi, dan Character Classes</h3>
+            <h3>
+                Kurung Siku (<code>[]</code>), Rentang, Negasi, dan Character
+                Classes
+            </h3>
 
-    <p>
-      Kurung siku (<code>[]</code>) berfungsi sebagai slot untuk <strong>tepat satu karakter</strong> dari himpunan (<em>set</em>), rentang (<em>range</em> memakai <code>-</code>), atau kelas karakter (<em>character class</em>). Untuk negasi (satu karakter <em>selain</em> yang tercantum), standar POSIX memakai <code>!</code> di awal kurung siku, sedangkan Bash juga menerima <code>^</code>.
-    </p>
+            <p>
+                Kurung siku (<code>[]</code>) berfungsi sebagai slot untuk
+                <strong>tepat satu karakter</strong> dari himpunan
+                (<em>set</em>), rentang (<em>range</em> memakai <code>-</code>),
+                atau kelas karakter (<em>character class</em>). Untuk negasi
+                (satu karakter <em>selain</em> yang tercantum), standar POSIX
+                memakai <code>!</code> di awal kurung siku, sedangkan Bash juga
+                menerima <code>^</code>.
+            </p>
 
-    <pre><code class="language-bash">$ mkdir brackets
+            <pre><code class="language-bash">$ mkdir brackets
 $ cd brackets
 $ touch file1 file2 file3 file4 filea fileb filec file5 file6 file7
 $ ls file[ab]
@@ -714,7 +1463,7 @@ $ ls file[1-25-7]
 $ ls file[1-35-6a-c]
 $ ls file[^a]</code></pre>
 
-    <pre><code class="language-output">filea  fileb
+            <pre><code class="language-output">filea  fileb
 file2  file4
 file1  file2
 file1  file2  file3
@@ -722,312 +1471,674 @@ file1  file2  file5  file6  file7
 file1  file2  file3  file5  file6  filea  fileb  filec
 file1  file2  file3  file4  file5  file6  file7  fileb  filec</code></pre>
 
-    <p>
-      Anda juga dapat memakai <strong><em>character classes</em></strong> dengan sintaks <code>[:&lt;classname&gt;:]</code> di dalam pasangan kurung siku <code>[...]</code>, seperti <code>[:digit:]</code> untuk angka desimal:
-    </p>
+            <p>
+                Anda juga dapat memakai
+                <strong><em>character classes</em></strong> dengan sintaks
+                <code>[:&lt;classname&gt;:]</code> di dalam pasangan kurung siku
+                <code>[...]</code>, seperti <code>[:digit:]</code> untuk angka
+                desimal:
+            </p>
 
-    <pre><code class="language-bash">$ ls file[[:digit:]]
+            <pre><code class="language-bash">$ ls file[[:digit:]]
 $ touch file1a file11
 $ ls file[[:digit:]a]
 $ ls file[[:digit:]]a</code></pre>
 
-    <pre><code class="language-output">file1  file2  file3  file4  file5  file6  file7
+            <pre><code class="language-output">file1  file2  file3  file4  file5  file6  file7
 file1  file2  file3  file4  file5  file6  file7  filea
 file1a</code></pre>
 
-    <p>
-      Amati perbedaannya: <code>file[[:digit:]a]</code> mencocokkan <code>file</code> diikuti <strong>satu</strong> karakter berupa angka <em>atau</em> huruf <code>a</code>, sehingga <code>file1a</code> dan <code>file11</code> tidak ikut. Sebaliknya, <code>file[[:digit:]]a</code> menuntut satu angka lalu huruf <code>a</code>, sehingga cocok dengan <code>file1a</code>.
-    </p>
+            <p>
+                Amati perbedaannya: <code>file[[:digit:]a]</code> mencocokkan
+                <code>file</code> diikuti <strong>satu</strong> karakter berupa
+                angka <em>atau</em> huruf <code>a</code>, sehingga
+                <code>file1a</code> dan <code>file11</code> tidak ikut.
+                Sebaliknya, <code>file[[:digit:]]a</code> menuntut satu angka
+                lalu huruf <code>a</code>, sehingga cocok dengan
+                <code>file1a</code>.
+            </p>
 
-    <h3>Memadukan Globbing dengan Perintah Manajemen File</h3>
+            <h3>Memadukan Globbing dengan Perintah Manajemen File</h3>
 
-    <p>
-      <em>Globbing</em> paling sering dipadukan dengan <code>cp</code>, <code>mv</code>, dan <code>rm</code> untuk memproses banyak berkas dalam satu baris perintah. Contoh berikut menyalin seluruh berkas berawalan <code>question</code> ke direktori <code>backup/</code>:
-    </p>
+            <p>
+                <em>Globbing</em> paling sering dipadukan dengan
+                <code>cp</code>, <code>mv</code>, dan <code>rm</code> untuk
+                memproses banyak berkas dalam satu baris perintah. Contoh
+                berikut menyalin seluruh berkas berawalan
+                <code>question</code> ke direktori <code>backup/</code>:
+            </p>
 
-    <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
+            <pre><code class="language-bash">$ cd ~/linux_essentials-012.4/globs
 $ mkdir backup
 $ cp question* backup/
 $ ls backup/</code></pre>
 
-    <pre><code class="language-output">question1  question13  question14  question15  question2012  question23</code></pre>
+            <pre><code class="language-output">question1  question13  question14  question15  question2012  question23</code></pre>
 
-    <div class="worked-example">
-      <div class="we-header">Worked Example Bertahap: Menganalisis Kecocokan Pola Globbing</div>
+            <div class="worked-example">
+                <div class="we-header">
+                    Worked Example Bertahap: Menganalisis Kecocokan Pola
+                    Globbing
+                </div>
 
-      <div class="we-stage">
-        <p class="we-stage-label">Tahap 1 — Contoh Lengkap (Contoh Ilustratif)</p>
-        <p>
-          <strong>Kasus ilustratif:</strong> Direktori <code>brackets</code> berisi <code>file1</code>, <code>file7</code>, <code>filea</code>, <code>file1a</code>, dan <code>file11</code>. Tentukan berkas mana yang cocok dengan pola <code>file[[:digit:]]?</code>.
-        </p>
-        <ol>
-          <li><strong>Cek awalan literal <code>file</code>:</strong> Kelima berkas diawali tepat dengan <code>file</code>, sehingga semua lolos tahap pertama.</li>
-          <li><strong>Cek slot <code>[[:digit:]]</code> (posisi karakter ke-5):</strong> Hanya angka <code>0-9</code> yang cocok, sehingga <code>filea</code> gugur.</li>
-          <li><strong>Cek slot <code>?</code> (posisi karakter ke-6):</strong> Harus ada tepat satu karakter tambahan apa pun setelah angka, sehingga <code>file1</code> dan <code>file7</code> gugur karena panjangnya habis di posisi ke-5.</li>
-          <li><strong>Hasil cocok:</strong> <code>file1a</code> dan <code>file11</code>.</li>
-        </ol>
-      </div>
+                <div class="we-stage">
+                    <p class="we-stage-label">
+                        Tahap 1 — Contoh Lengkap (Contoh Ilustratif)
+                    </p>
+                    <p>
+                        <strong>Kasus ilustratif:</strong> Direktori
+                        <code>brackets</code> berisi <code>file1</code>,
+                        <code>file7</code>, <code>filea</code>,
+                        <code>file1a</code>, dan <code>file11</code>. Tentukan
+                        berkas mana yang cocok dengan pola
+                        <code>file[[:digit:]]?</code>.
+                    </p>
+                    <ol>
+                        <li>
+                            <strong
+                                >Cek awalan literal <code>file</code>:</strong
+                            >
+                            Kelima berkas diawali tepat dengan
+                            <code>file</code>, sehingga semua lolos tahap
+                            pertama.
+                        </li>
+                        <li>
+                            <strong
+                                >Cek slot <code>[[:digit:]]</code> (posisi
+                                karakter ke-5):</strong
+                            >
+                            Hanya angka <code>0-9</code> yang cocok, sehingga
+                            <code>filea</code> gugur.
+                        </li>
+                        <li>
+                            <strong
+                                >Cek slot <code>?</code> (posisi karakter
+                                ke-6):</strong
+                            >
+                            Harus ada tepat satu karakter tambahan apa pun
+                            setelah angka, sehingga <code>file1</code> dan
+                            <code>file7</code> gugur karena panjangnya habis di
+                            posisi ke-5.
+                        </li>
+                        <li>
+                            <strong>Hasil cocok:</strong>
+                            <code>file1a</code> dan <code>file11</code>.
+                        </li>
+                    </ol>
+                </div>
 
-      <div class="we-stage">
-        <p class="we-stage-label">Tahap 2 — Lengkapi Langkah Rumpang (Contoh Ilustratif)</p>
-        <p>
-          <strong>Kasus ilustratif:</strong> Di direktori <code>globs</code> terdapat <code>question1</code>, <code>question13</code>, <code>question14</code>, <code>question15</code>, <code>question23</code>, dan <code>question2012</code>. Uji kecocokan pola <code>question[12]?</code>:
-        </p>
-        <ol>
-          <li>Slot <code>[12]</code> menerima karakter ke-9 berupa angka <code>[...]</code> atau <code>[...]</code>.</li>
-          <li>Slot <code>?</code> mewajibkan tepat satu karakter setelahnya, sehingga <code>question1</code> (terlalu pendek) dan <code>[...]</code> (terlalu panjang) gugur.</li>
-          <li>Berkas yang cocok seluruhnya adalah <code>[...]</code>.</li>
-        </ol>
-        <details class="answer-box">
-          <summary>Lihat Kunci Tahap 2</summary>
-          <div class="answer-content">
-            <ol>
-              <li>Angka <code>1</code> atau <code>2</code>.</li>
-              <li><code>question2012</code> gugur karena memiliki tiga karakter setelah angka <code>2</code>.</li>
-              <li><code>question13</code>, <code>question14</code>, <code>question15</code>, dan <code>question23</code>.</li>
-            </ol>
-          </div>
-        </details>
-      </div>
+                <div class="we-stage">
+                    <p class="we-stage-label">
+                        Tahap 2 — Lengkapi Langkah Rumpang (Contoh Ilustratif)
+                    </p>
+                    <p>
+                        <strong>Kasus ilustratif:</strong> Di direktori
+                        <code>globs</code> terdapat <code>question1</code>,
+                        <code>question13</code>, <code>question14</code>,
+                        <code>question15</code>, <code>question23</code>, dan
+                        <code>question2012</code>. Uji kecocokan pola
+                        <code>question[12]?</code>:
+                    </p>
+                    <ol>
+                        <li>
+                            Slot <code>[12]</code> menerima karakter ke-9 berupa
+                            angka <code>[...]</code> atau <code>[...]</code>.
+                        </li>
+                        <li>
+                            Slot <code>?</code> mewajibkan tepat satu karakter
+                            setelahnya, sehingga <code>question1</code> (terlalu
+                            pendek) dan <code>[...]</code> (terlalu panjang)
+                            gugur.
+                        </li>
+                        <li>
+                            Berkas yang cocok seluruhnya adalah
+                            <code>[...]</code>.
+                        </li>
+                    </ol>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci Tahap 2</summary>
+                        <div class="answer-content">
+                            <ol>
+                                <li>
+                                    Angka <code>1</code> atau <code>2</code>.
+                                </li>
+                                <li>
+                                    <code>question2012</code> gugur karena
+                                    memiliki tiga karakter setelah angka
+                                    <code>2</code>.
+                                </li>
+                                <li>
+                                    <code>question13</code>,
+                                    <code>question14</code>,
+                                    <code>question15</code>, dan
+                                    <code>question23</code>.
+                                </li>
+                            </ol>
+                        </div>
+                    </details>
+                </div>
 
-      <div class="we-stage">
-        <p class="we-stage-label">Tahap 3 — Soal Mandiri (Contoh Ilustratif)</p>
-        <p>
-          <strong>Kasus ilustratif:</strong> Dari daftar file di direktori <code>brackets</code> (<code>file1</code>..<code>file7</code>, <code>filea</code>..<code>filec</code>, <code>file1a</code>, <code>file11</code>), tuliskan satu pola <em>globbing</em> yang hanya memilih <code>file1</code>, <code>file2</code>, <code>file3</code>, <code>filea</code>, dan <code>fileb</code>.
-        </p>
-        <details class="answer-box">
-          <summary>Lihat Kunci Tahap 3</summary>
-          <div class="answer-content">
-            <p>
-              Pola yang tepat adalah <code>file[1-3a-b]</code> (atau <code>file[123ab]</code>). Karena kurung siku hanya cocok dengan satu karakter, <code>file1a</code> dan <code>file11</code> otomatis tidak terpilih.
-            </p>
-          </div>
-        </details>
-      </div>
-    </div>
+                <div class="we-stage">
+                    <p class="we-stage-label">
+                        Tahap 3 — Soal Mandiri (Contoh Ilustratif)
+                    </p>
+                    <p>
+                        <strong>Kasus ilustratif:</strong> Dari daftar file di
+                        direktori
+                        <code>brackets</code>
+                        (<code>file1</code>..<code>file7</code>,
+                        <code>filea</code>..<code>filec</code>,
+                        <code>file1a</code>, <code>file11</code>), tuliskan satu
+                        pola <em>globbing</em> yang hanya memilih
+                        <code>file1</code>, <code>file2</code>,
+                        <code>file3</code>, <code>filea</code>, dan
+                        <code>fileb</code>.
+                    </p>
+                    <details class="answer-box">
+                        <summary>Lihat Kunci Tahap 3</summary>
+                        <div class="answer-content">
+                            <p>
+                                Pola yang tepat adalah
+                                <code>file[1-3a-b]</code> (atau
+                                <code>file[123ab]</code>). Karena kurung siku
+                                hanya cocok dengan satu karakter,
+                                <code>file1a</code> dan
+                                <code>file11</code> otomatis tidak terpilih.
+                            </p>
+                        </div>
+                    </details>
+                </div>
+            </div>
 
-    <div class="enrichment-box">
-      <p class="enrichment-title">Pengayaan: Referensi 12 Character Classes Wajib POSIX</p>
-      <p>
-        Dukungan <em>character classes</em> bergantung pada <em>locale</em> sistem saat ini, tetapi standar POSIX mewajibkan 12 kelas karakter berikut tersedia di semua <em>locale</em>:
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Character Class</th>
-            <th>Karakter yang Dicocokkan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><code>[:alnum:]</code></td><td>Huruf dan angka.</td></tr>
-          <tr><td><code>[:alpha:]</code></td><td>Huruf besar maupun huruf kecil.</td></tr>
-          <tr><td><code>[:blank:]</code></td><td>Spasi dan tab.</td></tr>
-          <tr><td><code>[:cntrl:]</code></td><td>Karakter kontrol (misalnya backspace, bell, NAK, escape).</td></tr>
-          <tr><td><code>[:digit:]</code></td><td>Angka desimal (<code>0123456789</code>).</td></tr>
-          <tr><td><code>[:graph:]</code></td><td>Karakter grafis (semua karakter selain karakter kontrol dan spasi) <span class="verify-tag">[PERLU VERIFIKASI: Sumber menulis "ctrl" alih-alih nama kelas "cntrl" pada deskripsi [:graph:]]</span>.</td></tr>
-          <tr><td><code>[:lower:]</code></td><td>Huruf kecil (<code>a-z</code>).</td></tr>
-          <tr><td><code>[:print:]</code></td><td>Karakter dapat dicetak (<code>alnum</code>, <code>punct</code>, dan spasi).</td></tr>
-          <tr><td><code>[:punct:]</code></td><td>Tanda baca (misalnya <code>!</code>, <code>&amp;</code>, <code>"</code>).</td></tr>
-          <tr><td><code>[:space:]</code></td><td>Karakter <em>whitespace</em> (tab, spasi, baris baru).</td></tr>
-          <tr><td><code>[:upper:]</code></td><td>Huruf besar (<code>A-Z</code>).</td></tr>
-          <tr><td><code>[:xdigit:]</code></td><td>Angka heksadesimal (umumnya <code>0123456789abcdefABCDEF</code>).</td></tr>
-        </tbody>
-      </table>
-    </div>
+            <div class="enrichment-box">
+                <p class="enrichment-title">
+                    Pengayaan: Referensi 12 Character Classes Wajib POSIX
+                </p>
+                <p>
+                    Dukungan <em>character classes</em> bergantung pada
+                    <em>locale</em> sistem saat ini, tetapi standar POSIX
+                    mewajibkan 12 kelas karakter berikut tersedia di semua
+                    <em>locale</em>:
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Character Class</th>
+                            <th>Karakter yang Dicocokkan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>[:alnum:]</code></td>
+                            <td>Huruf dan angka.</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:alpha:]</code></td>
+                            <td>Huruf besar maupun huruf kecil.</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:blank:]</code></td>
+                            <td>Spasi dan tab.</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:cntrl:]</code></td>
+                            <td>
+                                Karakter kontrol (misalnya backspace, bell, NAK,
+                                escape).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[:digit:]</code></td>
+                            <td>Angka desimal (<code>0123456789</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:graph:]</code></td>
+                            <td>
+                                Karakter grafis (semua karakter selain karakter
+                                kontrol dan spasi)
+                                <span class="verify-tag"
+                                    >[PERLU VERIFIKASI: Sumber menulis "ctrl"
+                                    alih-alih nama kelas "cntrl" pada deskripsi
+                                    [:graph:]]</span
+                                >.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[:lower:]</code></td>
+                            <td>Huruf kecil (<code>a-z</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:print:]</code></td>
+                            <td>
+                                Karakter dapat dicetak (<code>alnum</code>,
+                                <code>punct</code>, dan spasi).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[:punct:]</code></td>
+                            <td>
+                                Tanda baca (misalnya <code>!</code>,
+                                <code>&amp;</code>, <code>"</code>).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[:space:]</code></td>
+                            <td>
+                                Karakter <em>whitespace</em> (tab, spasi, baris
+                                baru).
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><code>[:upper:]</code></td>
+                            <td>Huruf besar (<code>A-Z</code>).</td>
+                        </tr>
+                        <tr>
+                            <td><code>[:xdigit:]</code></td>
+                            <td>
+                                Angka heksadesimal (umumnya
+                                <code>0123456789abcdefABCDEF</code>).
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    <div class="retrieval-box">
-      <p class="retrieval-title">Cek Pemahaman (Retrieval Practice)</p>
-      <ol>
-        <li><span class="bloom-badge c2">C2 Memahami</span> Apa perbedaan jumlah karakter yang dicocokkan oleh <code>*</code>, <code>?</code>, dan <code>[]</code>?</li>
-        <li><span class="bloom-badge c3">C3 Menerapkan</span> Mengapa pola <code>file[[:digit:]]a</code> cocok dengan <code>file1a</code>, sedangkan <code>file[[:digit:]a]</code> tidak cocok dengan <code>file1a</code>?</li>
-        <li><span class="bloom-badge c4">C4 Menganalisis</span> Apa yang terjadi ketika Anda mengetik <code>ls star\*</code> di direktori <code>globs</code>, dan apa yang dibuktikan oleh pesan galat tersebut?</li>
-      </ol>
-      <details class="answer-box">
-        <summary>Lihat Kunci Jawaban Singkat</summary>
-        <div class="answer-content">
-          <ol>
-            <li><code>*</code> cocok dengan nol atau banyak karakter, <code>?</code> cocok dengan tepat satu karakter apa saja, dan <code>[]</code> cocok dengan tepat satu karakter yang memenuhi himpunan/rentang/kelas di dalamnya.</li>
-            <li><code>file[[:digit:]]a</code> mewajibkan dua karakter sesudah <code>file</code> (angka lalu <code>a</code>), sedangkan <code>file[[:digit:]a]</code> hanya menerima satu karakter (angka atau <code>a</code>).</li>
-            <li>Muncul galat <code>ls: cannot access star*: No such file or directory</code>; ini membuktikan bahwa ekspansi <code>*</code> dilakukan oleh <em>shell</em>, bukan oleh <code>ls</code>.</li>
-          </ol>
-        </div>
-      </details>
-    </div>
+            <div class="retrieval-box">
+                <p class="retrieval-title">
+                    Cek Pemahaman (Retrieval Practice)
+                </p>
+                <ol>
+                    <li>
+                        <span class="bloom-badge c2">C2 Memahami</span> Apa
+                        perbedaan jumlah karakter yang dicocokkan oleh
+                        <code>*</code>, <code>?</code>, dan <code>[]</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c3">C3 Menerapkan</span>
+                        Mengapa pola <code>file[[:digit:]]a</code> cocok dengan
+                        <code>file1a</code>, sedangkan
+                        <code>file[[:digit:]a]</code> tidak cocok dengan
+                        <code>file1a</code>?
+                    </li>
+                    <li>
+                        <span class="bloom-badge c4">C4 Menganalisis</span> Apa
+                        yang terjadi ketika Anda mengetik
+                        <code>ls star\*</code> di direktori <code>globs</code>,
+                        dan apa yang dibuktikan oleh pesan galat tersebut?
+                    </li>
+                </ol>
+                <details class="answer-box">
+                    <summary>Lihat Kunci Jawaban Singkat</summary>
+                    <div class="answer-content">
+                        <ol>
+                            <li>
+                                <code>*</code> cocok dengan nol atau banyak
+                                karakter, <code>?</code> cocok dengan tepat satu
+                                karakter apa saja, dan <code>[]</code> cocok
+                                dengan tepat satu karakter yang memenuhi
+                                himpunan/rentang/kelas di dalamnya.
+                            </li>
+                            <li>
+                                <code>file[[:digit:]]a</code> mewajibkan dua
+                                karakter sesudah <code>file</code> (angka lalu
+                                <code>a</code>), sedangkan
+                                <code>file[[:digit:]a]</code> hanya menerima
+                                satu karakter (angka atau <code>a</code>).
+                            </li>
+                            <li>
+                                Muncul galat
+                                <code
+                                    >ls: cannot access star*: No such file or
+                                    directory</code
+                                >; ini membuktikan bahwa ekspansi
+                                <code>*</code> dilakukan oleh <em>shell</em>,
+                                bukan oleh <code>ls</code>.
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
 
-    <h2>Rangkuman Bab</h2>
+            <h2>Rangkuman Bab</h2>
 
-    <div class="summary-box">
-      <ul>
-        <li>Nama file dan direktori di Linux bersifat <em>case sensitive</em> sehingga <code>/etc</code> dan <code>/ETC</code> adalah dua lokasi yang berbeda.</li>
-        <li>Perintah <code>mkdir -p</code> membuat direktori bertingkat beserta induknya, sedangkan <code>touch</code> membuat file kosong (atau memperbarui stempel waktu) dan <code>&gt;</code> menulis keluaran perintah ke file.</li>
-        <li>Perintah <code>mv</code> memindahkan sekaligus mengganti nama file/direktori; <code>cp</code> menyalin file dan <code>cp -r</code> menyalin direktori secara rekursif.</li>
-        <li>Perintah <code>rmdir</code> hanya menghapus direktori kosong, sedangkan <code>rm</code> menghapus file dan <code>rm -r</code> menghapus direktori berisi data; opsi <code>-i</code> meminta konfirmasi dan <code>-v</code> menampilkan detail proses.</li>
-        <li><em>Globbing</em> (<code>*</code>, <code>?</code>, <code>[]</code>, negasi, dan <em>character classes</em> POSIX) diekspansi oleh <em>shell</em> sebelum daftar file hasil pencocokan diteruskan ke perintah tujuan.</li>
-      </ul>
-    </div>
+            <div class="summary-box">
+                <ul>
+                    <li>
+                        Nama file dan direktori di Linux bersifat
+                        <em>case sensitive</em> sehingga <code>/etc</code> dan
+                        <code>/ETC</code> adalah dua lokasi yang berbeda.
+                    </li>
+                    <li>
+                        Perintah <code>mkdir -p</code> membuat direktori
+                        bertingkat beserta induknya, sedangkan
+                        <code>touch</code> membuat file kosong (atau memperbarui
+                        stempel waktu) dan <code>&gt;</code> menulis keluaran
+                        perintah ke file.
+                    </li>
+                    <li>
+                        Perintah <code>mv</code> memindahkan sekaligus mengganti
+                        nama file/direktori; <code>cp</code> menyalin file dan
+                        <code>cp -r</code> menyalin direktori secara rekursif.
+                    </li>
+                    <li>
+                        Perintah <code>rmdir</code> hanya menghapus direktori
+                        kosong, sedangkan <code>rm</code> menghapus file dan
+                        <code>rm -r</code> menghapus direktori berisi data; opsi
+                        <code>-i</code> meminta konfirmasi dan
+                        <code>-v</code> menampilkan detail proses.
+                    </li>
+                    <li>
+                        <em>Globbing</em> (<code>*</code>, <code>?</code>,
+                        <code>[]</code>, negasi, dan
+                        <em>character classes</em> POSIX) diekspansi oleh
+                        <em>shell</em> sebelum daftar file hasil pencocokan
+                        diteruskan ke perintah tujuan.
+                    </li>
+                </ul>
+            </div>
 
-    <h2>Latihan Praktik</h2>
+            <h2>Latihan Praktik</h2>
 
-    <h3>Latihan Terpandu (Guided Exercises)</h3>
+            <h3>Latihan Terpandu (Guided Exercises)</h3>
 
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Diketahui kondisi direktori saat ini di <code>/tmp</code> adalah sebagai berikut:
-          <pre><code class="language-bash">$ pwd
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Diketahui kondisi direktori saat ini di
+                        <code>/tmp</code> adalah sebagai berikut:
+                        <pre><code class="language-bash">$ pwd
 /tmp
 $ find
 .
 ./outfiles
 ./outfiles/text</code></pre>
-          Dari daftar berikut, direktori mana saja yang akan <strong>baru dibuat</strong> oleh perintah <code>mkdir -p /tmp/outfiles/text/today /tmp/infiles/text/today</code>?
-          <ul>
-            <li><code>/tmp</code></li>
-            <li><code>/tmp/outfiles</code></li>
-            <li><code>/tmp/outfiles/text</code></li>
-            <li><code>/tmp/outfiles/text/today</code></li>
-            <li><code>/tmp/infiles</code></li>
-            <li><code>/tmp/infiles/text</code></li>
-            <li><code>/tmp/infiles/text/today</code></li>
-          </ul>
-        </li>
-        <li>
-          Apa fungsi opsi <code>-v</code> pada perintah <code>mkdir</code>, <code>rm</code>, dan <code>cp</code>?
-        </li>
-        <li>
-          Apa yang terjadi jika Anda tidak sengaja mencoba menyalin tiga file sekaligus ke sebuah <em>file</em> yang sudah ada (bukan direktori)?
-        </li>
-        <li>
-          Apa yang terjadi ketika Anda mencoba memindahkan sebuah direktori ke dalam subdirektorinya sendiri menggunakan <code>mv</code>?
-        </li>
-        <li>
-          Bagaimana perintah untuk menghapus semua file di direktori saat ini yang namanya diawali <code>old</code>?
-        </li>
-        <li>
-          Manakah di antara nama file berikut yang cocok dengan pola glob <code>log_[a-z]_201?_*_01.txt</code>?
-          <ul>
-            <li><code>log_3_2017_Jan_01.txt</code></li>
-            <li><code>log_+_2017_Feb_01.txt</code></li>
-            <li><code>log_b_2007_Mar_01.txt</code></li>
-            <li><code>log_f_201A_Wednesday_01.txt</code></li>
-          </ul>
-        </li>
-      </ol>
-    </div>
+                        Dari daftar berikut, direktori mana saja yang akan
+                        <strong>baru dibuat</strong> oleh perintah
+                        <code
+                            >mkdir -p /tmp/outfiles/text/today
+                            /tmp/infiles/text/today</code
+                        >?
+                        <ul>
+                            <li><code>/tmp</code></li>
+                            <li><code>/tmp/outfiles</code></li>
+                            <li><code>/tmp/outfiles/text</code></li>
+                            <li><code>/tmp/outfiles/text/today</code></li>
+                            <li><code>/tmp/infiles</code></li>
+                            <li><code>/tmp/infiles/text</code></li>
+                            <li><code>/tmp/infiles/text/today</code></li>
+                        </ul>
+                    </li>
+                    <li>
+                        Apa fungsi opsi <code>-v</code> pada perintah
+                        <code>mkdir</code>, <code>rm</code>, dan
+                        <code>cp</code>?
+                    </li>
+                    <li>
+                        Apa yang terjadi jika Anda tidak sengaja mencoba
+                        menyalin tiga file sekaligus ke sebuah
+                        <em>file</em> yang sudah ada (bukan direktori)?
+                    </li>
+                    <li>
+                        Apa yang terjadi ketika Anda mencoba memindahkan sebuah
+                        direktori ke dalam subdirektorinya sendiri menggunakan
+                        <code>mv</code>?
+                    </li>
+                    <li>
+                        Bagaimana perintah untuk menghapus semua file di
+                        direktori saat ini yang namanya diawali
+                        <code>old</code>?
+                    </li>
+                    <li>
+                        Manakah di antara nama file berikut yang cocok dengan
+                        pola glob <code>log_[a-z]_201?_*_01.txt</code>?
+                        <ul>
+                            <li><code>log_3_2017_Jan_01.txt</code></li>
+                            <li><code>log_+_2017_Feb_01.txt</code></li>
+                            <li><code>log_b_2007_Mar_01.txt</code></li>
+                            <li><code>log_f_201A_Wednesday_01.txt</code></li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Direktori yang sudah ada (<code>/tmp</code>, <code>/tmp/outfiles</code>, dan <code>/tmp/outfiles/text</code>) diabaikan oleh <code>mkdir -p</code>, sedangkan empat direktori bertanda <strong>Ya (X)</strong> akan dibuat baru:
-            <table>
-              <thead>
-                <tr>
-                  <th>Direktori</th>
-                  <th>Dibuat Baru?</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>/tmp</code></td><td>Tidak (sudah ada)</td></tr>
-                <tr><td><code>/tmp/outfiles</code></td><td>Tidak (sudah ada)</td></tr>
-                <tr><td><code>/tmp/outfiles/text</code></td><td>Tidak (sudah ada)</td></tr>
-                <tr><td><code>/tmp/outfiles/text/today</code></td><td><strong>Ya (X)</strong></td></tr>
-                <tr><td><code>/tmp/infiles</code></td><td><strong>Ya (X)</strong></td></tr>
-                <tr><td><code>/tmp/infiles/text</code></td><td><strong>Ya (X)</strong></td></tr>
-                <tr><td><code>/tmp/infiles/text/today</code></td><td><strong>Ya (X)</strong></td></tr>
-              </tbody>
-            </table>
-          </li>
-          <li>
-            Opsi <code>-v</code> mengaktifkan keluaran <em>verbose</em> sehingga tiap program menampilkan keterangan mengenai aksi yang sedang dikerjakannya.
-          </li>
-          <li>
-            Perintah <code>cp</code> menolak melakukan tindakan apa pun dan mencetak pesan galat bahwa target bukan direktori:
-            <pre><code class="language-bash">$ touch f1 f2 f3
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Terpandu
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Direktori yang sudah ada (<code>/tmp</code>,
+                            <code>/tmp/outfiles</code>, dan
+                            <code>/tmp/outfiles/text</code>) diabaikan oleh
+                            <code>mkdir -p</code>, sedangkan empat direktori
+                            bertanda <strong>Ya (X)</strong> akan dibuat baru:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Direktori</th>
+                                        <th>Dibuat Baru?</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>/tmp</code></td>
+                                        <td>Tidak (sudah ada)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/tmp/outfiles</code></td>
+                                        <td>Tidak (sudah ada)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/tmp/outfiles/text</code></td>
+                                        <td>Tidak (sudah ada)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <code
+                                                >/tmp/outfiles/text/today</code
+                                            >
+                                        </td>
+                                        <td><strong>Ya (X)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/tmp/infiles</code></td>
+                                        <td><strong>Ya (X)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/tmp/infiles/text</code></td>
+                                        <td><strong>Ya (X)</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <code>/tmp/infiles/text/today</code>
+                                        </td>
+                                        <td><strong>Ya (X)</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                        <li>
+                            Opsi <code>-v</code> mengaktifkan keluaran
+                            <em>verbose</em> sehingga tiap program menampilkan
+                            keterangan mengenai aksi yang sedang dikerjakannya.
+                        </li>
+                        <li>
+                            Perintah <code>cp</code> menolak melakukan tindakan
+                            apa pun dan mencetak pesan galat bahwa target bukan
+                            direktori:
+                            <pre><code class="language-bash">$ touch f1 f2 f3
 $ echo data &gt; target
 $ cp f1 f2 f3 target</code></pre>
-            <pre><code class="language-output">cp: target 'target' is not a directory</code></pre>
-          </li>
-          <li>
-            Perintah <code>mv</code> gagal dan menampilkan pesan galat bahwa direktori tidak dapat dipindahkan ke subdirektorinya sendiri:
-            <pre><code class="language-bash">$ mkdir -p dir
+                            <pre><code class="language-output">cp: target 'target' is not a directory</code></pre>
+                        </li>
+                        <li>
+                            Perintah <code>mv</code> gagal dan menampilkan pesan
+                            galat bahwa direktori tidak dapat dipindahkan ke
+                            subdirektorinya sendiri:
+                            <pre><code class="language-bash">$ mkdir -p dir
 $ mv dir dir</code></pre>
-            <pre><code class="language-output">mv: cannot move 'dir' to a subdirectory of itself, 'dir/dir'</code></pre>
-          </li>
-          <li>
-            Gunakan pola glob <code>old*</code> bersama <code>rm</code>:
-            <pre><code class="language-bash">$ rm old*</code></pre>
-          </li>
-          <li>
-            Hanya <strong><code>log_f_201A_Wednesday_01.txt</code></strong> yang cocok:
-            <table>
-              <thead>
-                <tr>
-                  <th>Nama File</th>
-                  <th>Cocok?</th>
-                  <th>Alasan</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><code>log_3_2017_Jan_01.txt</code></td><td>Tidak</td><td><code>3</code> bukan huruf kecil <code>[a-z]</code>.</td></tr>
-                <tr><td><code>log_+_2017_Feb_01.txt</code></td><td>Tidak</td><td><code>+</code> bukan huruf kecil <code>[a-z]</code>.</td></tr>
-                <tr><td><code>log_b_2007_Mar_01.txt</code></td><td>Tidak</td><td><code>2007</code> tidak diawali <code>201</code>.</td></tr>
-                <tr><td><code>log_f_201A_Wednesday_01.txt</code></td><td><strong>Ya (X)</strong></td><td><code>f</code> cocok dengan <code>[a-z]</code>, <code>201A</code> cocok dengan <code>201?</code>, dan <code>Wednesday</code> cocok dengan <code>*</code>.</td></tr>
-              </tbody>
-            </table>
-          </li>
-        </ol>
-      </div>
-    </details>
+                            <pre><code class="language-output">mv: cannot move 'dir' to a subdirectory of itself, 'dir/dir'</code></pre>
+                        </li>
+                        <li>
+                            Gunakan pola glob <code>old*</code> bersama
+                            <code>rm</code>:
+                            <pre><code class="language-bash">$ rm old*</code></pre>
+                        </li>
+                        <li>
+                            Hanya
+                            <strong
+                                ><code
+                                    >log_f_201A_Wednesday_01.txt</code
+                                ></strong
+                            >
+                            yang cocok:
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nama File</th>
+                                        <th>Cocok?</th>
+                                        <th>Alasan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <code>log_3_2017_Jan_01.txt</code>
+                                        </td>
+                                        <td>Tidak</td>
+                                        <td>
+                                            <code>3</code> bukan huruf kecil
+                                            <code>[a-z]</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <code>log_+_2017_Feb_01.txt</code>
+                                        </td>
+                                        <td>Tidak</td>
+                                        <td>
+                                            <code>+</code> bukan huruf kecil
+                                            <code>[a-z]</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <code>log_b_2007_Mar_01.txt</code>
+                                        </td>
+                                        <td>Tidak</td>
+                                        <td>
+                                            <code>2007</code> tidak diawali
+                                            <code>201</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <code
+                                                >log_f_201A_Wednesday_01.txt</code
+                                            >
+                                        </td>
+                                        <td><strong>Ya (X)</strong></td>
+                                        <td>
+                                            <code>f</code> cocok dengan
+                                            <code>[a-z]</code>,
+                                            <code>201A</code> cocok dengan
+                                            <code>201?</code>, dan
+                                            <code>Wednesday</code> cocok dengan
+                                            <code>*</code>.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </li>
+                    </ol>
+                </div>
+            </details>
 
-    <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
+            <h3>Latihan Eksplorasi (Explorational Exercises)</h3>
 
-    <div class="exercise-box">
-      <ol>
-        <li>
-          Periksa <em>man page</em> <code>cp</code> untuk menemukan cara menyalin file sambil mempertahankan hak akses (<em>permissions</em>) dan waktu modifikasi (<em>modification time</em>) sesuai aslinya.
-        </li>
-        <li>
-          Apa yang dilakukan perintah <code>rmdir -p</code>? Jelaskan bedanya dengan <code>rm -r</code>.
-        </li>
-        <li>
-          <strong>JANGAN JALANKAN PERINTAH INI:</strong> Menurut Anda, apa yang akan dilakukan perintah <code>rm -ri /*</code>? (Sungguh, jangan pernah mencobanya!)
-        </li>
-        <li>
-          Selain menggunakan opsi <code>-i</code>, adakah cara lain untuk mencegah <code>mv</code> menimpa file tujuan yang sudah ada?
-        </li>
-        <li>
-          Jelaskan fungsi perintah <code>cp -u</code>.
-        </li>
-      </ol>
-    </div>
+            <div class="exercise-box">
+                <ol>
+                    <li>
+                        Periksa <em>man page</em> <code>cp</code> untuk
+                        menemukan cara menyalin file sambil mempertahankan hak
+                        akses (<em>permissions</em>) dan waktu modifikasi (<em
+                            >modification time</em
+                        >) sesuai aslinya.
+                    </li>
+                    <li>
+                        Apa yang dilakukan perintah <code>rmdir -p</code>?
+                        Jelaskan bedanya dengan <code>rm -r</code>.
+                    </li>
+                    <li>
+                        <strong>JANGAN JALANKAN PERINTAH INI:</strong> Menurut
+                        Anda, apa yang akan dilakukan perintah
+                        <code>rm -ri /*</code>? (Sungguh, jangan pernah
+                        mencobanya!)
+                    </li>
+                    <li>
+                        Selain menggunakan opsi <code>-i</code>, adakah cara
+                        lain untuk mencegah <code>mv</code> menimpa file tujuan
+                        yang sudah ada?
+                    </li>
+                    <li>Jelaskan fungsi perintah <code>cp -u</code>.</li>
+                </ol>
+            </div>
 
-    <details class="answer-box">
-      <summary>Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi</summary>
-      <div class="answer-content">
-        <ol>
-          <li>
-            Gunakan opsi <code>-p</code> pada perintah <code>cp</code> untuk mempertahankan hak akses dan waktu modifikasi file aslinya.
-          </li>
-          <li>
-            Opsi <code>-p</code> membuat <code>rmdir</code> bekerja mirip <code>mkdir -p</code> secara terbalik: jika diberi rangkaian direktori bertingkat yang semuanya kosong, seluruh direktori kosong tersebut dihapus <span class="verify-tag">[PERLU VERIFIKASI: Kunci jawaban sumber hanya menjelaskan fungsi rmdir -p dan belum menuliskan perbandingan eksplisit dengan rm -r]</span>. Berbeda dengan <code>rm -r</code> yang menghapus direktori berisi file dan subdirektori, <code>rmdir</code> hanya menghapus direktori kosong.
-          </li>
-          <li>
-            Perintah <code>rm -ri /*</code> akan menghapus seluruh file dan direktori yang memiliki izin tulis (<em>writable</em>) bagi akun pengguna Anda, termasuk <em>network filesystems</em> yang terpasang <span class="verify-tag">[PERLU VERIFIKASI: Kunci jawaban sumber tidak menyebutkan bahwa opsi -i memunculkan konfirmasi pada tiap langkah dan pola /* tidak mencocokkan entri tersembunyi berawalan titik di /]</span>.
-          </li>
-          <li>
-            Ya, gunakan opsi <code>-n</code> atau <code>--no-clobber</code> untuk mencegah <code>mv</code> menimpa file tujuan yang sudah ada.
-          </li>
-          <li>
-            Opsi <code>-u</code> membuat <code>cp</code> menyalin file hanya apabila file tujuan belum ada atau lebih lama daripada file sumber.
-          </li>
-        </ol>
-      </div>
-    </details>
-  </main>
+            <details class="answer-box">
+                <summary>
+                    Lihat Kunci Jawaban &amp; Pembahasan Latihan Eksplorasi
+                </summary>
+                <div class="answer-content">
+                    <ol>
+                        <li>
+                            Gunakan opsi <code>-p</code> pada perintah
+                            <code>cp</code> untuk mempertahankan hak akses dan
+                            waktu modifikasi file aslinya.
+                        </li>
+                        <li>
+                            Opsi <code>-p</code> membuat
+                            <code>rmdir</code> bekerja mirip
+                            <code>mkdir -p</code> secara terbalik: jika diberi
+                            rangkaian direktori bertingkat yang semuanya kosong,
+                            seluruh direktori kosong tersebut dihapus
+                            <span class="verify-tag"
+                                >[PERLU VERIFIKASI: Kunci jawaban sumber hanya
+                                menjelaskan fungsi rmdir -p dan belum menuliskan
+                                perbandingan eksplisit dengan rm -r]</span
+                            >. Berbeda dengan <code>rm -r</code> yang menghapus
+                            direktori berisi file dan subdirektori,
+                            <code>rmdir</code> hanya menghapus direktori kosong.
+                        </li>
+                        <li>
+                            Perintah <code>rm -ri /*</code> akan menghapus
+                            seluruh file dan direktori yang memiliki izin tulis
+                            (<em>writable</em>) bagi akun pengguna Anda,
+                            termasuk <em>network filesystems</em> yang terpasang
+                            <span class="verify-tag"
+                                >[PERLU VERIFIKASI: Kunci jawaban sumber tidak
+                                menyebutkan bahwa opsi -i memunculkan konfirmasi
+                                pada tiap langkah dan pola /* tidak mencocokkan
+                                entri tersembunyi berawalan titik di /]</span
+                            >.
+                        </li>
+                        <li>
+                            Ya, gunakan opsi <code>-n</code> atau
+                            <code>--no-clobber</code> untuk mencegah
+                            <code>mv</code> menimpa file tujuan yang sudah ada.
+                        </li>
+                        <li>
+                            Opsi <code>-u</code> membuat
+                            <code>cp</code> menyalin file hanya apabila file
+                            tujuan belum ada atau lebih lama daripada file
+                            sumber.
+                        </li>
+                    </ol>
+                </div>
+            </details>
+        </main>
 
-  <script src="assets/js/course-data.js"></script>
-  <script src="assets/js/app.js"></script>
-</body>
+        <script src="assets/js/course-data.js"></script>
+        <script src="assets/js/app.js"></script>
+    </body>
 </html>
